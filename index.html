@@ -77,10 +77,7 @@
     .leave-pill b { color: var(--text); font-family: 'Cairo', sans-serif !important; display: block; font-size: 0.82rem; }
 
     .work-sub-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
-    .month-stat-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 12px; margin-bottom: 9px;
-    }
+    .month-stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 9px; }
     .msc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .msc-title { font-family: 'Cairo', sans-serif !important; font-size: 0.88rem; font-weight: 800; color: #e0e7ff; }
     body.light .msc-title { color: #0f172a; }
@@ -124,6 +121,7 @@
 
     .dist-card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 11px 12px; margin-bottom: 12px; }
     .dist-row { margin-bottom: 8px; cursor: pointer; }
+    .dist-row:last-child { margin-bottom: 0; }
     .dist-head { display: flex; justify-content: space-between; font-size: 0.7rem; margin-bottom: 3px; }
     .dist-track { height: 7px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
     .dist-fill { height: 100%; background: linear-gradient(90deg, #f43f5e, #fb7185); border-radius: 99px; }
@@ -358,10 +356,9 @@
   let toastTimer = null;
   function toast(msg) { const el = document.getElementById('toastBar'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600); }
 
-  let workViewMode = 'active'; // 'active' | 'months' | 'archive'
+  let workViewMode = 'active';
   function setWorkView(v) { workViewMode = v; render(); }
 
-  // دورة الشغل: من يوم 21 للشهر الحالي حتى يوم 20 للشهر التالي (أي حركة يوم 21 تفتح شهر/دورة جديدة تلقائياً)
   function workCycleKey(d) {
     d = d || new Date();
     const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
@@ -370,8 +367,7 @@
   }
   function cycleDiffMonths(fromKey, toKey) {
     if (!fromKey || !/^\d{4}-\d{2}$/.test(fromKey)) return 0;
-    const [fy, fm] = fromKey.split('-').map(Number);
-    const [ty, tm] = toKey.split('-').map(Number);
+    const [fy, fm] = fromKey.split('-').map(Number), [ty, tm] = toKey.split('-').map(Number);
     return (ty - fy) * 12 + (tm - fm);
   }
   function getEntryCycle(e, curCycle) {
@@ -381,23 +377,23 @@
   }
   function isWorkArchived(e, curCycle) { return cycleDiffMonths(getEntryCycle(e, curCycle), curCycle) >= 2; }
 
-  const WORK_LEAVE_TYPES = ['annual', 'casual', 'sick', 'lieu', 'absent'];
-  function isLeaveType(t) { return WORK_LEAVE_TYPES.includes(t); }
+  const WORK_ATT_LEAVE_TYPES = ['present', 'weekly', 'annual', 'sick', 'absent'];
+  function isAttLeaveType(t) { return WORK_ATT_LEAVE_TYPES.includes(t); }
 
   function editWorkSettings() { openNumModal('💼 المرتب الأساسي الشهري', Number(data.work?.baseSalary || 0), (val) => { data.work.baseSalary = val; save(); toast('تم تحديث المرتب ✓'); }, 'اكتب المرتب الأساسي (جنيه)'); }
   function editNightRate() { openNumModal('🌙 قيمة بدل السهر لليلة', Number(data.work?.nightRate || 75), (val) => { data.work.nightRate = val; save(); toast('تم تحديث بدل السهر ✓'); }, 'قيمة بدل السهر (جنيه)'); }
-  function editAnnualQuota() { openNumModal('🏖️ رصيد الإجازة السنوية (أيام)', Number(data.work?.annualQuota || 21), (val) => { data.work.annualQuota = val || 21; save(); toast('تم تحديث رصيد السنوي ✓'); }, 'عدد أيام السنوي في السنة'); }
+  function editAnnualQuota() { openNumModal('🌴 رصيد الإجازة السنوية (أيام)', Number(data.work?.annualQuota || 21), (val) => { data.work.annualQuota = val || 21; save(); toast('تم تحديث رصيد السنوي ✓'); }, 'عدد أيام السنوي في السنة'); }
 
   function addWorkEntry() {
     const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
     const type = g('w_type'), date = g('w_date') || new Date().toISOString().slice(0, 10), note = g('w_note');
     let amt = Number(g('w_amt') || 0);
     if (type === 'night' && !amt) amt = Number(data.work?.nightRate || 75);
-    if (!isLeaveType(type) && (!amt || amt <= 0)) return toast('اكتب مبلغ صحيح');
+    if (!isAttLeaveType(type) && (!amt || amt <= 0)) return toast('اكتب مبلغ صحيح');
     const dt = new Date(date + 'T12:00:00');
     const cycle = workCycleKey(isNaN(dt) ? new Date() : dt);
     const prevCount = (data.work.entries || []).filter(e => getEntryCycle(e, cycle) === cycle).length;
-    data.work.entries.unshift({ id: Date.now(), type, amt: isLeaveType(type) ? 0 : amt, date, cycle, note });
+    data.work.entries.unshift({ id: Date.now(), type, amt: isAttLeaveType(type) ? 0 : amt, date, cycle, note });
     save();
     toast(prevCount === 0 && dt.getDate() >= 21 ? `تم فتح دورة جديدة (${mLabel(cycle)}) ✓` : 'تم تسجيل حركة الشغل ✓');
   }
@@ -508,15 +504,15 @@
       const cycleEntries = activeEntries.filter(e => getEntryCycle(e, curCycle) === curCycle);
 
       let nights = 0, nightAmt = 0, adv = 0, advCnt = 0, ded = 0;
-      let cycleAnnual = 0, cycleCasual = 0, cycleSick = 0, cycleLieu = 0, cycleAbsent = 0;
+      let cyclePresent = 0, cycleWeekly = 0, cycleAnnual = 0, cycleSick = 0, cycleAbsent = 0;
       cycleEntries.forEach(e => {
         if (e.type === 'night') { nights++; nightAmt += Number(e.amt || 0); }
         else if (e.type === 'advance') { adv += Number(e.amt || 0); advCnt++; }
         else if (e.type === 'deduct') ded += Number(e.amt || 0);
+        else if (e.type === 'present') cyclePresent++;
+        else if (e.type === 'weekly') cycleWeekly++;
         else if (e.type === 'annual') cycleAnnual++;
-        else if (e.type === 'casual') cycleCasual++;
         else if (e.type === 'sick') cycleSick++;
-        else if (e.type === 'lieu') cycleLieu++;
         else if (e.type === 'absent') cycleAbsent++;
       });
 
@@ -525,7 +521,11 @@
       const annualQuota = Number(w.annualQuota || 21);
       const annualLeft = Math.max(0, annualQuota - totalAnnualUsed);
       const expectedNet = Number(w.baseSalary || 0) + nightAmt - adv - ded;
-      const typeMap = { night: '🌙 بدل سهر', advance: '💸 سلفة قصيرة', deduct: '✂️ خصم', annual: '🌴 سنوي', casual: '⚡ عارضة', sick: '🏥 مرضي', lieu: '🔄 بدل راحة', absent: '❌ غياب' };
+      const typeMap = {
+        present: '✅ حضور', weekly: '🗓️ إجازة أسبوعي', annual: '🌴 إجازة سنوي',
+        sick: '🏥 إجازة مرضي', absent: '❌ غياب', night: '🌙 بدل سهر',
+        advance: '💸 سلفة قصيرة', deduct: '✂️ خصم'
+      };
 
       const subNavHtml = `
         <div class="work-sub-tabs">
@@ -539,13 +539,13 @@
         const grouped = {};
         allEntries.forEach(e => {
           const ck = getEntryCycle(e, curCycle);
-          if (!grouped[ck]) grouped[ck] = { annual: 0, casual: 0, sick: 0, lieu: 0, absent: 0, advAmt: 0, advCnt: 0, nightAmt: 0, dedAmt: 0, total: 0 };
+          if (!grouped[ck]) grouped[ck] = { present: 0, weekly: 0, annual: 0, sick: 0, absent: 0, advAmt: 0, advCnt: 0, nightAmt: 0, dedAmt: 0, total: 0 };
           const g = grouped[ck];
           g.total++;
-          if (e.type === 'annual') g.annual++;
-          else if (e.type === 'casual') g.casual++;
+          if (e.type === 'present') g.present++;
+          else if (e.type === 'weekly') g.weekly++;
+          else if (e.type === 'annual') g.annual++;
           else if (e.type === 'sick') g.sick++;
-          else if (e.type === 'lieu') g.lieu++;
           else if (e.type === 'absent') g.absent++;
           else if (e.type === 'advance') { g.advAmt += Number(e.amt || 0); g.advCnt++; }
           else if (e.type === 'night') g.nightAmt += Number(e.amt || 0);
@@ -554,7 +554,7 @@
         const cycleKeys = Object.keys(grouped).sort().reverse();
         bodyHtml = cycleKeys.length ? cycleKeys.map(ck => {
           const g = grouped[ck];
-          const leavesSum = g.annual + g.casual + g.sick + g.lieu + g.absent;
+          const leavesSum = g.weekly + g.annual + g.sick;
           const isCur = ck === curCycle;
           return `
             <div class="month-stat-card" style="${isCur?'border-color:rgba(129,140,248,0.55)':''}">
@@ -563,10 +563,10 @@
                 <span class="badge pri">${g.total} حركة</span>
               </div>
               <div class="msc-grid">
+                <div class="msc-box"><small>حضور / غياب</small><b>${g.present} / ${g.absent}</b></div>
                 <div class="msc-box"><small>إجمالي الإجازات</small><b>${leavesSum} يوم</b></div>
-                <div class="msc-box"><small>سلف قصيرة الأجل</small><b style="color:#f43f5e">${fmt(g.advAmt)} (${g.advCnt})</b></div>
-                <div class="msc-box"><small>سنوي / عارضة / مرضي</small><b>${g.annual} / ${g.casual} / ${g.sick}</b></div>
-                <div class="msc-box"><small>بدل سهر / خصم</small><b style="color:#10b981">${fmt(g.nightAmt)} / ${fmt(g.dedAmt)}</b></div>
+                <div class="msc-box"><small>أسبوعي / سنوي / مرضي</small><b>${g.weekly} / ${g.annual} / ${g.sick}</b></div>
+                <div class="msc-box"><small>سلف قصيرة / خصم</small><b style="color:#f43f5e">${fmt(g.advAmt)} (${g.advCnt}) / ${fmt(g.dedAmt)}</b></div>
               </div>
             </div>`;
         }).join('') : `<div class="empty">لا توجد شهور مسجلة بعد</div>`;
@@ -576,7 +576,7 @@
         let rows = shownEntries.length ? '' : `<tr><td colspan="4" class="empty">${workViewMode==='archive' ? 'الأرشيف فاضي حالياً' : 'لا توجد حركات في الدورة الحالية'}</td></tr>`;
         shownEntries.forEach(e => {
           const ec = getEntryCycle(e, curCycle);
-          rows += `<tr><td style="text-align:right"><b>${typeMap[e.type] || e.type}</b> <small class="badge pri">${mLabel(ec)}</small>${e.note?`<br><small style="color:var(--muted)">${e.note}</small>`:''}</td><td><b>${isLeaveType(e.type) ? '-' : fmt(e.amt)}</b></td><td><small style="color:var(--muted)">${e.date}</small></td><td><button class="mini-btn mini-del" onclick="delWorkEntry(${e.id})">حذف</button></td></tr>`;
+          rows += `<tr><td style="text-align:right"><b>${typeMap[e.type] || e.type}</b> <small class="badge pri">${mLabel(ec)}</small>${e.note?`<br><small style="color:var(--muted)">${e.note}</small>`:''}</td><td><b>${isAttLeaveType(e.type) ? '-' : fmt(e.amt)}</b></td><td><small style="color:var(--muted)">${e.date}</small></td><td><button class="mini-btn mini-del" onclick="delWorkEntry(${e.id})">حذف</button></td></tr>`;
         });
         bodyHtml = `<div style="margin-bottom:8px">${searchHtml}</div><div class="table-wrap"><table><tbody>${rows}</tbody></table></div>`;
       }
@@ -588,10 +588,10 @@
           <div class="tsc-sub"><span>الأساسي: <b>${fmt(w.baseSalary)}</b></span><span>سهر: <b>${nights} (${fmt(nightAmt)})</b></span><span>باقي سنوي: <b>${annualLeft}/${annualQuota}</b></span></div>
         </div>
         <div class="leave-pills">
+          <div class="leave-pill">✅ حضور<b>${cyclePresent}</b></div>
+          <div class="leave-pill">🗓️ أسبوعي<b>${cycleWeekly}</b></div>
           <div class="leave-pill" style="cursor:pointer" onclick="editAnnualQuota()">🌴 سنوي<b>${cycleAnnual}</b></div>
-          <div class="leave-pill">⚡ عارضة<b>${cycleCasual}</b></div>
           <div class="leave-pill">🏥 مرضي<b>${cycleSick}</b></div>
-          <div class="leave-pill">🔄 راحة<b>${cycleLieu}</b></div>
           <div class="leave-pill">❌ غياب<b>${cycleAbsent}</b></div>
         </div>
         <div class="stats-row">
@@ -606,14 +606,14 @@
         <div class="form-card">
           <div class="grid-2">
             <select id="w_type">
+              <option value="present">✅ حضور</option>
+              <option value="weekly">🗓️ إجازة أسبوعي</option>
+              <option value="annual">🌴 إجازة سنوي</option>
+              <option value="sick">🏥 إجازة مرضي</option>
+              <option value="absent">❌ غياب</option>
               <option value="night">🌙 بدل سهر</option>
               <option value="advance">💸 سلفة قصيرة الأجل</option>
               <option value="deduct">✂️ خصم</option>
-              <option value="annual">🌴 إجازة سنوي</option>
-              <option value="casual">⚡ إجازة عارضة</option>
-              <option value="sick">🏥 إجازة مرضي</option>
-              <option value="lieu">🔄 بدل راحة</option>
-              <option value="absent">❌ غياب</option>
             </select>
             <input id="w_amt" type="number" placeholder="المبلغ (للبدل/سلفة/خصم)">
           </div>
