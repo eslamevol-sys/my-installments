@@ -119,9 +119,9 @@
     .note { background: var(--warn-bg); border: 1px solid rgba(245,158,11,0.3); color: #f59e0b; padding: 8px; border-radius: 11px; font-size: 0.7rem; margin-bottom: 10px; text-align: center; font-weight: 700; }
     .empty { text-align: center; color: var(--muted); padding: 18px; font-size: 0.76rem; }
 
-    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 540px; background: var(--glass); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px 13px; z-index: 100; }
-    .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.66rem; font-weight: 700; cursor: pointer; }
-    .nav-btn .ico { font-size: 1.2rem; }
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 540px; background: var(--glass); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 13px; z-index: 100; }
+    .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.62rem; font-weight: 700; cursor: pointer; }
+    .nav-btn .ico { font-size: 1.15rem; }
     .nav-btn.active { color: #818cf8; }
     .nav-btn.other.active { color: var(--warn); }
 
@@ -233,6 +233,7 @@
   </div>
 
   <nav class="bottom-nav">
+    <button class="nav-btn" onclick="setTab('wallet', this)"><span class="ico">👛</span><span>محفظتي</span></button>
     <button class="nav-btn active" onclick="setTab('all', this)"><span class="ico">📅</span><span>التزاماتي</span></button>
     <button class="nav-btn" onclick="setTab('debt', this)"><span class="ico">⚖️</span><span>الديون</span></button>
     <button class="nav-btn other" onclick="setTab('other', this)"><span class="ico">👥</span><span>للغير</span></button>
@@ -284,6 +285,8 @@
         debt: payload.debt || [],
         other: payload.other || [],
         contacts: payload.contacts || [],
+        wallets: payload.wallets || { cash: 0, bank: 0, mobile: 0 },
+        tx: payload.tx || [],
         updatedAt: Date.now()
       });
       setStatus("محفوظ سحابياً ✓", "#10b981");
@@ -319,7 +322,7 @@
   const KEY = 'my_fin_simple_v1';
   const THEME_KEY = 'my_fin_theme';
   const PIN_KEY = 'my_fin_pin';
-  let data = { gam: [], inst: [], debt: [], other: [], contacts: [] };
+  let data = { gam: [], inst: [], debt: [], other: [], contacts: [], wallets: { cash: 0, bank: 0, mobile: 0 }, tx: [] };
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
     data.gam = Array.isArray(raw.gam) ? raw.gam : [];
@@ -327,9 +330,10 @@
     data.debt = Array.isArray(raw.debt) ? raw.debt : [];
     data.other = Array.isArray(raw.other) ? raw.other : [];
     data.contacts = Array.isArray(raw.contacts) ? raw.contacts : [];
+    data.wallets = raw.wallets || { cash: 0, bank: 0, mobile: 0 };
+    data.tx = Array.isArray(raw.tx) ? raw.tx : [];
   } catch (e) {}
 
-  // نظام التراجع Undo
   let undoSnapshot = null;
   let undoTimer = null;
   function pushUndo(msg) {
@@ -394,7 +398,7 @@
 
   window.getAppData = function() { return data; };
   window.hasLocalData = function() {
-    return (data.gam.length + data.inst.length + data.debt.length + data.other.length + data.contacts.length) > 0;
+    return (data.gam.length + data.inst.length + data.debt.length + data.other.length + data.contacts.length + data.tx.length) > 0;
   };
   window.applyCloudData = function(remote) {
     data.gam = Array.isArray(remote.gam) ? remote.gam : [];
@@ -402,6 +406,8 @@
     data.debt = Array.isArray(remote.debt) ? remote.debt : [];
     data.other = Array.isArray(remote.other) ? remote.other : [];
     data.contacts = Array.isArray(remote.contacts) ? remote.contacts : [];
+    data.wallets = remote.wallets || { cash: 0, bank: 0, mobile: 0 };
+    data.tx = Array.isArray(remote.tx) ? remote.tx : [];
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
     render();
     if (activeModal && activeModal.type === 'item') renderModal();
@@ -414,9 +420,9 @@
   }
 
   let curTab = 'all';
-  let typeFilter = 'all'; // 'all' | 'gam' | 'inst' | 'archive'
-  let sortMode = 'day'; // 'day' | 'high' | 'low'
-  let viewMode = 'table'; // 'table' | 'cal'
+  let typeFilter = 'all';
+  let sortMode = 'day';
+  let viewMode = 'table';
   let selectedCalDay = new Date().getDate();
   let curDate = new Date(); curDate.setDate(1);
   let activeModal = null;
@@ -479,7 +485,7 @@
 
   function buildCalendarHtml(arr, mk) {
     const year = curDate.getFullYear(), month = curDate.getMonth();
-    const firstDay = new Date(year, month, 1).getDay(); // 0 = الأحد
+    const firstDay = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const today = new Date();
     const isThisMonth = (today.getFullYear() === year && today.getMonth() === month);
@@ -639,6 +645,8 @@
         data.debt = Array.isArray(parsed.debt) ? parsed.debt : [];
         data.other = Array.isArray(parsed.other) ? parsed.other : [];
         data.contacts = Array.isArray(parsed.contacts) ? parsed.contacts : [];
+        data.wallets = parsed.wallets || { cash: 0, bank: 0, mobile: 0 };
+        data.tx = Array.isArray(parsed.tx) ? parsed.tx : [];
         save();
         alert('تم استرجاع النسخة الاحتياطية بنجاح!');
       } catch (err) {
@@ -749,6 +757,40 @@
     const phone = document.getElementById('c_phone').value.trim();
     if (!name) return alert('اكتب الاسم');
     data.contacts.push({ id: Date.now(), name, phone });
+    save();
+  }
+  function setWalletBalance(key) {
+    const names = { cash: 'الكاش', bank: 'إنستاباي / البنك', mobile: 'محفظة الهاتف' };
+    const cur = Number((data.wallets && data.wallets[key]) || 0);
+    const val = prompt('اكتب الرصيد الحالي في ' + names[key] + ':', cur);
+    if (val === null) return;
+    if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
+    data.wallets[key] = Number(val) || 0;
+    save();
+  }
+  function addTx() {
+    const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
+    const type = g('tx_type');
+    const amt = Number(g('tx_amt'));
+    const cat = g('tx_cat');
+    const acc = g('tx_acc');
+    const note = g('tx_note');
+    if (!amt || amt <= 0) return alert('اكتب مبلغ صحيح');
+    if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
+    if (!Array.isArray(data.tx)) data.tx = [];
+    if (type === 'exp') data.wallets[acc] = Number(data.wallets[acc] || 0) - amt;
+    else data.wallets[acc] = Number(data.wallets[acc] || 0) + amt;
+    data.tx.unshift({ id: Date.now(), type, amt, cat, acc, note, date: new Date().toISOString().slice(0, 10), month: mKey() });
+    save();
+  }
+  function delTx(id) {
+    const it = (data.tx || []).find(x => x.id === id);
+    if (!it) return;
+    pushUndo('تم حذف حركة: ' + it.cat);
+    if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
+    if (it.type === 'exp') data.wallets[it.acc] = Number(data.wallets[it.acc] || 0) + Number(it.amt || 0);
+    else data.wallets[it.acc] = Number(data.wallets[it.acc] || 0) - Number(it.amt || 0);
+    data.tx = data.tx.filter(x => x.id !== id);
     save();
   }
   function addCombinedItem() {
@@ -1031,7 +1073,7 @@
       const f = soonList[0];
       alertHtml += `<div class="alert-bar warn" onclick="openModal('${f.list}', ${f.id})">⏰ اقترب ميعاده (${soonList.length}): ${soonList.map(i => i.name + ' (يوم ' + i.day + ')').join(' • ')}</div>`;
     }
-    document.getElementById('alertBox').innerHTML = curTab === 'contacts' ? '' : alertHtml;
+    document.getElementById('alertBox').innerHTML = (curTab === 'contacts' || curTab === 'wallet') ? '' : alertHtml;
 
     const rem = Math.max(0, due - paid), pct = due > 0 ? Math.round((paid / due) * 100) : 0;
     const diffPrev = due - prevDue;
@@ -1044,7 +1086,7 @@
       if (x.type === 'owe') owe += r; else owed += r;
     });
 
-    document.getElementById('mySummary').innerHTML = curTab === 'contacts' ? '' : `
+    document.getElementById('mySummary').innerHTML = (curTab === 'contacts' || curTab === 'wallet') ? '' : `
       <div class="hero">
         <div class="hero-top">
           <div><div class="hero-label">المتبقي سداده هذا الشهر</div><div class="hero-val">${fmt(rem)}</div></div>
@@ -1066,7 +1108,64 @@
     const c = document.getElementById('content');
     const searchHtml = `<input id="searchBox" class="search-input" placeholder="🔍 بحث سريع بالاسم أو الملاحظة..." value="${searchQuery}" oninput="onSearchInput(this.value)">`;
 
-    if (curTab === 'all') {
+    if (curTab === 'wallet') {
+      const w = data.wallets || { cash: 0, bank: 0, mobile: 0 };
+      const totalLiquid = Number(w.cash || 0) + Number(w.bank || 0) + Number(w.mobile || 0);
+      const netAfterDue = totalLiquid - rem;
+      const monthTx = (data.tx || []).filter(t => t.month === mk);
+      let mExp = 0, mInc = 0;
+      monthTx.forEach(t => { if (t.type === 'exp') mExp += Number(t.amt || 0); else mInc += Number(t.amt || 0); });
+      const accLabel = { cash: 'كاش', bank: 'إنستاباي/بنك', mobile: 'محفظة' };
+
+      let rows = monthTx.length ? '' : `<tr><td colspan="4" class="empty">لا توجد مصاريف أو دخول مسجلة هذا الشهر</td></tr>`;
+      monthTx.forEach(t => {
+        rows += `<tr>
+          <td style="text-align:right"><b>${t.cat}</b>${t.note ? `<br><small style="color:var(--muted)">${t.note}</small>` : ''}</td>
+          <td><b style="color:${t.type==='exp'?'#f43f5e':'#10b981'}">${t.type==='exp'?'-':'+'}${fmt(t.amt)}</b></td>
+          <td><small>${accLabel[t.acc] || t.acc}</small><br><small style="color:var(--muted)">${t.date}</small></td>
+          <td><button class="mini-btn mini-del" onclick="delTx(${t.id})">حذف</button></td>
+        </tr>`;
+      });
+
+      c.innerHTML = `
+        <div class="section-title"><span>💰 فلوسي الموجودة الآن</span><small style="color:var(--muted)">اضغط للتعديل</small></div>
+        <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+          <div class="stat-card" style="cursor:pointer;flex-direction:column;text-align:center;gap:3px" onclick="setWalletBalance('cash')"><small>💵 كاش</small><b>${fmt(w.cash)}</b></div>
+          <div class="stat-card" style="cursor:pointer;flex-direction:column;text-align:center;gap:3px" onclick="setWalletBalance('bank')"><small>🏦 إنستاباي</small><b>${fmt(w.bank)}</b></div>
+          <div class="stat-card" style="cursor:pointer;flex-direction:column;text-align:center;gap:3px" onclick="setWalletBalance('mobile')"><small>📱 محفظة</small><b>${fmt(w.mobile)}</b></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-icon ok">∑</div><div class="stat-info"><small>إجمالي السيولة</small><b>${fmt(totalLiquid)}</b></div></div>
+          <div class="stat-card"><div class="stat-icon ${netAfterDue>=0?'ok':'bad'}">⚖</div><div class="stat-info"><small>الصافي بعد الأقساط</small><b style="color:${netAfterDue>=0?'#10b981':'#f43f5e'}">${fmt(netAfterDue)}</b></div></div>
+        </div>
+        <div class="section-title">تسجيل مصروف يومي أو دخل</div>
+        <div class="form-card">
+          <div class="grid-2">
+            <select id="tx_type"><option value="exp">🔴 مصروف</option><option value="inc">🟢 دخل</option></select>
+            <input id="tx_amt" type="number" placeholder="المبلغ">
+          </div>
+          <div class="grid-2">
+            <select id="tx_cat">
+              <option value="أكل وشرب">🍔 أكل وشرب</option>
+              <option value="مواصلات">🚗 مواصلات</option>
+              <option value="فواتير وشحن">💡 فواتير وشحن</option>
+              <option value="شخصي ومشتريات">🛍️ شخصي ومشتريات</option>
+              <option value="مرتب / شغل">💼 مرتب / شغل</option>
+              <option value="قبض جمعية">💰 قبض جمعية</option>
+              <option value="أخرى">📌 أخرى</option>
+            </select>
+            <select id="tx_acc">
+              <option value="cash">💵 كاش</option>
+              <option value="bank">🏦 إنستاباي / بنك</option>
+              <option value="mobile">📱 محفظة هاتف</option>
+            </select>
+          </div>
+          <input id="tx_note" placeholder="ملاحظة (اختياري)">
+          <button class="btn-add" onclick="addTx()">+ تسجيل الحركة</button>
+        </div>
+        <div class="section-title"><span>حركات الشهر (${monthTx.length})</span><small style="color:var(--muted)">دخل: ${fmt(mInc)} | مصروف: ${fmt(mExp)}</small></div>
+        <div class="table-wrap"><table><thead><tr><th style="text-align:right">الفئة</th><th>المبلغ</th><th>الحساب / التاريخ</th><th>حذف</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    } else if (curTab === 'all') {
       const allRaw = [];
       data.gam.forEach(x => allRaw.push({ ...x, _list: 'gam' }));
       data.inst.forEach(x => allRaw.push({ ...x, _list: 'inst' }));
