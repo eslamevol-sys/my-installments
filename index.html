@@ -33,10 +33,10 @@
     .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
     .app-title h1 { font-size: 1.05rem; font-weight: 800; }
     .app-title p { font-size: 0.65rem; color: var(--muted); }
-    .top-tools { display: flex; align-items: center; gap: 5px; }
+    .top-tools { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .icon-btn {
       background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      width: 32px; height: 32px; border-radius: 10px; font-size: 0.9rem; cursor: pointer;
+      width: 31px; height: 31px; border-radius: 10px; font-size: 0.85rem; cursor: pointer;
       display: grid; place-items: center;
     }
     .month-pill { display: flex; align-items: center; gap: 4px; background: var(--surface); border: 1px solid var(--border); padding: 3px 5px; border-radius: 99px; }
@@ -49,6 +49,7 @@
       cursor: pointer; line-height: 1.5;
     }
     .alert-bar.warn { background: var(--warn-bg); border-color: rgba(245,158,11,0.35); color: #f59e0b; }
+    .alert-bar.ok { background: var(--ok-bg); border-color: rgba(16,185,129,0.35); color: #10b981; }
 
     .hero {
       background: linear-gradient(135deg, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
@@ -80,7 +81,8 @@
     .form-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
     .field-lbl { display: block; font-size: 0.64rem; color: var(--muted); margin-top: 7px; margin-bottom: -2px; font-weight: 700; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    input, select { width: 100%; padding: 9px 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.76rem; outline: none; }
+    input, select, textarea { width: 100%; padding: 9px 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.76rem; outline: none; }
+    .search-input { margin-top: 0; margin-bottom: 8px; background: var(--surface); }
     .btn-add { width: 100%; padding: 10px; margin-top: 8px; border: none; border-radius: 11px; background: var(--pri); color: #fff; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
     .btn-add.warn { background: var(--warn); color: #070b14; }
     .btn-add.ok { background: var(--ok); color: #fff; }
@@ -122,21 +124,37 @@
     .method-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }
     .m-btn { padding: 7px 4px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.66rem; font-weight: 700; cursor: pointer; }
     .m-btn.active { background: var(--pri); color: #fff; border-color: var(--pri); }
-    .upload-lbl { display: block; text-align: center; padding: 9px; margin-top: 7px; border: 1px dashed rgba(99,102,241,0.55); border-radius: 10px; color: #818cf8; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
-    .preview-img { width: 100%; max-height: 150px; object-fit: contain; border-radius: 10px; margin-top: 7px; background: #000; }
-    .h-thumb { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; cursor: pointer; }
-    .img-viewer { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 300; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
-    .img-viewer.show { display: flex; }
-    .img-viewer img { max-width: 100%; max-height: 82vh; border-radius: 10px; }
-    .img-viewer button { margin-top: 14px; padding: 9px 22px; border-radius: 99px; border: none; background: #fff; color: #000; font-weight: 800; }
     .sync-status { font-size: 0.6rem; font-weight: 700; }
     .sched-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
     .sched-chip { font-size: 0.62rem; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-weight: 700; }
     .sched-chip.done { background: var(--ok-bg); border-color: rgba(16,185,129,0.4); color: #10b981; }
     .sched-chip.cur { border-color: #6366f1; color: #818cf8; }
+    .sched-chip.payout { border-color: #f59e0b; background: var(--warn-bg); color: #f59e0b; }
+
+    /* شاشة القفل PIN */
+    .lock-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 999;
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-screen.show { display: flex; }
+    .lock-box { width: 100%; max-width: 300px; text-align: center; }
+    .lock-box h2 { font-size: 1.1rem; margin-bottom: 6px; }
+    .lock-box p { font-size: 0.72rem; color: var(--muted); margin-bottom: 14px; }
+    .pin-input { text-align: center; font-size: 1.4rem; letter-spacing: 8px; padding: 12px; }
   </style>
 </head>
 <body>
+
+  <!-- شاشة القفل -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-box">
+      <div style="font-size:2.4rem;margin-bottom:8px">🔒</div>
+      <h2>التطبيق مقفول</h2>
+      <p>أدخل الرقم السري (4 أرقام) للمتابعة</p>
+      <input id="unlockPin" type="password" inputmode="numeric" maxlength="4" class="pin-input" placeholder="••••">
+      <button class="btn-add" onclick="tryUnlock()">فتح التطبيق</button>
+    </div>
+  </div>
 
   <div class="header">
     <div class="app-title">
@@ -144,6 +162,7 @@
       <p id="syncStatus" class="sync-status" style="color:var(--muted)">دورة الشهر: 1 إلى آخر الشهر • جاري الاتصال بالسحابة...</p>
     </div>
     <div class="top-tools">
+      <button class="icon-btn" title="قفل التطبيق برقم سري" onclick="managePin()" id="pinBtn">🔒</button>
       <button class="icon-btn" title="تنبيهات الموبايل" onclick="enableNotifs()" id="notifBtn">🔔</button>
       <button class="icon-btn" title="تبديل المظهر" onclick="toggleTheme()" id="themeBtn">☀️</button>
       <button class="icon-btn" title="نسخ احتياطي JSON" onclick="exportBackup()">💾</button>
@@ -178,11 +197,6 @@
       </div>
       <div id="mBody"></div>
     </div>
-  </div>
-
-  <div class="img-viewer" id="imgViewer" onclick="this.classList.remove('show')">
-    <img id="fullImg" src="" alt="إيصال">
-    <button onclick="document.getElementById('imgViewer').classList.remove('show')">إغلاق</button>
   </div>
 
 <script type="module">
@@ -254,6 +268,7 @@
 <script>
   const KEY = 'my_fin_simple_v1';
   const THEME_KEY = 'my_fin_theme';
+  const PIN_KEY = 'my_fin_pin';
   let data = { gam: [], inst: [], debt: [], other: [], contacts: [] };
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -263,6 +278,49 @@
     data.other = Array.isArray(raw.other) ? raw.other : [];
     data.contacts = Array.isArray(raw.contacts) ? raw.contacts : [];
   } catch (e) {}
+
+  // التحقق من قفل الـ PIN عند الفتح
+  const savedPin = localStorage.getItem(PIN_KEY);
+  if (savedPin) {
+    document.getElementById('lockScreen').classList.add('show');
+    document.getElementById('pinBtn').style.borderColor = '#f59e0b';
+  }
+  function tryUnlock() {
+    const val = document.getElementById('unlockPin').value.trim();
+    if (val === localStorage.getItem(PIN_KEY)) {
+      document.getElementById('lockScreen').classList.remove('show');
+      document.getElementById('unlockPin').value = '';
+    } else {
+      alert('الرقم السري غير صحيح');
+    }
+  }
+  function managePin() {
+    const cur = localStorage.getItem(PIN_KEY);
+    if (cur) {
+      const choice = prompt('اكتب الرقم السري الجديد (4 أرقام) لتغييره، أو اكتب 0 لإلغاء القفل:');
+      if (choice === null) return;
+      if (choice.trim() === '0') {
+        localStorage.removeItem(PIN_KEY);
+        document.getElementById('pinBtn').style.borderColor = 'var(--border)';
+        alert('تم إلغاء قفل التطبيق.');
+      } else if (/^\d{4}$/.test(choice.trim())) {
+        localStorage.setItem(PIN_KEY, choice.trim());
+        alert('تم تغيير الرقم السري بنجاح.');
+      } else {
+        alert('يجب إدخال 4 أرقام بالضبط.');
+      }
+    } else {
+      const np = prompt('اختر رقم سري من 4 أرقام لقفل التطبيق:');
+      if (np === null) return;
+      if (/^\d{4}$/.test(np.trim())) {
+        localStorage.setItem(PIN_KEY, np.trim());
+        document.getElementById('pinBtn').style.borderColor = '#f59e0b';
+        alert('تم تفعيل القفل بنجاح!');
+      } else {
+        alert('يجب إدخال 4 أرقام بالضبط.');
+      }
+    }
+  }
 
   window.getAppData = function() { return data; };
   window.hasLocalData = function() {
@@ -290,7 +348,7 @@
   let activeModal = null;
   let editMode = false;
   let selectedMethod = 'إنستاباي';
-  let tempProofImg = '';
+  let searchQuery = '';
   let notifSentThisSession = false;
   const monthsAr = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
@@ -332,6 +390,19 @@
       if (aPaid !== bPaid) return aPaid - bPaid;
       return (Number(a.day) || 1) - (Number(b.day) || 1);
     });
+  }
+
+  function onSearchInput(val) {
+    searchQuery = val.trim().toLowerCase();
+    render();
+    const el = document.getElementById('searchBox');
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  }
+  function matchSearch(x) {
+    if (!searchQuery) return true;
+    const ct = getContact(x.contactId);
+    const hay = [x.name, x.seller, x.item, x.note, ct ? ct.name : ''].join(' ').toLowerCase();
+    return hay.includes(searchQuery);
   }
 
   function enableNotifs() {
@@ -469,7 +540,7 @@
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(data)); }
-    catch (e) { alert('مساحة المتصفح ممتلئة بسبب الصور. احذف بعض الصور القديمة أو احفظ نسخة احتياطية.'); }
+    catch (e) { alert('مساحة المتصفح ممتلئة.'); }
     if (typeof window.cloudSave === 'function') {
       window.cloudSave(data);
     }
@@ -479,6 +550,7 @@
   function changeMonth(s) { curDate.setMonth(curDate.getMonth() + s); render(); }
   function setTab(t, el) {
     curTab = t;
+    searchQuery = '';
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     el.classList.add('active');
     render();
@@ -495,9 +567,31 @@
     const mk = mKey(); if (!it.sent) it.sent = {};
     it.sent[mk] = !it.sent[mk]; save();
   }
+  function payDebtPartial(id) {
+    const it = data.debt.find(x => x.id === id); if (!it) return;
+    const rem = Math.max(0, Number(it.amt || 0) - Number(it.paidAmt || 0));
+    const val = prompt('المبلغ المتبقي: ' + fmt(rem) + '\nاكتب المبلغ المدفوع الآن (أو اتركه كاملاً للسداد):', rem);
+    if (val === null) return;
+    const num = Number(val);
+    if (!num || num <= 0) return alert('مبلغ غير صحيح');
+    it.paidAmt = Number(it.paidAmt || 0) + num;
+    if (it.paidAmt >= Number(it.amt || 0)) {
+      it.paidAmt = Number(it.amt || 0);
+      it.done = true;
+    }
+    save();
+  }
   function toggleDebt(id) {
     const it = data.debt.find(x => x.id === id);
-    if (it) it.done = !it.done; save();
+    if (!it) return;
+    if (it.done) {
+      it.done = false;
+      it.paidAmt = 0;
+    } else {
+      it.done = true;
+      it.paidAmt = Number(it.amt || 0);
+    }
+    save();
   }
   function addContact() {
     const name = document.getElementById('c_name').value.trim();
@@ -509,13 +603,18 @@
     const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
     const name = g('f_name'), amt = Number(g('f_amt'));
     if (!name || !amt) return alert('اكتب الاسم والمبلغ');
-    const obj = { id: Date.now(), name, amt, contactId: g('f_contact'), paid: {}, history: {} };
-    if (list === 'gam' || list === 'inst') {
+    const obj = { id: Date.now(), name, amt, contactId: g('f_contact'), note: g('f_note'), paid: {}, history: {} };
+    if (list === 'gam') {
+      obj.day = g('f_day') || '1';
+      obj.months = Number(g('f_months')) || 10;
+      obj.startMonth = g('f_start') || mKey();
+      obj.payoutMonth = g('f_payout') || '';
+    } else if (list === 'inst') {
       obj.day = g('f_day') || '1';
       obj.months = Number(g('f_months')) || 10;
       obj.startMonth = g('f_start') || mKey();
     } else if (list === 'debt') {
-      obj.type = g('f_type'); obj.done = false;
+      obj.type = g('f_type'); obj.done = false; obj.paidAmt = 0;
     } else if (list === 'other') {
       obj.seller = g('f_seller') || 'بدون';
       obj.item = g('f_item') || '';
@@ -528,7 +627,7 @@
   }
 
   function openModal(list, id) {
-    activeModal = { type: 'item', list, id }; editMode = false; selectedMethod = 'إنستاباي'; tempProofImg = '';
+    activeModal = { type: 'item', list, id }; editMode = false; selectedMethod = 'إنستاباي';
     document.getElementById('detailModal').classList.add('show'); renderModal();
   }
   function openPersonSummary(cid) {
@@ -546,8 +645,9 @@
     data.other.forEach(x => { if (String(x.contactId) === String(cid)) { rows.push({ type:'للغير', name:x.name, amt:x.amt, st: (x.paid&&x.paid[mk])?'محصل':'لم يحصل' }); } });
     data.debt.forEach(x => {
       if (String(x.contactId) === String(cid) || x.name === ct.name) {
-        if (!x.done) { if (x.type === 'owe') totalDebtOwe += Number(x.amt||0); else totalDebtOwed += Number(x.amt||0); }
-        rows.push({ type: x.type==='owe'?'دين عليّ':'دين لي', name: x.name, amt: x.amt, st: x.done?'مسدد':'مفتوح' });
+        const rem = Math.max(0, Number(x.amt||0) - Number(x.paidAmt||0));
+        if (!x.done) { if (x.type === 'owe') totalDebtOwe += rem; else totalDebtOwed += rem; }
+        rows.push({ type: x.type==='owe'?'دين عليّ':'دين لي', name: x.name, amt: rem, st: x.done?'مسدد':'مفتوح' });
       }
     });
 
@@ -570,8 +670,13 @@
     const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
     const nm = g('e_name'), amt = Number(g('e_amt'));
     if (!nm || !amt) return alert('الاسم والمبلغ مطلوبين');
-    it.name = nm; it.amt = amt; it.contactId = g('e_contact');
-    if (activeModal.list === 'gam' || activeModal.list === 'inst') {
+    it.name = nm; it.amt = amt; it.contactId = g('e_contact'); it.note = g('e_note');
+    if (activeModal.list === 'gam') {
+      it.day = g('e_day') || '1';
+      it.months = Number(g('e_months')) || 10;
+      it.startMonth = g('e_start') || mKey();
+      it.payoutMonth = g('e_payout') || '';
+    } else if (activeModal.list === 'inst') {
       it.day = g('e_day') || '1';
       it.months = Number(g('e_months')) || 10;
       it.startMonth = g('e_start') || mKey();
@@ -588,40 +693,21 @@
     selectedMethod = m;
     document.querySelectorAll('.m-btn').forEach(b => b.classList.toggle('active', b.dataset.m === m));
   }
-  function handleFile(input) {
-    const file = input.files[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let w = img.width, h = img.height, maxW = 700;
-        if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
-        canvas.width = w; canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        tempProofImg = canvas.toDataURL('image/jpeg', 0.65);
-        const prev = document.getElementById('imgPreview');
-        if (prev) { prev.src = tempProofImg; prev.style.display = 'block'; }
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
   function confirmPayment() {
     if (!activeModal) return;
     const it = data[activeModal.list].find(x => x.id === activeModal.id); if (!it) return;
     const mk = document.getElementById('payMonth').value || mKey();
+    const paidVal = Number(document.getElementById('payAmt').value || it.amt || 0);
     if (!it.paid) it.paid = {}; if (!it.history) it.history = {};
     it.paid[mk] = true;
-    it.history[mk] = { date: nowStr(), method: selectedMethod, proof: tempProofImg || (it.history[mk] && it.history[mk].proof) || '' };
-    tempProofImg = ''; save();
+    it.history[mk] = { date: nowStr(), method: selectedMethod, amount: paidVal };
+    save();
   }
   function removePayment(mk) {
     if (!activeModal || !confirm('إلغاء دفع ' + mLabel(mk) + '؟')) return;
     const it = data[activeModal.list].find(x => x.id === activeModal.id); if (!it) return;
     if (it.paid) delete it.paid[mk]; if (it.history) delete it.history[mk]; save();
   }
-  function viewImage(src) { document.getElementById('fullImg').src = src; document.getElementById('imgViewer').classList.add('show'); }
 
   function renderModal() {
     const it = data[activeModal.list].find(x => x.id === activeModal.id); if (!it) return closeModal();
@@ -636,14 +722,22 @@
       for (let i = 0; i < cntM; i++) {
         const sk = addMonthsToKey(it.startMonth, i);
         const isD = it.paid && it.paid[sk];
-        chips += `<span class="sched-chip ${isD?'done':(sk===curK?'cur':'')}">${i+1}. ${mLabel(sk)} ${isD?'✓':''}</span>`;
+        const isPayout = (activeModal.list === 'gam' && it.payoutMonth === sk);
+        chips += `<span class="sched-chip ${isD?'done':(isPayout?'payout':(sk===curK?'cur':''))}">${i+1}. ${mLabel(sk)} ${isPayout?'💰':''} ${isD?'✓':''}</span>`;
       }
       schedHtml = `
         <div class="pay-box">
           <b style="font-size:0.74rem">جدول الشهور (من ${mLabel(it.startMonth)} إلى ${mLabel(getEndMonthKey(it))})</b>
+          ${it.payoutMonth ? `<div style="font-size:0.68rem;color:#f59e0b;margin-top:3px">💰 شهر القبض: ${mLabel(it.payoutMonth)}</div>` : ''}
           <div class="sched-grid">${chips}</div>
         </div>`;
     }
+
+    const noteHtml = it.note ? `
+      <div class="pay-box" style="background:rgba(99,102,241,0.08);border-color:rgba(99,102,241,0.25)">
+        <small style="color:var(--muted);font-weight:700">📝 ملاحظة / بيانات التحويل:</small>
+        <div style="font-size:0.76rem;margin-top:3px;word-break:break-word">${it.note}</div>
+      </div>` : '';
 
     const editForm = editMode ? `
       <div class="pay-box">
@@ -654,8 +748,10 @@
           <div><label class="field-lbl">عدد الشهور</label><input id="e_months" type="number" value="${it.months||10}"></div>
           <div><label class="field-lbl">أول شهر للدفع</label><input id="e_start" type="month" value="${it.startMonth||curK}"></div>
         </div>
+        ${activeModal.list==='gam' ? `<div><label class="field-lbl">شهر القبض (اختياري)</label><input id="e_payout" type="month" value="${it.payoutMonth||''}"></div>` : ''}
         ${activeModal.list==='other' ? `<div class="grid-2"><input id="e_seller" value="${it.seller||''}" placeholder="البائع"><input id="e_item" value="${it.item||''}" placeholder="السلعة"></div>` : ''}
         <select id="e_contact">${contactOptionsHtml(it.contactId)}</select>
+        <input id="e_note" value="${it.note||''}" placeholder="ملاحظة / رقم إنستاباي أو محفظة">
         <div class="grid-2" style="margin-top:6px">
           <button class="btn-add ok" style="margin:0" onclick="saveEdit()">حفظ التعديل</button>
           <button class="btn-add" style="margin:0;background:var(--surface-2);color:var(--text)" onclick="toggleEditMode()">إلغاء</button>
@@ -665,11 +761,13 @@
     const paidKeys = Object.keys(it.paid || {}).filter(k => it.paid[k]).sort().reverse();
     let histRows = paidKeys.length ? '' : `<tr><td colspan="4" class="empty">لا توجد دفعات مسجلة</td></tr>`;
     paidKeys.forEach(k => {
-      const h = (it.history && it.history[k]) || { date: 'سابقاً', method: '-', proof: '' };
+      const h = (it.history && it.history[k]) || { date: 'سابقاً', method: '-', amount: it.amt };
+      const dispAmt = h.amount ? fmt(h.amount) : fmt(it.amt);
+      const isPart = h.amount && Number(h.amount) < Number(it.amt);
       histRows += `<tr>
         <td><b>${mLabel(k)}</b><br><small style="color:var(--muted)">${h.date}</small></td>
+        <td><b>${dispAmt}</b>${isPart ? '<br><small style="color:#f59e0b">جزئي</small>' : ''}</td>
         <td><span class="badge ok">${h.method}</span></td>
-        <td>${h.proof ? `<img class="h-thumb" src="${h.proof}" onclick="viewImage('${h.proof}')">` : '—'}</td>
         <td><button class="mini-btn mini-del" onclick="removePayment('${k}')">حذف</button></td>
       </tr>`;
     });
@@ -680,25 +778,27 @@
         <button class="mini-btn mini-pri" onclick="toggleEditMode()">✏️ تعديل البيانات</button>
       </div>
       ${editForm}
+      ${noteHtml}
       ${schedHtml}
       <div class="stats-row" style="margin-bottom:10px">
         <div class="stat-card"><div class="stat-icon ok">✓</div><div class="stat-info"><small>المدفوع</small><b>${paidKeys.length} / ${it.months || '-'}</b></div></div>
         <div class="stat-card"><div class="stat-icon warn">💰</div><div class="stat-info"><small>القسط</small><b>${fmt(it.amt)}</b></div></div>
       </div>
       <div class="pay-box">
-        <b style="font-size:0.78rem">تسجيل دفع مع صورة إثبات</b>
-        <input id="payMonth" type="month" value="${curK}">
+        <b style="font-size:0.78rem">تسجيل دفع (كامل أو جزئي)</b>
+        <div class="grid-2">
+          <div><label class="field-lbl">الشهر</label><input id="payMonth" type="month" value="${curK}"></div>
+          <div><label class="field-lbl">المبلغ المدفوع</label><input id="payAmt" type="number" value="${it.amt}"></div>
+        </div>
         <div class="method-row">
           <button type="button" class="m-btn ${selectedMethod==='إنستاباي'?'active':''}" data-m="إنستاباي" onclick="selectMethod('إنستاباي')">إنستاباي</button>
           <button type="button" class="m-btn ${selectedMethod==='محفظة هاتف'?'active':''}" data-m="محفظة هاتف" onclick="selectMethod('محفظة هاتف')">محفظة هاتف</button>
           <button type="button" class="m-btn ${selectedMethod==='كاش'?'active':''}" data-m="كاش" onclick="selectMethod('كاش')">كاش</button>
         </div>
-        <label class="upload-lbl">📷 إرفاق صورة التحويل<input type="file" accept="image/*" style="display:none" onchange="handleFile(this)"></label>
-        <img id="imgPreview" class="preview-img" style="display:${tempProofImg?'block':'none'}" src="${tempProofImg}">
         <button class="btn-add" onclick="confirmPayment()">✓ تأكيد وحفظ الدفع</button>
       </div>
       <div class="section-title">جدول سجل الدفعات (${paidKeys.length})</div>
-      <div class="table-wrap"><table><thead><tr><th>الشهر / التاريخ</th><th>الطريقة</th><th>الإيصال</th><th>إجراء</th></tr></thead><tbody>${histRows}</tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>الشهر / التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>إجراء</th></tr></thead><tbody>${histRows}</tbody></table></div>
       <button class="btn-add" style="background:var(--bad-bg);color:#f43f5e" onclick="delItem('${activeModal.list}', ${it.id})">حذف البند بالكامل</button>`;
   }
 
@@ -709,8 +809,12 @@
     const isThisMonth = (today.getFullYear() === curDate.getFullYear() && today.getMonth() === curDate.getMonth());
     const todayDay = today.getDate();
 
-    const overdueList = [], soonList = [];
+    const overdueList = [], soonList = [], payoutList = [];
     let due = 0, paid = 0;
+
+    data.gam.forEach(x => {
+      if (x.payoutMonth === mk) payoutList.push(x);
+    });
 
     ['gam', 'inst'].forEach(list => {
       data[list].forEach(x => {
@@ -727,6 +831,9 @@
     });
 
     let alertHtml = '';
+    if (payoutList.length > 0) {
+      alertHtml += `<div class="alert-bar ok" onclick="openModal('gam', ${payoutList[0].id})">💰 مبروك! شهر قبض الجمعية: ${payoutList.map(i => i.name).join(' • ')}</div>`;
+    }
     if (overdueList.length > 0) {
       const f = overdueList[0];
       alertHtml += `<div class="alert-bar" onclick="openModal('${f.list}', ${f.id})">⚠️ متأخر (${overdueList.length}): ${overdueList.map(i => i.name + ' (يوم ' + i.day + ')').join(' • ')}</div>`;
@@ -739,7 +846,10 @@
 
     const rem = Math.max(0, due - paid), pct = due > 0 ? Math.round((paid / due) * 100) : 0;
     let owe = 0, owed = 0;
-    data.debt.filter(x => !x.done).forEach(x => { if (x.type === 'owe') owe += Number(x.amt || 0); else owed += Number(x.amt || 0); });
+    data.debt.filter(x => !x.done).forEach(x => {
+      const r = Math.max(0, Number(x.amt || 0) - Number(x.paidAmt || 0));
+      if (x.type === 'owe') owe += r; else owed += r;
+    });
 
     document.getElementById('mySummary').innerHTML = curTab === 'contacts' ? '' : `
       <div class="hero">
@@ -760,23 +870,29 @@
       </div>`;
 
     const c = document.getElementById('content');
+    const searchHtml = `<input id="searchBox" class="search-input" placeholder="🔍 بحث سريع بالاسم أو الملاحظة..." value="${searchQuery}" oninput="onSearchInput(this.value)">`;
+
     if (curTab === 'gam' || curTab === 'inst') {
-      const lbl = curTab === 'gam' ? 'جمعية' : 'قسط', arr = sortByPriority(data[curTab], mk);
-      let rows = arr.length ? '' : `<tr><td colspan="4" class="empty">لا توجد بيانات مسجلة</td></tr>`;
+      const lbl = curTab === 'gam' ? 'جمعية' : 'قسط';
+      const arr = sortByPriority(data[curTab].filter(matchSearch), mk);
+      let rows = arr.length ? '' : `<tr><td colspan="4" class="empty">لا توجد بيانات مطابقة</td></tr>`;
       arr.forEach(x => {
         const active = isActiveInMonth(x, mk);
         const isP = x.paid && x.paid[mk];
         const cnt = Object.values(x.paid || {}).filter(Boolean).length;
         const ct = getContact(x.contactId);
+        const isPayoutNow = (curTab === 'gam' && x.payoutMonth === mk);
         const rangeTxt = x.startMonth ? `<br><small style="color:var(--muted)">يبدأ: ${mLabel(x.startMonth)} | ينتهي: ${mLabel(getEndMonthKey(x))}</small>` : '';
+        const payoutTxt = (curTab === 'gam' && x.payoutMonth) ? `<br><small style="color:#f59e0b">💰 القبض: ${mLabel(x.payoutMonth)}</small>` : '';
         let badgeHtml = `<span class="badge ${isP?'ok':'warn'}">${isP?'✓ مدفوع':'انتظار'}</span>`;
-        if (!active && x.startMonth) {
+        if (isPayoutNow) badgeHtml = `<span class="badge ok">💰 شهر قبض</span>`;
+        else if (!active && x.startMonth) {
           badgeHtml = mk < x.startMonth
             ? `<span class="badge pri">يبدأ ${mLabel(x.startMonth)}</span>`
             : `<span class="badge ok">منتهي ✓</span>`;
         }
         rows += `<tr class="click-row ${(isP || !active) ? 'paid-row' : ''}" onclick="openModal('${curTab}', ${x.id})">
-          <td style="text-align:right"><b>${x.name}</b>${ct ? `<br><small style="color:var(--muted)">👤 ${ct.name}</small>` : ''}${rangeTxt}</td>
+          <td style="text-align:right"><b>${x.name}</b>${ct ? `<br><small style="color:var(--muted)">👤 ${ct.name}</small>` : ''}${rangeTxt}${payoutTxt}</td>
           <td><b>${fmt(x.amt)}</b><br><small style="color:var(--muted)">${cnt}/${x.months || '-'}</small></td>
           <td>يوم ${x.day || 1}</td>
           <td>${badgeHtml}</td>
@@ -791,18 +907,28 @@
             <div><label class="field-lbl">عدد الشهور</label><input id="f_months" type="number" placeholder="مثلاً 10"></div>
             <div><label class="field-lbl">أول شهر للدفع</label><input id="f_start" type="month" value="${mk}"></div>
           </div>
+          ${curTab === 'gam' ? `<div><label class="field-lbl">شهر القبض (اختياري)</label><input id="f_payout" type="month"></div>` : ''}
           <select id="f_contact">${contactOptionsHtml()}</select>
+          <input id="f_note" placeholder="ملاحظة / رقم إنستاباي أو محفظة (اختياري)">
           <button class="btn-add" onclick="addItem('${curTab}')">+ إضافة</button>
         </div>
         <div class="section-title"><span>جدول ${lbl === 'جمعية' ? 'الجمعيات' : 'الأقساط'} (${arr.length})</span><small style="color:var(--muted)">مرتب بالأولوية</small></div>
+        ${searchHtml}
         <div class="table-wrap"><table><thead><tr><th style="text-align:right">البند</th><th>القسط</th><th>اليوم</th><th>الحالة</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     } else if (curTab === 'debt') {
-      let rows = data.debt.length ? '' : `<tr><td colspan="4" class="empty">لا توجد ديون مسجلة</td></tr>`;
-      data.debt.forEach(x => {
+      const arr = data.debt.filter(matchSearch);
+      let rows = arr.length ? '' : `<tr><td colspan="4" class="empty">لا توجد ديون مطابقة</td></tr>`;
+      arr.forEach(x => {
+        const rem = Math.max(0, Number(x.amt || 0) - Number(x.paidAmt || 0));
         rows += `<tr class="${x.done ? 'paid-row' : ''}">
-          <td style="text-align:right"><b>${x.name}</b><br><span class="badge ${x.type==='owe'?'bad':'ok'}">${x.type==='owe'?'عليّ':'لي'}</span></td>
-          <td><b>${fmt(x.amt)}</b></td>
-          <td><button class="mini-btn ${x.done?'mini-ok':''}" style="${x.done?'':'background:var(--surface-2);color:var(--text)'}" onclick="toggleDebt(${x.id})">${x.done?'✓ مسدد':'سداد'}</button></td>
+          <td style="text-align:right"><b>${x.name}</b><br><span class="badge ${x.type==='owe'?'bad':'ok'}">${x.type==='owe'?'عليّ':'لي'}</span>${x.note?`<br><small style="color:var(--muted)">📝 ${x.note}</small>`:''}</td>
+          <td><b>${fmt(rem)}</b>${Number(x.paidAmt||0)>0 && !x.done ? `<br><small style="color:var(--muted)">من ${fmt(x.amt)}</small>` : ''}</td>
+          <td>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:center">
+              ${!x.done ? `<button class="mini-btn mini-pri" onclick="payDebtPartial(${x.id})">دفع جزء</button>` : ''}
+              <button class="mini-btn ${x.done?'mini-ok':''}" style="${x.done?'':'background:var(--surface-2);color:var(--text)'}" onclick="toggleDebt(${x.id})">${x.done?'✓ مسدد':'سداد الكل'}</button>
+            </div>
+          </td>
           <td><button class="mini-btn mini-del" onclick="delItem('debt', ${x.id})">حذف</button></td>
         </tr>`;
       });
@@ -812,15 +938,18 @@
           <input id="f_name" placeholder="اسم الشخص أو الجهة">
           <div class="grid-2"><input id="f_amt" type="number" placeholder="المبلغ"><select id="f_type"><option value="owe">دين عليّ</option><option value="owed">دين لي</option></select></div>
           <select id="f_contact">${contactOptionsHtml()}</select>
+          <input id="f_note" placeholder="ملاحظة / سبب الدين (اختياري)">
           <button class="btn-add" onclick="addItem('debt')">+ إضافة</button>
         </div>
-        <div class="section-title">جدول الديون (${data.debt.length})</div>
-        <div class="table-wrap"><table><thead><tr><th style="text-align:right">الشخص</th><th>المبلغ</th><th>الحالة</th><th>حذف</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        <div class="section-title">جدول الديون (${arr.length})</div>
+        ${searchHtml}
+        <div class="table-wrap"><table><thead><tr><th style="text-align:right">الشخص</th><th>المتبقي</th><th>الحالة</th><th>حذف</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     } else if (curTab === 'other') {
       let tot = 0, got = 0;
       data.other.forEach(x => { if (isActiveInMonth(x, mk)) { tot += Number(x.amt || 0); if (x.paid && x.paid[mk]) got += Number(x.amt || 0); } });
-      let rows = data.other.length ? '' : `<tr><td colspan="4" class="empty">لا توجد أقساط للغير</td></tr>`;
-      sortByPriority(data.other, mk).forEach(x => {
+      const arr = sortByPriority(data.other.filter(matchSearch), mk);
+      let rows = arr.length ? '' : `<tr><td colspan="4" class="empty">لا توجد أقساط مطابقة</td></tr>`;
+      arr.forEach(x => {
         const isG = x.paid && x.paid[mk], isS = x.sent && x.sent[mk];
         const rangeTxt = x.startMonth ? `<br><small style="color:var(--muted)">يبدأ: ${mLabel(x.startMonth)}</small>` : '';
         rows += `<tr class="click-row ${isG ? 'paid-row' : ''}" onclick="openModal('other', ${x.id})">
@@ -845,13 +974,16 @@
             <div><label class="field-lbl">أول شهر للدفع</label><input id="f_start" type="month" value="${mk}"></div>
           </div>
           <select id="f_contact">${contactOptionsHtml()}</select>
+          <input id="f_note" placeholder="ملاحظة / رقم محفظة (اختياري)">
           <button class="btn-add warn" onclick="addItem('other')">+ إضافة للغير</button>
         </div>
-        <div class="section-title">جدول أقساط الغير (${data.other.length})</div>
+        <div class="section-title">جدول أقساط الغير (${arr.length})</div>
+        ${searchHtml}
         <div class="table-wrap"><table><thead><tr><th style="text-align:right">الشخص</th><th>المبلغ</th><th>التحصيل</th><th>التوريد</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     } else if (curTab === 'contacts') {
-      let rows = data.contacts.length ? '' : `<tr><td colspan="2" class="empty">لا توجد أسماء محفوظة</td></tr>`;
-      data.contacts.forEach(ct => {
+      const arr = data.contacts.filter(matchSearch);
+      let rows = arr.length ? '' : `<tr><td colspan="2" class="empty">لا توجد أسماء مطابقة</td></tr>`;
+      arr.forEach(ct => {
         rows += `<tr class="click-row" onclick="openPersonSummary(${ct.id})">
           <td style="text-align:right"><b>${ct.name}</b> <small style="color:var(--muted)">(اضغط لكشف الحساب)</small></td>
           <td style="width:70px" onclick="event.stopPropagation()"><button class="mini-btn mini-del" onclick="delItem('contacts', ${ct.id})">حذف</button></td>
@@ -863,7 +995,8 @@
           <input id="c_name" placeholder="اكتب الاسم (مثال: أم علي / محمد)">
           <button class="btn-add" onclick="addContact()">+ حفظ الاسم</button>
         </div>
-        <div class="section-title">جدول الأسماء المحفوظة (${data.contacts.length})</div>
+        <div class="section-title">جدول الأسماء المحفوظة (${arr.length})</div>
+        ${searchHtml}
         <div class="table-wrap"><table><thead><tr><th style="text-align:right">الاسم</th><th>إجراء</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }
   }
