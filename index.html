@@ -56,7 +56,10 @@
   </div>
 
   <div id="content"></div>
-
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+  
 <script>
   const KEY = 'my_fin_simple_v1';
   let data = JSON.parse(localStorage.getItem(KEY) || '{"gam":[],"inst":[],"debt":[],"other":[]}');
