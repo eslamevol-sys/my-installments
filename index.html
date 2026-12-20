@@ -2,60 +2,280 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>جمعياتي وأقساطي</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#0b1120">
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --pri:#3b82f6; --ok:#10b981; --bad:#ef4444; --warn:#f59e0b; --border:#334155; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
-    body { background:var(--bg); color:var(--text); padding:12px; max-width:600px; margin:auto; padding-bottom:40px; }
-    h1 { font-size:1.3rem; text-align:center; margin-bottom:12px; }
-    .row { display:flex; gap:8px; align-items:center; justify-content:space-between; }
-    .month-bar { background:var(--card); padding:10px; border-radius:12px; margin-bottom:12px; border:1px solid var(--border); }
-    .month-bar button { background:var(--bg); color:var(--text); border:1px solid var(--border); padding:6px 14px; border-radius:8px; font-weight:bold; cursor:pointer; }
-    .summary { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
-    .box { background:var(--card); padding:10px; border-radius:10px; border:1px solid var(--border); text-align:center; }
-    .box small { color:var(--muted); display:block; margin-bottom:4px; font-size:0.78rem; }
-    .box b { font-size:1.05rem; }
-    .tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px; }
-    .tab { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:10px 4px; border-radius:10px; font-size:0.82rem; font-weight:bold; cursor:pointer; text-align:center; }
-    .tab.active { background:var(--pri); color:#fff; border-color:var(--pri); }
-    .tab.other.active { background:var(--warn); color:#000; border-color:var(--warn); }
-    .card { background:var(--card); padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:10px; }
-    input, select { width:100%; padding:9px; margin-top:6px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:0.9rem; }
-    .btn { width:100%; padding:10px; margin-top:8px; border:none; border-radius:8px; background:var(--pri); color:#fff; font-weight:bold; font-size:0.95rem; cursor:pointer; }
-    .btn-sm { padding:6px 10px; border:none; border-radius:7px; font-size:0.8rem; font-weight:bold; cursor:pointer; color:#fff; background:#475569; }
-    .btn-ok { background:var(--ok); }
-    .btn-bad { background:var(--bad); }
-    .btn-warn { background:var(--warn); color:#000; }
-    .item { background:var(--card); padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:8px; }
-    .item-title { font-weight:bold; font-size:0.95rem; margin-bottom:4px; }
-    .meta { color:var(--muted); font-size:0.8rem; margin-bottom:8px; }
-    .note { background:#451a03; color:#fde68a; padding:8px; border-radius:8px; font-size:0.8rem; text-align:center; margin-bottom:10px; }
-    .empty { text-align:center; color:var(--muted); padding:20px; font-size:0.9rem; }
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255,255,255,0.08);
+      --pri: #6366f1;
+      --pri-2: #4f46e5;
+      --ok: #10b981;
+      --ok-bg: rgba(16,185,129,0.14);
+      --bad: #f43f5e;
+      --bad-bg: rgba(244,63,94,0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245,158,11,0.14);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px 96px;
+      min-height: 100vh;
+    }
+
+    /* Header & Month Switcher */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .app-title h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.3px; }
+    .app-title p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .month-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 99px;
+    }
+    .month-pill button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .month-pill span { font-size: 0.82rem; font-weight: 700; min-width: 78px; text-align: center; }
+
+    /* Hero Card */
+    .hero {
+      background: linear-gradient(135deg, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
+      border: 1px solid rgba(99,102,241,0.35);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.32);
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+    .hero-label { font-size: 0.8rem; color: #c7d2fe; margin-bottom: 4px; }
+    .hero-val { font-size: 1.85rem; font-weight: 800; color: #fff; }
+    .hero-badge {
+      background: rgba(255,255,255,0.12);
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #e0e7ff;
+    }
+    .progress-wrap { background: rgba(255,255,255,0.12); height: 8px; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .progress-bar { background: linear-gradient(90deg, #34d399, #10b981); height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+    .hero-stats { display: flex; justify-content: space-between; font-size: 0.78rem; color: #cbd5e1; }
+
+    /* Mini Stat Grid */
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .stat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .stat-icon.bad { background: var(--bad-bg); color: var(--bad); }
+    .stat-icon.ok { background: var(--ok-bg); color: var(--ok); }
+    .stat-icon.warn { background: var(--warn-bg); color: var(--warn); }
+    .stat-info small { color: var(--muted); font-size: 0.74rem; display: block; }
+    .stat-info b { font-size: 1rem; font-weight: 800; }
+
+    /* Form Card */
+    .section-title { font-size: 0.92rem; font-weight: 700; margin: 14px 2px 8px; color: #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      margin-top: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--pri); }
+    input::placeholder { color: #64748b; }
+    .btn-add {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--pri), var(--pri-2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-add.warn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b1120; }
+
+    /* Item Cards */
+    .item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .item-title { font-weight: 800; font-size: 0.98rem; color: #fff; }
+    .item-amt { font-weight: 800; font-size: 1rem; color: #a5b4fc; white-space: nowrap; }
+    .item-meta { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 0.78rem; margin-bottom: 12px; }
+    .chip { background: var(--surface-2); padding: 3px 8px; border-radius: 8px; }
+    .item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .act-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .act-btn.ok { background: var(--ok-bg); color: #34d399; border-color: rgba(16,185,129,0.35); }
+    .act-btn.warn { background: var(--warn-bg); color: #fbbf24; border-color: rgba(245,158,11,0.35); }
+    .act-btn.del { flex: 0 0 auto; background: var(--bad-bg); color: #fb7185; border-color: rgba(244,63,94,0.25); padding: 9px 12px; }
+
+    .note {
+      background: var(--warn-bg);
+      border: 1px solid rgba(245,158,11,0.3);
+      color: #fde68a;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 0.88rem;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: rgba(19, 28, 49, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px 12px;
+      z-index: 100;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 0;
+      transition: color 0.2s;
+    }
+    .nav-btn .ico { font-size: 1.25rem; line-height: 1; }
+    .nav-btn.active { color: #818cf8; }
+    .nav-btn.other.active { color: var(--warn); }
   </style>
 </head>
 <body>
 
-  <h1>جمعياتي وأقساطي</h1>
-
-  <div class="row month-bar">
-    <button onclick="changeMonth(-1)">◀</button>
-    <b id="monthLabel"></b>
-    <button onclick="changeMonth(1)">▶</button>
+  <div class="header">
+    <div class="app-title">
+      <h1>جمعياتي وأقساطي</h1>
+      <p>دورة الشهر: 1 إلى آخر الشهر</p>
+    </div>
+    <div class="month-pill">
+      <button onclick="changeMonth(-1)">◀</button>
+      <span id="monthLabel"></span>
+      <button onclick="changeMonth(1)">▶</button>
+    </div>
   </div>
 
-  <div class="summary" id="mySummary"></div>
-
-  <div class="tabs">
-    <button class="tab active" onclick="setTab('gam', this)">جمعياتي</button>
-    <button class="tab" onclick="setTab('inst', this)">أقساطي</button>
-    <button class="tab" onclick="setTab('debt', this)">الديون</button>
-    <button class="tab other" onclick="setTab('other', this)">أقساط الغير</button>
-  </div>
-
+  <div id="mySummary"></div>
   <div id="content"></div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="setTab('gam', this)">
+      <span class="ico">🤝</span>
+      <span>جمعياتي</span>
+    </button>
+    <button class="nav-btn" onclick="setTab('inst', this)">
+      <span class="ico">💳</span>
+      <span>أقساطي</span>
+    </button>
+    <button class="nav-btn" onclick="setTab('debt', this)">
+      <span class="ico">⚖️</span>
+      <span>الديون</span>
+    </button>
+    <button class="nav-btn other" onclick="setTab('other', this)">
+      <span class="ico">👥</span>
+      <span>أقساط الغير</span>
+    </button>
+  </nav>
 
 <script>
   const KEY = 'my_fin_simple_v1';
@@ -77,12 +297,13 @@
   }
   function setTab(t, el) {
     curTab = t;
-    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     el.classList.add('active');
     render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function delItem(list, id) {
-    if (!confirm('حذف هذا البند؟')) return;
+    if (!confirm('متأكد من حذف هذا البند؟')) return;
     data[list] = data[list].filter(x => x.id !== id);
     save();
   }
@@ -98,7 +319,7 @@
     const g = id => document.getElementById(id).value.trim();
     const name = g('f_name');
     const amt = Number(g('f_amt'));
-    if (!name || !amt) return alert('اكتب الاسم والمبلغ');
+    if (!name || !amt) return alert('من فضلك اكتب الاسم والمبلغ');
 
     const obj = { id: Date.now(), name, amt, paid: {} };
     if (list === 'gam' || list === 'inst') {
@@ -122,6 +343,10 @@
     save();
   }
 
+  function fmt(n) {
+    return Number(n || 0).toLocaleString('en-US') + ' ج';
+  }
+
   function render() {
     const monthsAr = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
     document.getElementById('monthLabel').textContent = monthsAr[curDate.getMonth()] + ' ' + curDate.getFullYear();
@@ -132,49 +357,80 @@
       monthDue += x.amt;
       if (x.paid && x.paid[mk]) monthPaid += x.amt;
     });
+    const monthRemain = Math.max(0, monthDue - monthPaid);
+    const pct = monthDue > 0 ? Math.round((monthPaid / monthDue) * 100) : 0;
+
     let debtOwe = 0, debtOwed = 0;
     data.debt.filter(x => !x.done).forEach(x => {
       if (x.type === 'owe') debtOwe += x.amt; else debtOwed += x.amt;
     });
 
     document.getElementById('mySummary').innerHTML = `
-      <div class="box"><small>التزامات الشهر</small><b>${monthDue} ج</b></div>
-      <div class="box"><small>متبقي سداده للشهر</small><b style="color:var(--warn)">${monthDue - monthPaid} ج</b></div>
-      <div class="box"><small>ديون عليّ</small><b style="color:var(--bad)">${debtOwe} ج</b></div>
-      <div class="box"><small>ديون لي</small><b style="color:var(--ok)">${debtOwed} ج</b></div>
+      <div class="hero">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">المتبقي سداده هذا الشهر</div>
+            <div class="hero-val">${fmt(monthRemain)}</div>
+          </div>
+          <div class="hero-badge">${pct}% مدفوع</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" style="width:${pct}%"></div>
+        </div>
+        <div class="hero-stats">
+          <span>إجمالي الشهر: <b>${fmt(monthDue)}</b></span>
+          <span>تم دفعه: <b>${fmt(monthPaid)}</b></span>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon bad">↓</div>
+          <div class="stat-info"><small>ديون عليّ</small><b style="color:#fb7185">${fmt(debtOwe)}</b></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon ok">↑</div>
+          <div class="stat-info"><small>ديون لي</small><b style="color:#34d399">${fmt(debtOwed)}</b></div>
+        </div>
+      </div>
     `;
 
     const c = document.getElementById('content');
     if (curTab === 'gam' || curTab === 'inst') {
       const label = curTab === 'gam' ? 'جمعية' : 'قسط';
+      const arr = data[curTab];
       let html = `
-        <div class="card">
-          <b>إضافة ${label}</b>
+        <div class="section-title">إضافة ${label} جديدة</div>
+        <div class="form-card">
           <input id="f_name" placeholder="اسم ال${label} (مثال: جمعية الشغل / فاليو)">
-          <div class="row">
+          <div class="grid-2">
             <input id="f_amt" type="number" placeholder="المبلغ الشهري">
             <input id="f_day" type="number" placeholder="يوم الدفع (1-30)">
           </div>
           <input id="f_months" type="number" placeholder="عدد الشهور (مثال: 10)">
-          <button class="btn" onclick="addItem('${curTab}')">+ إضافة</button>
-        </div>`;
-      const arr = data[curTab];
-      if (!arr.length) html += `<div class="empty">لا توجد بيانات مسجلة</div>`;
+          <button class="btn-add" onclick="addItem('${curTab}')">+ إضافة ${label}</button>
+        </div>
+        <div class="section-title"><span>القائمة الحالية</span><span style="color:var(--muted);font-size:0.78rem">${arr.length} بند</span></div>`;
+
+      if (!arr.length) html += `<div class="empty">لا توجد ${label === 'جمعية' ? 'جمعيات' : 'أقساط'} مسجلة بعد</div>`;
       arr.forEach(x => {
         const isPaid = x.paid && x.paid[mk];
         const paidCount = Object.values(x.paid || {}).filter(Boolean).length;
         html += `
           <div class="item">
-            <div class="row">
-              <span class="item-title">${x.name}</span>
-              <b>${x.amt} ج</b>
+            <div class="item-top">
+              <div class="item-title">${x.name}</div>
+              <div class="item-amt">${fmt(x.amt)}</div>
             </div>
-            <div class="meta">يوم الاستحقاق: ${x.day} | المدفوع: ${paidCount} من ${x.months} شهر</div>
-            <div class="row">
-              <button class="btn-sm ${isPaid ? 'btn-ok' : ''}" onclick="togglePaid('${curTab}', ${x.id})">
+            <div class="item-meta">
+              <span class="chip">يوم الدفع: ${x.day}</span>
+              <span class="chip">المدفوع: ${paidCount} / ${x.months} شهر</span>
+            </div>
+            <div class="item-actions">
+              <button class="act-btn ${isPaid ? 'ok' : ''}" onclick="togglePaid('${curTab}', ${x.id})">
                 ${isPaid ? '✓ تم الدفع هذا الشهر' : 'تأكيد الدفع'}
               </button>
-              <button class="btn-sm btn-bad" onclick="delItem('${curTab}', ${x.id})">حذف</button>
+              <button class="act-btn del" onclick="delItem('${curTab}', ${x.id})">حذف</button>
             </div>
           </div>`;
       });
@@ -183,30 +439,35 @@
 
     else if (curTab === 'debt') {
       let html = `
-        <div class="card">
-          <b>إضافة دين</b>
+        <div class="section-title">إضافة دين</div>
+        <div class="form-card">
           <input id="f_name" placeholder="اسم الشخص أو الجهة">
-          <div class="row">
+          <div class="grid-2">
             <input id="f_amt" type="number" placeholder="المبلغ">
             <select id="f_type">
               <option value="owe">دين عليّ</option>
               <option value="owed">دين لي</option>
             </select>
           </div>
-          <button class="btn" onclick="addItem('debt')">+ إضافة</button>
-        </div>`;
+          <button class="btn-add" onclick="addItem('debt')">+ إضافة دين</button>
+        </div>
+        <div class="section-title"><span>سجل الديون</span><span style="color:var(--muted);font-size:0.78rem">${data.debt.length} بند</span></div>`;
+
       if (!data.debt.length) html += `<div class="empty">لا توجد ديون مسجلة</div>`;
       data.debt.forEach(x => {
         html += `
           <div class="item">
-            <div class="row">
-              <span class="item-title">${x.name}</span>
-              <b style="color:${x.type==='owe'?'var(--bad)':'var(--ok)'}">${x.amt} ج</b>
+            <div class="item-top">
+              <div class="item-title">${x.name}</div>
+              <div class="item-amt" style="color:${x.type==='owe'?'#fb7185':'#34d399'}">${fmt(x.amt)}</div>
             </div>
-            <div class="meta">${x.type==='owe'?'دين عليّ':'دين لي'} | ${x.done?'تم السداد':'مفتوح'}</div>
-            <div class="row">
-              <button class="btn-sm ${x.done?'btn-ok':''}" onclick="toggleDebt(${x.id})">${x.done?'✓ مسدّد':'تم السداد'}</button>
-              <button class="btn-sm btn-bad" onclick="delItem('debt', ${x.id})">حذف</button>
+            <div class="item-meta">
+              <span class="chip">${x.type==='owe'?'دين عليّ':'دين لي'}</span>
+              <span class="chip">${x.done?'تم السداد':'مفتوح'}</span>
+            </div>
+            <div class="item-actions">
+              <button class="act-btn ${x.done?'ok':''}" onclick="toggleDebt(${x.id})">${x.done?'✓ تم السداد':'تأكيد السداد'}</button>
+              <button class="act-btn del" onclick="delItem('debt', ${x.id})">حذف</button>
             </div>
           </div>`;
       });
@@ -217,39 +478,50 @@
       let tot = 0, got = 0;
       data.other.forEach(x => { tot += x.amt; if (x.paid && x.paid[mk]) got += x.amt; });
       let html = `
-        <div class="note">⚠️ هذا القسم معزول تماماً ولا يسمّع في أموالك أو ديونك فوق.</div>
-        <div class="summary">
-          <div class="box"><small>مطلوب تحصيله الشهر ده</small><b>${tot} ج</b></div>
-          <div class="box"><small>تم تحصيله منهم</small><b style="color:var(--ok)">${got} ج</b></div>
+        <div class="note">هذا القسم معزول تماماً ولا يسمّع في أموالك أو ديونك بالأعلى</div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon warn">📥</div>
+            <div class="stat-info"><small>مطلوب تحصيله</small><b>${fmt(tot)}</b></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon ok">✓</div>
+            <div class="stat-info"><small>تم تحصيله</small><b style="color:#34d399">${fmt(got)}</b></div>
+          </div>
         </div>
-        <div class="card">
-          <b>إضافة قسط للغير (وساطة)</b>
+        <div class="section-title">إضافة قسط للغير (وساطة)</div>
+        <div class="form-card">
           <input id="f_name" placeholder="اسم الشخص">
-          <div class="row">
+          <div class="grid-2">
             <input id="f_seller" placeholder="البائع / الجهة">
             <input id="f_item" placeholder="السلعة">
           </div>
-          <div class="row">
+          <div class="grid-2">
             <input id="f_amt" type="number" placeholder="قيمة القسط">
             <input id="f_day" type="number" placeholder="يوم الدفع">
           </div>
-          <button class="btn btn-warn" onclick="addItem('other')">+ إضافة</button>
-        </div>`;
-      if (!data.other.length) html += `<div class="empty">لا توجد أقساط للغير</div>`;
+          <button class="btn-add warn" onclick="addItem('other')">+ إضافة قسط للغير</button>
+        </div>
+        <div class="section-title"><span>أقساط الغير</span><span style="color:var(--muted);font-size:0.78rem">${data.other.length} بند</span></div>`;
+
+      if (!data.other.length) html += `<div class="empty">لا توجد أقساط مسجلة للغير</div>`;
       data.other.forEach(x => {
         const isGot = x.paid && x.paid[mk];
         const isSent = x.sent && x.sent[mk];
         html += `
           <div class="item">
-            <div class="row">
-              <span class="item-title">${x.name} (${x.item || 'قسط'})</span>
-              <b>${x.amt} ج</b>
+            <div class="item-top">
+              <div class="item-title">${x.name} ${x.item ? `(${x.item})` : ''}</div>
+              <div class="item-amt" style="color:#fbbf24">${fmt(x.amt)}</div>
             </div>
-            <div class="meta">البائع: ${x.seller} | يوم الدفع: ${x.day}</div>
-            <div class="row" style="flex-wrap:wrap">
-              <button class="btn-sm ${isGot?'btn-ok':''}" onclick="togglePaid('other', ${x.id}, 'paid')">${isGot?'✓ تم التحصيل':'لم يُحصّل'}</button>
-              <button class="btn-sm ${isSent?'btn-warn':''}" onclick="togglePaid('other', ${x.id}, 'sent')">${isSent?'✓ تم التوريد':'لم يُورّد'}</button>
-              <button class="btn-sm btn-bad" onclick="delItem('other', ${x.id})">حذف</button>
+            <div class="item-meta">
+              <span class="chip">البائع: ${x.seller}</span>
+              <span class="chip">يوم الدفع: ${x.day}</span>
+            </div>
+            <div class="item-actions">
+              <button class="act-btn ${isGot?'ok':''}" onclick="togglePaid('other', ${x.id}, 'paid')">${isGot?'✓ تم التحصيل':'لم يُحصّل'}</button>
+              <button class="act-btn ${isSent?'warn':''}" onclick="togglePaid('other', ${x.id}, 'sent')">${isSent?'✓ تم التوريد':'لم يُورّد'}</button>
+              <button class="act-btn del" onclick="delItem('other', ${x.id})">حذف</button>
             </div>
           </div>`;
       });
