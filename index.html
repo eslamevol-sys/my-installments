@@ -130,9 +130,9 @@
     .note { background: var(--warn-bg); border: 1px solid rgba(245,158,11,0.3); color: #f59e0b; padding: 8px; border-radius: 11px; font-size: 0.7rem; margin-bottom: 10px; text-align: center; font-weight: 700; }
     .empty { text-align: center; color: var(--muted); padding: 18px; font-size: 0.76rem; }
 
-    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 540px; background: var(--glass); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px 13px; z-index: 100; }
-    .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.66rem; font-weight: 700; cursor: pointer; }
-    .nav-btn .ico { font-size: 1.2rem; }
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 540px; background: var(--glass); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 13px; z-index: 100; }
+    .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.6rem; font-weight: 700; cursor: pointer; }
+    .nav-btn .ico { font-size: 1.15rem; }
     .nav-btn.active { color: #818cf8; }
     .nav-btn.other.active { color: var(--warn); }
 
@@ -352,6 +352,7 @@
 
   <nav class="bottom-nav">
     <button class="nav-btn" onclick="setTab('wallet', this)"><span class="ico">👛</span><span>محفظتي</span></button>
+    <button class="nav-btn" onclick="setTab('stats', this)"><span class="ico">📊</span><span>إحصائيات</span></button>
     <button class="nav-btn active" onclick="setTab('all', this)"><span class="ico">📅</span><span>التزاماتي</span></button>
     <button class="nav-btn other" onclick="setTab('other', this)"><span class="ico">👥</span><span>للغير</span></button>
     <button class="nav-btn" onclick="setTab('contacts', this)"><span class="ico">👤</span><span>الأسماء</span></button>
@@ -1442,7 +1443,7 @@
       const f = soonList[0];
       alertHtml += `<div class="alert-bar warn" onclick="openModal('${f.list}', ${f.id})">⏰ اقترب ميعاده (${soonList.length}): ${soonList.map(i => i.name + ' (يوم ' + i.day + ')').join(' • ')}</div>`;
     }
-    document.getElementById('alertBox').innerHTML = (curTab === 'contacts' || curTab === 'wallet') ? '' : alertHtml;
+    document.getElementById('alertBox').innerHTML = (curTab === 'contacts' || curTab === 'wallet' || curTab === 'stats') ? '' : alertHtml;
 
     const rem = Math.max(0, due - paid), pct = due > 0 ? Math.round((paid / due) * 100) : 0;
     const diffPrev = due - prevDue;
@@ -1455,7 +1456,7 @@
       if (x.type === 'owe') owe += r; else owed += r;
     });
 
-    document.getElementById('mySummary').innerHTML = (curTab === 'contacts' || curTab === 'wallet') ? '' : `
+    document.getElementById('mySummary').innerHTML = (curTab === 'contacts' || curTab === 'wallet' || curTab === 'stats') ? '' : `
       <div class="hero">
         <div class="hero-top">
           <div><div class="hero-label">المتبقي سداده هذا الشهر</div><div class="hero-val">${fmt(rem)}</div></div>
@@ -1609,6 +1610,101 @@
         </div>
         ${txFilterCat ? `<div style="margin-bottom:8px;font-size:0.68rem;display:flex;justify-content:space-between;align-items:center;background:var(--surface);padding:6px 10px;border-radius:10px;border:1px solid var(--border)"><span>مفلتر حسب بند: <b>${txFilterCat}</b></span><button class="mini-btn mini-del" onclick="toggleTxCatFilter('${txFilterCat}')">إلغاء الفلتر</button></div>` : ''}
         <div class="table-wrap"><table><thead><tr><th style="text-align:right">الفئة / التحويل</th><th>المبلغ</th><th>الحساب / التاريخ</th><th>إجراء</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    } else if (curTab === 'stats') {
+      const w = data.wallets || { cash: 0, bank: 0, mobile: 0 };
+      const totalLiquid = Number(w.cash || 0) + Number(w.bank || 0) + Number(w.mobile || 0);
+
+      const monthTxAll = (data.tx || []).filter(t => t.month === mk);
+      let mExp = 0, mInc = 0;
+      monthTxAll.forEach(t => {
+        if (t.type === 'exp') mExp += Number(t.amt || 0);
+        else if (t.type === 'inc') mInc += Number(t.amt || 0);
+      });
+
+      const daysInMonth = new Date(curDate.getFullYear(), curDate.getMonth() + 1, 0).getDate();
+      const daysPassed = isThisMonth ? Math.max(1, todayDay) : daysInMonth;
+      const dailyRate = Math.round(mExp / daysPassed);
+      const projectedExp = Math.round(dailyRate * daysInMonth);
+      const expRatio = mInc > 0 ? Math.round((mExp / mInc) * 100) : (mExp > 0 ? 100 : 0);
+      const ratioColor = expRatio >= 90 ? '#f43f5e' : (expRatio >= 60 ? '#f59e0b' : '#10b981');
+
+      let totalGamRem = 0, totalInstRem = 0;
+      let detailRows = '';
+
+      ['gam', 'inst'].forEach(list => {
+        data[list].forEach(x => {
+          const totalMonths = Math.max(1, Number(x.months) || 1);
+          const paidCount = Object.values(x.paid || {}).filter(Boolean).length;
+          const remMonths = Math.max(0, totalMonths - paidCount);
+          const remAmt = remMonths * Number(x.amt || 0);
+          if (remMonths <= 0) return;
+
+          if (list === 'gam') totalGamRem += remAmt;
+          else totalInstRem += remAmt;
+
+          const endK = x.startMonth ? getEndMonthKey(x) : '';
+          detailRows += `<tr>
+            <td style="text-align:right">
+              <span class="badge ${list==='gam'?'warn':'pri'}" style="margin-left:3px">${list==='gam'?'جمعية':'قسط'}</span>
+              <b>${x.name}</b>
+              ${endK ? `<br><small style="color:var(--muted)">ينتهي: ${mLabel(endK)}</small>` : ''}
+            </td>
+            <td><b>${paidCount}/${totalMonths}</b><br><small style="color:var(--muted)">باقي ${remMonths}</small></td>
+            <td><b style="color:#f59e0b">${fmt(remAmt)}</b></td>
+          </tr>`;
+        });
+      });
+
+      if (!detailRows) detailRows = `<tr><td colspan="3" class="empty">كل الجمعيات والأقساط منتهية ✓</td></tr>`;
+
+      const grandTotalRem = totalGamRem + totalInstRem + owe;
+
+      c.innerHTML = `
+        <div class="section-title"><span>📊 إحصائياتي ومؤشراتي (${monthsAr[curDate.getMonth()]})</span></div>
+
+        <div class="hero" style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 60%,#312e81 100%)">
+          <div class="hero-top">
+            <div><div class="hero-label">السيولة الموجودة معاك دلوقتي</div><div class="hero-val">${fmt(totalLiquid)}</div></div>
+            <div class="hero-badge" style="color:${ratioColor}">صرف ${expRatio}%</div>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100, expRatio)}%;background:${ratioColor}"></div></div>
+          <div class="hero-stats">
+            <span>دخل الشهر: <b>${fmt(mInc)}</b></span>
+            <span>مصروف الشهر: <b>${fmt(mExp)}</b></span>
+          </div>
+          <div class="hero-insight">
+            ⚡ معدل الصرف اليومي: <b>${fmt(dailyRate)} / يوم</b><br>
+            🔮 المتوقع لآخر الشهر (بنفس المعدل): <b>${fmt(projectedExp)}</b>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-icon warn">📅</div><div class="stat-info"><small>التزامات الشهر ده</small><b>${fmt(due)}</b></div></div>
+          <div class="stat-card"><div class="stat-icon bad">⏳</div><div class="stat-info"><small>متبقي سداده للشهر ده</small><b style="color:#f43f5e">${fmt(rem)}</b></div></div>
+        </div>
+
+        <div class="section-title"><span>🧾 إجمالي الالتزامات لحد آخر قسط</span></div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-icon warn">🤝</div><div class="stat-info"><small>باقي الجمعيات كلها</small><b>${fmt(totalGamRem)}</b></div></div>
+          <div class="stat-card"><div class="stat-icon ok">💳</div><div class="stat-info"><small>باقي الأقساط كلها</small><b>${fmt(totalInstRem)}</b></div></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-icon bad">↓</div><div class="stat-info"><small>ديون عليّ (مفتوحة)</small><b style="color:#f43f5e">${fmt(owe)}</b></div></div>
+          <div class="stat-card"><div class="stat-icon ok">↑</div><div class="stat-info"><small>ديون لي (عند الناس)</small><b style="color:#10b981">${fmt(owed)}</b></div></div>
+        </div>
+
+        <div class="dist-card" style="border-color:rgba(245,158,11,0.35);background:rgba(245,158,11,0.06);text-align:center">
+          <small style="color:var(--muted);font-weight:700;display:block;margin-bottom:4px">الإجمالي الكلي لكل اللي عليك (أقساط + جمعيات + ديون)</small>
+          <b style="font-size:1.35rem;color:#f59e0b">${fmt(grandTotalRem)}</b>
+        </div>
+
+        <div class="section-title"><span>تفصيل المتبقي في كل جمعية وقسط</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="text-align:right">البند</th><th>المدفوع / الباقي</th><th>المبلغ المتبقي</th></tr></thead>
+            <tbody>${detailRows}</tbody>
+          </table>
+        </div>`;
     } else if (curTab === 'all') {
       const allRaw = [];
       data.gam.forEach(x => allRaw.push({ ...x, _list: 'gam' }));
