@@ -74,6 +74,32 @@
       background: rgba(255,255,255,0.1); color: #fff; font-size: 0.67rem; font-weight: 700; cursor: pointer;
     }
 
+    /* كارت «اصرف كام النهاردة؟» الكبير */
+    .today-spend-card {
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 65%, #1e1b4b 100%);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 22px; padding: 16px; margin-bottom: 12px; color: #fff;
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.14);
+    }
+    .today-spend-card.warn {
+      background: linear-gradient(135deg, #78350f 0%, #0f172a 65%, #1e1b4b 100%);
+      border-color: rgba(245, 158, 11, 0.5);
+      box-shadow: 0 12px 28px rgba(245, 158, 11, 0.14);
+    }
+    .today-spend-card.bad {
+      background: linear-gradient(135deg, #881337 0%, #0f172a 65%, #1e1b4b 100%);
+      border-color: rgba(244, 63, 94, 0.5);
+      box-shadow: 0 12px 28px rgba(244, 63, 94, 0.16);
+    }
+    .tsc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .tsc-tag { font-family: 'Cairo', sans-serif !important; font-size: 0.72rem; font-weight: 800; color: #a7f3d0; }
+    .today-spend-card.warn .tsc-tag { color: #fde68a; }
+    .today-spend-card.bad .tsc-tag { color: #fecdd3; }
+    .tsc-days { font-size: 0.64rem; background: rgba(255,255,255,0.12); padding: 3px 9px; border-radius: 99px; font-weight: 700; }
+    .tsc-main { font-family: 'Cairo', sans-serif !important; font-size: 2.05rem; font-weight: 800; line-height: 1.2; margin: 4px 0 8px; }
+    .tsc-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 0.67rem; color: #e2e8f0; flex-wrap: wrap; }
+    .tsc-sub span { background: rgba(255,255,255,0.08); padding: 4px 8px; border-radius: 9px; }
+
     .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 11px; display: flex; align-items: center; gap: 8px; }
     .stat-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-weight: bold; flex-shrink: 0; font-size: 0.85rem; }
@@ -136,7 +162,6 @@
     .nav-btn.active { color: #818cf8; }
     .nav-btn.other.active { color: var(--warn); }
 
-    /* شاشة التعديل والإدخال العصرية (Glassmorphism Modal) */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.76);
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -189,7 +214,6 @@
     .t-pill.active.inc { background: rgba(16,185,129,0.2); border-color: #10b981; color: #34d399; }
     .t-pill.active.trf { background: rgba(56,189,248,0.2); border-color: #38bdf8; color: #38bdf8; }
 
-    /* شاشة الاختيار العصرية المضيئة (بديل القائمة البيضاء للأندرويد) */
     .custom-picker-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -248,7 +272,6 @@
       box-shadow: 0 0 10px rgba(129, 140, 248, 0.8);
     }
 
-    /* شاشة اختيار الشهر والسنة العصرية */
     .mp-year-row {
       display: flex; align-items: center; justify-content: space-between;
       background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(129, 140, 248, 0.35);
@@ -264,9 +287,7 @@
       font-size: 1.1rem; font-weight: 800; color: #fff;
       text-shadow: 0 0 12px rgba(129, 140, 248, 0.55);
     }
-    .mp-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
-    }
+    .mp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .mp-cell {
       font-family: 'Cairo', sans-serif !important;
       padding: 12px 6px; border-radius: 14px; text-align: center;
@@ -1065,7 +1086,7 @@
   function setWalletBalance(key) {
     const names = {
       cash: '💵 تعديل رصيد الكاش',
-      bank: '🏦 تعديل رصيد إنستاباي / البنك',
+      bank: '🏦 تعديل رصيد إنستاباي / فيزا',
       mobile: '📱 تعديل رصيد محفظة الهاتف'
     };
     const cur = Number((data.wallets && data.wallets[key]) || 0);
@@ -1149,7 +1170,7 @@
     const incOpts = ((data.cats && data.cats.inc) || []).map(c => `<option value="${c}" ${it.cat===c?'selected':''}>${c}</option>`).join('');
     const accOpts = sel => `
       <option value="cash" ${sel==='cash'?'selected':''}>💵 كاش</option>
-      <option value="bank" ${sel==='bank'?'selected':''}>🏦 إنستاباي / بنك</option>
+      <option value="bank" ${sel==='bank'?'selected':''}>🏦 إنستاباي / فيزا</option>
       <option value="mobile" ${sel==='mobile'?'selected':''}>📱 محفظة هاتف</option>`;
 
     document.getElementById('mBody').innerHTML = `
@@ -1581,19 +1602,40 @@
       const w = data.wallets || { cash: 0, bank: 0, mobile: 0 };
       const totalLiquid = Number(w.cash || 0) + Number(w.bank || 0) + Number(w.mobile || 0);
       const netAfterDue = totalLiquid - rem;
+      const daysInMonth = new Date(curDate.getFullYear(), curDate.getMonth() + 1, 0).getDate();
+      const daysLeft = isThisMonth ? Math.max(1, daysInMonth - todayDay + 1) : daysInMonth;
+      const todayIso = new Date().toISOString().slice(0, 10);
       const monthTxAll = (data.tx || []).filter(t => t.month === mk);
-      let mExp = 0, mInc = 0;
+
+      let mExp = 0, mInc = 0, todayExp = 0;
       const catTotals = {};
       monthTxAll.forEach(t => {
         if (t.type === 'exp') {
-          mExp += Number(t.amt || 0);
-          catTotals[t.cat] = (catTotals[t.cat] || 0) + Number(t.amt || 0);
+          const amtNum = Number(t.amt || 0);
+          mExp += amtNum;
+          if (t.date === todayIso) todayExp += amtNum;
+          catTotals[t.cat] = (catTotals[t.cat] || 0) + amtNum;
         } else if (t.type === 'inc') {
           mInc += Number(t.amt || 0);
         }
       });
 
-      const accLabel = { cash: 'كاش', bank: 'إنستاباي/بنك', mobile: 'محفظة' };
+      const dailyBudget = netAfterDue > 0 ? Math.floor(netAfterDue / daysLeft) : 0;
+      const leftToday = isThisMonth ? (dailyBudget - todayExp) : dailyBudget;
+      let spendState = '';
+      let spendMsg = 'الحد المقترح للصرف النهاردة';
+      if (netAfterDue <= 0) {
+        spendState = 'bad';
+        spendMsg = 'تنبيه: السيولة أقل من التزامات الشهر المتبقية';
+      } else if (isThisMonth && leftToday < 0) {
+        spendState = 'bad';
+        spendMsg = 'عدّيت حد الصرف المقترح لليوم';
+      } else if (isThisMonth && leftToday <= dailyBudget * 0.25) {
+        spendState = 'warn';
+        spendMsg = 'قربت تخلص حد الصرف اليومي';
+      }
+
+      const accLabel = { cash: 'كاش', bank: 'إنستاباي/فيزا', mobile: 'محفظة' };
       const catListSorted = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       let distHtml = '';
       if (catListSorted.length > 0) {
@@ -1650,14 +1692,14 @@
           <div><label class="field-lbl">من حساب</label>
             <select id="tx_from">
               <option value="cash">💵 كاش</option>
-              <option value="bank" selected>🏦 إنستاباي / بنك</option>
+              <option value="bank" selected>🏦 إنستاباي / فيزا</option>
               <option value="mobile">📱 محفظة هاتف</option>
             </select>
           </div>
           <div><label class="field-lbl">إلى حساب</label>
             <select id="tx_to">
               <option value="cash" selected>💵 كاش</option>
-              <option value="bank">🏦 إنستاباي / بنك</option>
+              <option value="bank">🏦 إنستاباي / فيزا</option>
               <option value="mobile">📱 محفظة هاتف</option>
             </select>
           </div>
@@ -1666,16 +1708,29 @@
           <select id="tx_cat">${catOptions}</select>
           <select id="tx_acc">
             <option value="cash">💵 كاش</option>
-            <option value="bank">🏦 إنستاباي / بنك</option>
+            <option value="bank">🏦 إنستاباي / فيزا</option>
             <option value="mobile">📱 محفظة هاتف</option>
           </select>
         </div>`;
 
       c.innerHTML = `
+        <div class="today-spend-card ${spendState}">
+          <div class="tsc-head">
+            <span class="tsc-tag">⚡ ${spendMsg}</span>
+            <span class="tsc-days">باقي ${daysLeft} يوم</span>
+          </div>
+          <div class="tsc-main">${fmt(Math.max(0, leftToday))}</div>
+          <div class="tsc-sub">
+            <span>الحد اليومي: <b>${fmt(dailyBudget)}</b></span>
+            <span>صرفت اليوم: <b>${fmt(todayExp)}</b></span>
+            <span>متاح بعد الأقساط: <b>${fmt(netAfterDue)}</b></span>
+          </div>
+        </div>
+
         <div class="section-title"><span>💰 فلوسي الموجودة الآن</span><small style="color:var(--muted)">اضغط للتعديل</small></div>
         <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
           <div class="stat-card" style="cursor:pointer;flex-direction:column;text-align:center;gap:3px" onclick="setWalletBalance('cash')"><small>💵 كاش</small><b>${fmt(w.cash)}</b></div>
-          <div class="stat-card" style="cursor:pointer;flex-direction:column;text-align:center;gap:3px" onclick="setWalletBalance('bank')"><small>🏦 إنستاباي</small><b>${fmt(w.bank)}</b></div>
+          <div class="stat-card" style="cursor:pointer;flex-direction:column;text-align:center;gap:3px" onclick="setWalletBalance('bank')"><small>🏦 إنستاباي/فيزا</small><b>${fmt(w.bank)}</b></div>
           <div class="stat-card" style="cursor:pointer;flex-direction:column;text-align:center;gap:3px" onclick="setWalletBalance('mobile')"><small>📱 محفظة</small><b>${fmt(w.mobile)}</b></div>
         </div>
         <div class="stats-row">
@@ -1977,7 +2032,6 @@
     }
   }
 
-  // تحويل أي <select> تلقائياً إلى شاشة اختيار عصرية مضيئة (بديل القائمة البيضاء للأندرويد)
   let activeSelectEl = null;
   function closeCustomPicker() {
     document.getElementById('cpBackdrop').classList.remove('show');
@@ -2022,7 +2076,6 @@
     closeCustomPicker();
   }
 
-  // تحويل أي <input type="month"> تلقائياً إلى شاشة اختيار زجاجية مضيئة
   let activeMonthInput = null;
   let mpYear = new Date().getFullYear();
 
