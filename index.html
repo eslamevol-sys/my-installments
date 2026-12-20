@@ -127,6 +127,7 @@
     .img-viewer.show { display: flex; }
     .img-viewer img { max-width: 100%; max-height: 82vh; border-radius: 10px; }
     .img-viewer button { margin-top: 14px; padding: 9px 22px; border-radius: 99px; border: none; background: #fff; color: #000; font-weight: 800; }
+    .sync-status { font-size: 0.6rem; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -134,7 +135,7 @@
   <div class="header">
     <div class="app-title">
       <h1>جمعياتي وأقساطي</h1>
-      <p>دورة الشهر: 1 إلى آخر الشهر</p>
+      <p id="syncStatus" class="sync-status" style="color:var(--muted)">دورة الشهر: 1 إلى آخر الشهر • جاري الاتصال بالسحابة...</p>
     </div>
     <div class="top-tools">
       <button class="icon-btn" title="تبديل المظهر" onclick="toggleTheme()" id="themeBtn">☀️</button>
@@ -177,6 +178,72 @@
     <button onclick="document.getElementById('imgViewer').classList.remove('show')">إغلاق</button>
   </div>
 
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDB0KB4985-beEwWn_Aieg1DYBmmv1pC0Q",
+    authDomain: "eslam-eef20.firebaseapp.com",
+    databaseURL: "https://eslam-eef20.firebaseio.com",
+    projectId: "eslam-eef20",
+    storageBucket: "eslam-eef20.firebasestorage.app",
+    messagingSenderId: "852383374715",
+    appId: "1:852383374715:web:12fbaa1129232d0e4bb1de",
+    measurementId: "G-7CJKKX6YBV"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const docRef = doc(db, "apps", "my_installments_data");
+
+  const statusEl = document.getElementById('syncStatus');
+  function setStatus(msg, color) {
+    if (!statusEl) return;
+    statusEl.textContent = "دورة الشهر: 1 إلى آخر الشهر • " + msg;
+    statusEl.style.color = color || "var(--muted)";
+  }
+
+  window.cloudSave = async function(payload) {
+    try {
+      setStatus("جاري الحفظ سحابياً...", "#f59e0b");
+      await setDoc(docRef, {
+        gam: payload.gam || [],
+        inst: payload.inst || [],
+        debt: payload.debt || [],
+        other: payload.other || [],
+        contacts: payload.contacts || [],
+        updatedAt: Date.now()
+      });
+      setStatus("محفوظ سحابياً ✓", "#10b981");
+    } catch (err) {
+      console.error("Firebase save error:", err);
+      setStatus("خطأ في الحفظ السحابي", "#f43f5e");
+    }
+  };
+
+  window.cloudLoad = async function() {
+    try {
+      const snap = await getDoc(docRef);
+      if (snap.exists()) {
+        const remote = snap.data();
+        window.applyCloudData(remote);
+        setStatus("متصل بالسحابة ✓", "#10b981");
+      } else {
+        setStatus("تم الربط (أول حفظ سحابي)", "#10b981");
+        if (window.hasLocalData()) {
+          window.cloudSave(window.getAppData());
+        }
+      }
+    } catch (err) {
+      console.error("Firebase load error:", err);
+      setStatus("يعمل محلياً (تحقق من النت)", "#f59e0b");
+    }
+  };
+
+  window.cloudLoad();
+</script>
+
 <script>
   const KEY = 'my_fin_simple_v1';
   const THEME_KEY = 'my_fin_theme';
@@ -189,6 +256,21 @@
     data.other = Array.isArray(raw.other) ? raw.other : [];
     data.contacts = Array.isArray(raw.contacts) ? raw.contacts : [];
   } catch (e) {}
+
+  window.getAppData = function() { return data; };
+  window.hasLocalData = function() {
+    return (data.gam.length + data.inst.length + data.debt.length + data.other.length + data.contacts.length) > 0;
+  };
+  window.applyCloudData = function(remote) {
+    data.gam = Array.isArray(remote.gam) ? remote.gam : [];
+    data.inst = Array.isArray(remote.inst) ? remote.inst : [];
+    data.debt = Array.isArray(remote.debt) ? remote.debt : [];
+    data.other = Array.isArray(remote.other) ? remote.other : [];
+    data.contacts = Array.isArray(remote.contacts) ? remote.contacts : [];
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+    render();
+    if (activeModal && activeModal.type === 'item') renderModal();
+  };
 
   if (localStorage.getItem(THEME_KEY) === 'light') {
     document.body.classList.add('light');
@@ -329,6 +411,9 @@
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(data)); }
     catch (e) { alert('مساحة المتصفح ممتلئة بسبب الصور. احذف بعض الصور القديمة أو احفظ نسخة احتياطية.'); }
+    if (typeof window.cloudSave === 'function') {
+      window.cloudSave(data);
+    }
     render();
     if (activeModal && activeModal.type === 'item') renderModal();
   }
