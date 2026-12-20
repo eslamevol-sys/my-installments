@@ -83,33 +83,6 @@
     .stat-info small { color: var(--muted); font-size: 0.63rem; display: block; }
     .stat-info b { font-size: 0.84rem; font-weight: 800; }
 
-    /* أزرار القالب السريع (Quick Add Shortcuts) */
-    .qa-wrap {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
-      scrollbar-width: none; -ms-overflow-style: none;
-    }
-    .qa-wrap::-webkit-scrollbar { display: none; }
-    .qa-chip {
-      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
-      padding: 7px 11px; border-radius: 99px;
-      background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(244,63,94,0.12));
-      border: 1px solid rgba(129,140,248,0.35);
-      color: var(--text); font-size: 0.68rem; font-weight: 700; cursor: pointer;
-      white-space: nowrap; transition: transform 0.15s;
-    }
-    .qa-chip:active { transform: scale(0.95); }
-    .qa-chip b { color: #fb7185; }
-    .qa-chip.inc-chip {
-      background: linear-gradient(135deg, rgba(16,185,129,0.18), rgba(56,189,248,0.12));
-      border-color: rgba(16,185,129,0.35);
-    }
-    .qa-chip.inc-chip b { color: #34d399; }
-    .qa-manage {
-      flex: 0 0 auto; padding: 7px 10px; border-radius: 99px;
-      background: var(--surface-2); border: 1px dashed var(--border);
-      color: var(--muted); font-size: 0.68rem; font-weight: 700; cursor: pointer;
-    }
-
     .section-title { font-size: 0.8rem; font-weight: 800; margin: 12px 2px 7px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .form-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
     .field-lbl { display: block; font-size: 0.64rem; color: var(--muted); margin-top: 7px; margin-bottom: -2px; font-weight: 700; }
@@ -244,7 +217,7 @@
       text-align: center; margin-bottom: 12px;
       text-shadow: 0 0 12px rgba(129, 140, 248, 0.45);
     }
-    .cp-list { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto; }
+    .cp-list { display: flex; flex-direction: column; gap: 8px; max-height: 65vh; overflow-y: auto; }
     .cp-item {
       font-family: 'Cairo', sans-serif !important;
       display: flex; align-items: center; justify-content: space-between;
@@ -273,6 +246,39 @@
     .cp-item.selected .cp-dot {
       border-color: #fff; background: #6366f1; color: #fff;
       box-shadow: 0 0 10px rgba(129, 140, 248, 0.8);
+    }
+
+    /* شاشة اختيار الشهر والسنة العصرية */
+    .mp-year-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: 16px; padding: 8px 12px; margin-bottom: 12px;
+    }
+    .mp-year-row button {
+      background: rgba(99, 102, 241, 0.25); border: 1px solid rgba(129, 140, 248, 0.45);
+      color: #e0e7ff; width: 34px; height: 34px; border-radius: 10px;
+      font-size: 0.9rem; cursor: pointer;
+    }
+    .mp-year-row span {
+      font-family: 'Cairo', sans-serif !important;
+      font-size: 1.1rem; font-weight: 800; color: #fff;
+      text-shadow: 0 0 12px rgba(129, 140, 248, 0.55);
+    }
+    .mp-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .mp-cell {
+      font-family: 'Cairo', sans-serif !important;
+      padding: 12px 6px; border-radius: 14px; text-align: center;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #e2e8f0; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mp-cell:active { transform: scale(0.96); }
+    .mp-cell.selected {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(16, 185, 129, 0.2));
+      border-color: #818cf8; color: #fff;
+      box-shadow: 0 0 16px rgba(99, 102, 241, 0.4);
     }
 
     .toast-bar {
@@ -455,7 +461,6 @@
         wallets: payload.wallets || { cash: 0, bank: 0, mobile: 0 },
         tx: payload.tx || [],
         cats: payload.cats || window.DEFAULT_CATS,
-        quick: payload.quick || window.DEFAULT_QUICK,
         updatedAt: Date.now()
       });
       setStatus("محفوظ سحابياً ✓", "#10b981");
@@ -495,17 +500,11 @@
     exp: ['أكل وشرب', 'مواصلات', 'فواتير وشحن', 'شخصي ومشتريات', 'صحة وعلاج', 'أخرى'],
     inc: ['مرتب / شغل', 'قبض جمعية', 'شغل إضافي', 'أخرى']
   };
-  window.DEFAULT_QUICK = [
-    { id: 1, title: 'مواصلات', amt: 20, cat: 'مواصلات', acc: 'cash', type: 'exp' },
-    { id: 2, title: 'قهوة', amt: 30, cat: 'أكل وشرب', acc: 'cash', type: 'exp' },
-    { id: 3, title: 'أكل', amt: 100, cat: 'أكل وشرب', acc: 'cash', type: 'exp' }
-  ];
   let data = {
     gam: [], inst: [], debt: [], other: [], contacts: [],
     wallets: { cash: 0, bank: 0, mobile: 0 },
     tx: [],
-    cats: JSON.parse(JSON.stringify(window.DEFAULT_CATS)),
-    quick: JSON.parse(JSON.stringify(window.DEFAULT_QUICK))
+    cats: JSON.parse(JSON.stringify(window.DEFAULT_CATS))
   };
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -517,7 +516,6 @@
     data.wallets = raw.wallets || { cash: 0, bank: 0, mobile: 0 };
     data.tx = Array.isArray(raw.tx) ? raw.tx : [];
     if (raw.cats && Array.isArray(raw.cats.exp) && Array.isArray(raw.cats.inc)) data.cats = raw.cats;
-    if (Array.isArray(raw.quick)) data.quick = raw.quick;
   } catch (e) {}
 
   let toastTimer = null;
@@ -592,7 +590,7 @@
     document.getElementById('mTitle').textContent = '🔒 قفل التطبيق برقم سري';
     document.getElementById('mBody').innerHTML = `
       <div class="pro-amt-box">
-        <label>${cur ? 'أدخل رقم سري جديد (4 أرقام) أو اضغط إلغاء' : 'اختر رقم سري من 4 أرقام'}</label>
+        <label>${cur ? 'أدخل رقم سري جديد (4 أرقام) أو 0 للإلغاء' : 'اختر رقم سري من 4 أرقام'}</label>
         <input id="pin_new" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
       </div>
       <div class="grid-2">
@@ -632,12 +630,10 @@
     data.wallets = remote.wallets || { cash: 0, bank: 0, mobile: 0 };
     data.tx = Array.isArray(remote.tx) ? remote.tx : [];
     if (remote.cats && Array.isArray(remote.cats.exp) && Array.isArray(remote.cats.inc)) data.cats = remote.cats;
-    if (Array.isArray(remote.quick)) data.quick = remote.quick;
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
     render();
     if (activeModal && activeModal.type === 'item') renderModal();
     if (activeModal && activeModal.type === 'cats') openCatsModal();
-    if (activeModal && activeModal.type === 'quick') openQuickModal();
     checkAndPushNotif();
   };
 
@@ -693,89 +689,6 @@
       opts += `<option value="${c.id}" ${String(c.id)===String(selectedId)?'selected':''}>${c.name}</option>`;
     });
     return opts;
-  }
-
-  /* ===== القالب السريع (Quick Add Shortcuts) ===== */
-  function runQuickAdd(qid) {
-    const q = (data.quick || []).find(x => x.id === qid);
-    if (!q) return;
-    if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
-    if (!Array.isArray(data.tx)) data.tx = [];
-    const amt = Number(q.amt || 0);
-    const acc = q.acc || 'cash';
-    const type = q.type || 'exp';
-    pushUndo(`تم تسجيل: ${q.title} (${fmt(amt)})`);
-    if (type === 'exp') data.wallets[acc] = Number(data.wallets[acc] || 0) - amt;
-    else data.wallets[acc] = Number(data.wallets[acc] || 0) + amt;
-    data.tx.unshift({
-      id: Date.now(), type, amt, cat: q.cat || q.title, acc,
-      note: 'إضافة سريعة: ' + q.title,
-      date: new Date().toISOString().slice(0, 10), month: mKey()
-    });
-    save();
-    toast(`⚡ تم تسجيل ${q.title} (${fmt(amt)}) ✓`);
-  }
-
-  function openQuickModal() {
-    activeModal = { type: 'quick' };
-    document.getElementById('detailModal').classList.add('show');
-    document.getElementById('mTitle').textContent = '⚡ تعديل القوالب السريعة';
-    const list = data.quick || [];
-    const expCats = ((data.cats && data.cats.exp) || []).map(c => `<option value="${c}">${c}</option>`).join('');
-    const accLabel = { cash: 'كاش', bank: 'إنستاباي', mobile: 'محفظة' };
-    const itemsHtml = list.length ? list.map((q, idx) => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;margin-bottom:6px;font-size:0.74rem">
-        <span><b>${q.title}</b> • <b style="color:${q.type==='inc'?'#34d399':'#fb7185'}">${fmt(q.amt)}</b> <small style="color:var(--muted)">(${q.cat} • ${accLabel[q.acc]||q.acc})</small></span>
-        <button class="mini-btn mini-del" onclick="delQuick(${idx})">حذف</button>
-      </div>
-    `).join('') : `<div class="empty">لا توجد قوالب سريعة</div>`;
-
-    document.getElementById('mBody').innerHTML = `
-      <div class="pay-box">
-        <b style="font-size:0.78rem">إضافة قالب سريع جديد</b>
-        <div class="grid-2">
-          <input id="q_title" placeholder="الاسم (مثال: بنزين)">
-          <input id="q_amt" type="number" placeholder="المبلغ">
-        </div>
-        <div class="grid-2">
-          <select id="q_type">
-            <option value="exp">🔴 مصروف</option>
-            <option value="inc">🟢 دخل</option>
-          </select>
-          <select id="q_acc">
-            <option value="cash">💵 كاش</option>
-            <option value="bank">🏦 إنستاباي / بنك</option>
-            <option value="mobile">📱 محفظة هاتف</option>
-          </select>
-        </div>
-        <select id="q_cat">${expCats}</select>
-        <button class="btn-add" onclick="addQuick()">+ إضافة القالب السريع</button>
-      </div>
-      <div class="pay-box">
-        <b style="font-size:0.76rem;display:block;margin-bottom:8px">القوالب الحالية (${list.length})</b>
-        ${itemsHtml}
-      </div>`;
-  }
-
-  function addQuick() {
-    const title = document.getElementById('q_title').value.trim();
-    const amt = Number(document.getElementById('q_amt').value);
-    const type = document.getElementById('q_type').value;
-    const acc = document.getElementById('q_acc').value;
-    const cat = document.getElementById('q_cat').value;
-    if (!title || !amt || amt <= 0) return toast('اكتب الاسم والمبلغ');
-    if (!Array.isArray(data.quick)) data.quick = [];
-    data.quick.push({ id: Date.now(), title, amt, type, acc, cat });
-    save();
-    openQuickModal();
-    toast('تم إضافة القالب السريع ✓');
-  }
-
-  function delQuick(idx) {
-    if (!Array.isArray(data.quick)) return;
-    data.quick.splice(idx, 1);
-    save();
-    openQuickModal();
   }
 
   function sortItems(arr, mk) {
@@ -1036,7 +949,6 @@
         data.wallets = parsed.wallets || { cash: 0, bank: 0, mobile: 0 };
         data.tx = Array.isArray(parsed.tx) ? parsed.tx : [];
         if (parsed.cats && Array.isArray(parsed.cats.exp) && Array.isArray(parsed.cats.inc)) data.cats = parsed.cats;
-        if (Array.isArray(parsed.quick)) data.quick = parsed.quick;
         save();
         toast('تم استرجاع النسخة بنجاح ✓');
       } catch (err) {
@@ -1682,17 +1594,6 @@
       });
 
       const accLabel = { cash: 'كاش', bank: 'إنستاباي/بنك', mobile: 'محفظة' };
-      const quickHtml = `
-        <div class="section-title"><span>⚡ إضافة سريعة (ضغطة واحدة)</span><button class="mini-btn mini-pri" onclick="openQuickModal()">⚙️ تعديل القوالب</button></div>
-        <div class="qa-wrap">
-          ${(data.quick || []).map(q => `
-            <button type="button" class="qa-chip ${q.type==='inc'?'inc-chip':''}" onclick="runQuickAdd(${q.id})">
-              <span>${q.title}</span><b>${q.amt}</b>
-            </button>
-          `).join('')}
-          <button type="button" class="qa-manage" onclick="openQuickModal()">+ قالب</button>
-        </div>`;
-
       const catListSorted = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       let distHtml = '';
       if (catListSorted.length > 0) {
@@ -1781,7 +1682,6 @@
           <div class="stat-card"><div class="stat-icon ok">∑</div><div class="stat-info"><small>إجمالي السيولة</small><b>${fmt(totalLiquid)}</b></div></div>
           <div class="stat-card"><div class="stat-icon ${netAfterDue>=0?'ok':'bad'}">⚖</div><div class="stat-info"><small>الصافي بعد الأقساط</small><b style="color:${netAfterDue>=0?'#10b981':'#f43f5e'}">${fmt(netAfterDue)}</b></div></div>
         </div>
-        ${quickHtml}
         <div class="section-title">
           <span>تسجيل (مصروف / دخل / تحويل)</span>
           <button class="mini-btn mini-pri" onclick="openCatsModal()">⚙️ تعديل البنود</button>
@@ -2082,6 +1982,7 @@
   function closeCustomPicker() {
     document.getElementById('cpBackdrop').classList.remove('show');
     activeSelectEl = null;
+    activeMonthInput = null;
   }
   function getGlowClass(txt) {
     if (txt.includes('جمعية') || txt.includes('محفظة')) return 'glow-warn';
@@ -2120,6 +2021,75 @@
     activeSelectEl.dispatchEvent(new Event('change', { bubbles: true }));
     closeCustomPicker();
   }
+
+  // تحويل أي <input type="month"> تلقائياً إلى شاشة اختيار زجاجية مضيئة
+  let activeMonthInput = null;
+  let mpYear = new Date().getFullYear();
+
+  function openCustomMonthPicker(inp) {
+    activeMonthInput = inp;
+    const val = inp.value;
+    let selY = new Date().getFullYear(), selM = new Date().getMonth() + 1;
+    if (val && /^\d{4}-\d{2}$/.test(val)) {
+      selY = Number(val.split('-')[0]);
+      selM = Number(val.split('-')[1]);
+    }
+    mpYear = selY;
+
+    const lbl = inp.previousElementSibling && inp.previousElementSibling.tagName === 'LABEL'
+      ? inp.previousElementSibling.textContent : 'تعيين الشهر';
+    document.getElementById('cpTitle').textContent = '📅 ' + lbl;
+    renderCustomMonthGrid(selY, selM);
+    document.getElementById('cpBackdrop').classList.add('show');
+  }
+
+  function renderCustomMonthGrid(selY, selM) {
+    const listEl = document.getElementById('cpList');
+    const cells = monthsAr.map((mName, i) => {
+      const mNum = i + 1;
+      const isSel = (mpYear === selY && mNum === selM);
+      return `<div class="mp-cell ${isSel ? 'selected' : ''}" onclick="pickCustomMonth(${mpYear}, ${mNum})">${mName}</div>`;
+    }).join('');
+
+    listEl.innerHTML = `
+      <div class="mp-year-row">
+        <button type="button" onclick="shiftMpYear(-1, ${selY}, ${selM})">▶</button>
+        <span>${mpYear}</span>
+        <button type="button" onclick="shiftMpYear(1, ${selY}, ${selM})">◀</button>
+      </div>
+      <div class="mp-grid">${cells}</div>
+      <div class="grid-2" style="margin-top:4px">
+        <button type="button" class="btn-add" style="margin:0;background:var(--bad-bg);color:#fb7185" onclick="clearCustomMonth()">مسح</button>
+        <button type="button" class="btn-add" style="margin:0;background:var(--surface-2);color:var(--text)" onclick="closeCustomPicker()">إلغاء</button>
+      </div>`;
+  }
+
+  function shiftMpYear(delta, selY, selM) {
+    mpYear += delta;
+    renderCustomMonthGrid(selY, selM);
+  }
+
+  function pickCustomMonth(y, m) {
+    if (!activeMonthInput) return;
+    activeMonthInput.value = y + '-' + String(m).padStart(2, '0');
+    activeMonthInput.dispatchEvent(new Event('change', { bubbles: true }));
+    closeCustomPicker();
+  }
+
+  function clearCustomMonth() {
+    if (!activeMonthInput) return;
+    activeMonthInput.value = '';
+    activeMonthInput.dispatchEvent(new Event('change', { bubbles: true }));
+    closeCustomPicker();
+  }
+
+  document.addEventListener('click', function(e) {
+    const inp = e.target.closest('input[type="month"]');
+    if (!inp) return;
+    e.preventDefault();
+    inp.blur();
+    openCustomMonthPicker(inp);
+  }, true);
 
   render();
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }
