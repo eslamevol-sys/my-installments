@@ -6,237 +6,104 @@
   <title>جمعياتي وأقساطي</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#070b14">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #0f172a;
-      --surface-2: #1a243a;
-      --glass: rgba(15, 23, 42, 0.82);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(255,255,255,0.08);
-      --pri: #6366f1;
-      --pri-glow: rgba(99,102,241,0.35);
-      --ok: #10b981;
-      --ok-bg: rgba(16,185,129,0.14);
-      --bad: #f43f5e;
-      --bad-bg: rgba(244,63,94,0.14);
-      --warn: #f59e0b;
-      --warn-bg: rgba(245,158,11,0.14);
+      --bg: #070b14; --surface: #0f172a; --surface-2: #1a243a;
+      --glass: rgba(15, 23, 42, 0.9); --text: #f8fafc; --muted: #94a3b8;
+      --border: rgba(255,255,255,0.08); --pri: #6366f1;
+      --ok: #10b981; --ok-bg: rgba(16,185,129,0.14);
+      --bad: #f43f5e; --bad-bg: rgba(244,63,94,0.14);
+      --warn: #f59e0b; --warn-bg: rgba(245,158,11,0.14);
       --radius: 20px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Kufi Arabic', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
-      background:
-        radial-gradient(circle at 10% 0%, rgba(99,102,241,0.18), transparent 40%),
-        radial-gradient(circle at 90% 15%, rgba(16,185,129,0.12), transparent 35%),
-        var(--bg);
-      color: var(--text);
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 16px 14px 104px;
-      min-height: 100vh;
+      background: radial-gradient(circle at 10% 0%, rgba(99,102,241,0.18), transparent 40%), var(--bg);
+      color: var(--text); max-width: 520px; margin: 0 auto; padding: 16px 14px 104px; min-height: 100vh;
     }
-
-    /* Header */
     .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 10px; }
-    .app-title h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.3px; }
-    .app-title p { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
-    .month-pill {
-      display: flex; align-items: center; gap: 4px;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 4px 6px; border-radius: 99px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
-    }
-    .month-pill button {
-      background: var(--surface-2); color: var(--text); border: none;
-      width: 28px; height: 28px; border-radius: 50%;
-      font-size: 0.8rem; cursor: pointer; display: grid; place-items: center;
-    }
-    .month-pill span { font-size: 0.78rem; font-weight: 700; min-width: 78px; text-align: center; }
+    .app-title h1 { font-size: 1.15rem; font-weight: 800; }
+    .app-title p { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .month-pill { display: flex; align-items: center; gap: 4px; background: var(--surface); border: 1px solid var(--border); padding: 4px 6px; border-radius: 99px; }
+    .month-pill button { background: var(--surface-2); color: var(--text); border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+    .month-pill span { font-size: 0.75rem; font-weight: 700; min-width: 82px; text-align: center; }
 
-    /* Hero Summary Card */
     .hero {
-      background: linear-gradient(135deg, #312e81 0%, #1e1b4b 52%, #0f172a 100%);
-      border: 1px solid rgba(129,140,248,0.35);
-      border-radius: 24px;
-      padding: 20px;
-      margin-bottom: 14px;
-      box-shadow: 0 18px 36px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.12);
-      position: relative;
-      overflow: hidden;
+      background: linear-gradient(135deg, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
+      border: 1px solid rgba(129,140,248,0.35); border-radius: 22px; padding: 18px; margin-bottom: 14px;
     }
-    .hero::after {
-      content: ""; position: absolute; left: -30px; bottom: -30px;
-      width: 120px; height: 120px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(99,102,241,0.35), transparent 70%);
-      pointer-events: none;
-    }
-    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
-    .hero-label { font-size: 0.78rem; color: #c7d2fe; margin-bottom: 4px; }
-    .hero-val { font-size: 1.95rem; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
-    .hero-badge {
-      background: rgba(255,255,255,0.14);
-      backdrop-filter: blur(8px);
-      padding: 5px 11px; border-radius: 99px;
-      font-size: 0.74rem; font-weight: 800; color: #e0e7ff;
-    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+    .hero-label { font-size: 0.75rem; color: #c7d2fe; margin-bottom: 4px; }
+    .hero-val { font-size: 1.7rem; font-weight: 800; color: #fff; }
+    .hero-badge { background: rgba(255,255,255,0.14); padding: 5px 10px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; }
     .progress-wrap { background: rgba(255,255,255,0.14); height: 8px; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
-    .progress-bar { background: linear-gradient(90deg, #34d399, #10b981); height: 100%; border-radius: 99px; transition: width 0.35s ease; }
-    .hero-stats { display: flex; justify-content: space-between; font-size: 0.78rem; color: #cbd5e1; }
+    .progress-bar { background: linear-gradient(90deg, #34d399, #10b981); height: 100%; border-radius: 99px; }
+    .hero-stats { display: flex; justify-content: space-between; font-size: 0.74rem; color: #cbd5e1; }
 
-    /* Stat Cards */
-    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
-    .stat-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 13px 14px;
-      display: flex; align-items: center; gap: 11px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
-    }
-    .stat-icon {
-      width: 38px; height: 38px; border-radius: 12px;
-      display: grid; place-items: center; font-size: 1.05rem; flex-shrink: 0; font-weight: bold;
-    }
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 10px; }
+    .stat-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-weight: bold; flex-shrink: 0; }
     .stat-icon.bad { background: var(--bad-bg); color: var(--bad); }
     .stat-icon.ok { background: var(--ok-bg); color: var(--ok); }
     .stat-icon.warn { background: var(--warn-bg); color: var(--warn); }
-    .stat-info small { color: var(--muted); font-size: 0.72rem; display: block; margin-bottom: 1px; }
-    .stat-info b { font-size: 0.98rem; font-weight: 800; }
+    .stat-info small { color: var(--muted); font-size: 0.68rem; display: block; }
+    .stat-info b { font-size: 0.9rem; font-weight: 800; }
 
-    /* Section Title & Form */
-    .section-title { font-size: 0.9rem; font-weight: 800; margin: 14px 2px 9px; color: #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
-    .form-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 16px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
-    }
+    .section-title { font-size: 0.84rem; font-weight: 800; margin: 14px 2px 8px; color: #e2e8f0; display: flex; justify-content: space-between; }
+    .form-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 16px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    input, select {
-      width: 100%; padding: 11px 12px; margin-top: 8px;
-      border-radius: 12px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 0.88rem; outline: none;
-    }
-    input:focus, select:focus { border-color: var(--pri); }
-    input::placeholder { color: #64748b; }
-    .btn-add {
-      width: 100%; padding: 12px; margin-top: 10px; border: none; border-radius: 13px;
-      background: linear-gradient(135deg, #6366f1, #4f46e5);
-      color: #fff; font-weight: 800; font-size: 0.92rem; cursor: pointer;
-      box-shadow: 0 8px 20px var(--pri-glow);
-    }
-    .btn-add.warn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #070b14; box-shadow: 0 8px 20px rgba(245,158,11,0.25); }
+    input, select { width: 100%; padding: 10px 12px; margin-top: 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.82rem; outline: none; }
+    .btn-add { width: 100%; padding: 11px; margin-top: 10px; border: none; border-radius: 12px; background: var(--pri); color: #fff; font-weight: 700; font-size: 0.86rem; cursor: pointer; }
+    .btn-add.warn { background: var(--warn); color: #070b14; }
 
-    /* Item Cards */
-    .item {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 10px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
-      transition: transform 0.15s ease, border-color 0.2s;
-    }
-    .item.clickable { cursor: pointer; }
-    .item.clickable:active { transform: scale(0.985); }
-    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 7px; }
-    .item-title { font-weight: 800; font-size: 0.98rem; color: #fff; }
-    .item-amt { font-weight: 800; font-size: 1rem; color: #a5b4fc; white-space: nowrap; }
-    .item-meta { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 0.74rem; margin-bottom: 12px; }
-    .chip { background: var(--surface-2); padding: 4px 9px; border-radius: 8px; font-weight: 600; }
+    .item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; cursor: pointer; }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .item-title { font-weight: 700; font-size: 0.92rem; }
+    .item-amt { font-weight: 800; font-size: 0.94rem; color: #a5b4fc; }
+    .item-meta { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 0.7rem; margin-bottom: 10px; }
+    .chip { background: var(--surface-2); padding: 4px 8px; border-radius: 8px; }
     .chip.ok { background: var(--ok-bg); color: #34d399; }
     .chip.warn { background: var(--warn-bg); color: #fbbf24; }
     .item-actions { display: flex; gap: 7px; flex-wrap: wrap; }
-    .act-btn {
-      flex: 1; padding: 9px 10px; border: 1px solid var(--border);
-      border-radius: 11px; background: var(--surface-2); color: var(--text);
-      font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
-    }
-    .act-btn.pri { background: rgba(99,102,241,0.16); color: #a5b4fc; border-color: rgba(99,102,241,0.35); }
+    .act-btn { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--text); font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .act-btn.pri { background: rgba(99,102,241,0.18); color: #a5b4fc; border-color: rgba(99,102,241,0.35); }
     .act-btn.ok { background: var(--ok-bg); color: #34d399; border-color: rgba(16,185,129,0.35); }
     .act-btn.warn { background: var(--warn-bg); color: #fbbf24; border-color: rgba(245,158,11,0.35); }
-    .act-btn.del { flex: 0 0 auto; background: var(--bad-bg); color: #fb7185; border-color: rgba(244,63,94,0.25); padding: 9px 12px; }
+    .act-btn.del { flex: 0 0 auto; background: var(--bad-bg); color: #fb7185; border-color: rgba(244,63,94,0.25); }
 
-    .note {
-      background: var(--warn-bg); border: 1px solid rgba(245,158,11,0.32);
-      color: #fde68a; padding: 10px 12px; border-radius: 14px;
-      font-size: 0.78rem; margin-bottom: 12px; text-align: center; font-weight: 700;
-    }
-    .empty {
-      text-align: center; color: var(--muted); padding: 28px 16px;
-      background: var(--surface); border: 1px dashed var(--border);
-      border-radius: var(--radius); font-size: 0.86rem;
-    }
+    .note { background: var(--warn-bg); border: 1px solid rgba(245,158,11,0.3); color: #fde68a; padding: 10px; border-radius: 12px; font-size: 0.74rem; margin-bottom: 12px; text-align: center; font-weight: 700; }
+    .empty { text-align: center; color: var(--muted); padding: 24px 16px; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); font-size: 0.8rem; }
 
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 520px;
-      background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px 14px; z-index: 100;
-    }
-    .nav-btn {
-      background: none; border: none; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 0.72rem; font-weight: 700; cursor: pointer; padding: 4px 0;
-    }
-    .nav-btn .ico { font-size: 1.25rem; line-height: 1; }
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; background: var(--glass); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px 14px; z-index: 100; }
+    .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
+    .nav-btn .ico { font-size: 1.2rem; }
     .nav-btn.active { color: #818cf8; }
     .nav-btn.other.active { color: var(--warn); }
 
-    /* Modal (Details & Receipt) */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-      z-index: 200; display: none; align-items: flex-end; justify-content: center;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
     .modal-backdrop.show { display: flex; }
-    .modal {
-      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
-      background: var(--surface); border-top: 1px solid var(--border);
-      border-radius: 26px 26px 0 0; padding: 18px 16px 28px;
-      box-shadow: 0 -12px 40px rgba(0,0,0,0.5);
-    }
+    .modal { width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; background: var(--surface); border-radius: 24px 24px 0 0; padding: 18px 16px 28px; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-head h2 { font-size: 1.1rem; font-weight: 800; }
-    .close-btn {
-      background: var(--surface-2); color: var(--text); border: none;
-      width: 34px; height: 34px; border-radius: 50%; font-size: 1rem; cursor: pointer;
-    }
-    .pay-box {
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: 16px; padding: 13px; margin-bottom: 14px;
-    }
+    .modal-head h2 { font-size: 1rem; font-weight: 800; }
+    .close-btn { background: var(--surface-2); color: var(--text); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; }
+    .pay-box { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 14px; }
     .method-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-    .m-btn {
-      padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--muted); font-size: 0.74rem; font-weight: 700; cursor: pointer;
-    }
+    .m-btn { padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.7rem; font-weight: 700; cursor: pointer; }
     .m-btn.active { background: var(--pri); color: #fff; border-color: var(--pri); }
-    .upload-lbl {
-      display: block; text-align: center; padding: 10px; margin-top: 8px;
-      border: 1px dashed rgba(99,102,241,0.55); border-radius: 12px;
-      color: #a5b4fc; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-      background: rgba(99,102,241,0.08);
-    }
-    .preview-img { width: 100%; max-height: 180px; object-fit: contain; border-radius: 10px; margin-top: 8px; border: 1px solid var(--border); background: #000; }
-    .history-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
-    }
-    .h-thumb { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); cursor: pointer; flex-shrink: 0; }
+    .upload-lbl { display: block; text-align: center; padding: 10px; margin-top: 8px; border: 1px dashed rgba(99,102,241,0.55); border-radius: 12px; color: #a5b4fc; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .preview-img { width: 100%; max-height: 180px; object-fit: contain; border-radius: 10px; margin-top: 8px; background: #000; }
+    .history-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface-2); border-radius: 14px; padding: 10px; margin-bottom: 8px; }
+    .h-thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; cursor: pointer; flex-shrink: 0; }
     .h-info { flex: 1; }
-    .h-info b { font-size: 0.86rem; display: block; }
-    .h-info small { color: var(--muted); font-size: 0.72rem; display: block; margin-top: 2px; }
-
-    /* Fullscreen Image Viewer */
-    .img-viewer {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.94);
-      z-index: 300; display: none; flex-direction: column;
-      align-items: center; justify-content: center; padding: 16px;
-    }
+    .h-info b { font-size: 0.8rem; display: block; }
+    .h-info small { color: var(--muted); font-size: 0.68rem; display: block; }
+    .img-viewer { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 300; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
     .img-viewer.show { display: flex; }
-    .img-viewer img { max-width: 100%; max-height: 82vh; border-radius: 12px; }
-    .img-viewer button { margin-top: 14px; padding: 10px 24px; border-radius: 99px; border: none; background: #fff; color: #000; font-weight: 800; cursor: pointer; }
+    .img-viewer img { max-width: 100%; max-height: 82vh; border-radius: 10px; }
+    .img-viewer button { margin-top: 14px; padding: 10px 24px; border-radius: 99px; border: none; background: #fff; color: #000; font-weight: 800; }
   </style>
 </head>
 <body>
@@ -248,7 +115,7 @@
     </div>
     <div class="month-pill">
       <button onclick="changeMonth(-1)">◀</button>
-      <span id="monthLabel"></span>
+      <span id="monthLabel">...</span>
       <button onclick="changeMonth(1)">▶</button>
     </div>
   </div>
@@ -257,153 +124,104 @@
   <div id="content"></div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="setTab('gam', this)">
-      <span class="ico">🤝</span><span>جمعياتي</span>
-    </button>
-    <button class="nav-btn" onclick="setTab('inst', this)">
-      <span class="ico">💳</span><span>أقساطي</span>
-    </button>
-    <button class="nav-btn" onclick="setTab('debt', this)">
-      <span class="ico">⚖️</span><span>الديون</span>
-    </button>
-    <button class="nav-btn other" onclick="setTab('other', this)">
-      <span class="ico">👥</span><span>أقساط الغير</span>
-    </button>
+    <button class="nav-btn active" onclick="setTab('gam', this)"><span class="ico">🤝</span><span>جمعياتي</span></button>
+    <button class="nav-btn" onclick="setTab('inst', this)"><span class="ico">💳</span><span>أقساطي</span></button>
+    <button class="nav-btn" onclick="setTab('debt', this)"><span class="ico">⚖️</span><span>الديون</span></button>
+    <button class="nav-btn other" onclick="setTab('other', this)"><span class="ico">👥</span><span>أقساط الغير</span></button>
   </nav>
 
-  <!-- Detail Modal -->
   <div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeModal()">
     <div class="modal">
-      <div class="modal-head">
-        <h2 id="mTitle">تفاصيل القسط</h2>
-        <button class="close-btn" onclick="closeModal()">✕</button>
-      </div>
+      <div class="modal-head"><h2 id="mTitle">تفاصيل القسط</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
       <div id="mBody"></div>
     </div>
   </div>
 
-  <!-- Fullscreen Image Viewer -->
   <div class="img-viewer" id="imgViewer" onclick="this.classList.remove('show')">
-    <img id="fullImg" src="" alt="إثبات الدفع">
-    <button onclick="document.getElementById('imgViewer').classList.remove('show')">إغلاق الصورة</button>
+    <img id="fullImg" src="" alt="إيصال">
+    <button onclick="document.getElementById('imgViewer').classList.remove('show')">إغلاق</button>
   </div>
 
 <script>
   const KEY = 'my_fin_simple_v1';
-  let data = JSON.parse(localStorage.getItem(KEY) || '{"gam":[],"inst":[],"debt":[],"other":[]}');
-  let curTab = 'gam';
-  let curDate = new Date();
-  curDate.setDate(1);
+  let data = { gam: [], inst: [], debt: [], other: [] };
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
+    data.gam = Array.isArray(raw.gam) ? raw.gam : [];
+    data.inst = Array.isArray(raw.inst) ? raw.inst : [];
+    data.debt = Array.isArray(raw.debt) ? raw.debt : [];
+    data.other = Array.isArray(raw.other) ? raw.other : [];
+  } catch (e) {}
 
-  let activeModal = null; // { list, id }
+  let curTab = 'gam';
+  let curDate = new Date(); curDate.setDate(1);
+  let activeModal = null;
   let selectedMethod = 'إنستاباي';
   let tempProofImg = '';
-
   const monthsAr = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
-  function mKey(d = curDate) {
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-  }
-  function mLabel(key) {
-    const [y, m] = key.split('-').map(Number);
-    return monthsAr[m - 1] + ' ' + y;
-  }
-  function fmt(n) {
-    return Number(n || 0).toLocaleString('en-US') + ' ج';
-  }
-  function nowStr() {
-    const d = new Date();
-    return d.toLocaleDateString('ar-EG') + ' - ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-  }
+  function mKey(d) { d = d || curDate; return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function mLabel(k) { const p = k.split('-'); return monthsAr[Number(p[1]) - 1] + ' ' + p[0]; }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US') + ' ج'; }
+  function nowStr() { const d = new Date(); return d.toLocaleDateString('ar-EG') + ' ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); }
+
   function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(data));
-    } catch (e) {
-      alert('مساحة التخزين في المتصفح ممتلئة بسبب الصور الكثيرة. حاول حذف صور قديمة.');
-    }
+    try { localStorage.setItem(KEY, JSON.stringify(data)); }
+    catch (e) { alert('مساحة المتصفح ممتلئة بسبب الصور. احذف بعض الصور القديمة.'); }
     render();
     if (activeModal) renderModal();
   }
-  function changeMonth(step) {
-    curDate.setMonth(curDate.getMonth() + step);
-    render();
-  }
+  function changeMonth(s) { curDate.setMonth(curDate.getMonth() + s); render(); }
   function setTab(t, el) {
     curTab = t;
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     el.classList.add('active');
     render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   }
   function delItem(list, id) {
-    if (!confirm('متأكد من حذف هذا البند بكل سجلاته؟')) return;
+    if (!confirm('متأكد من الحذف؟')) return;
     data[list] = data[list].filter(x => x.id !== id);
     if (activeModal && activeModal.id === id) closeModal();
     save();
   }
   function toggleOtherSent(id) {
-    const it = data.other.find(x => x.id === id);
-    if (!it) return;
-    const mk = mKey();
-    if (!it.sent) it.sent = {};
-    it.sent[mk] = !it.sent[mk];
-    save();
+    const it = data.other.find(x => x.id === id); if (!it) return;
+    const mk = mKey(); if (!it.sent) it.sent = {};
+    it.sent[mk] = !it.sent[mk]; save();
   }
   function toggleDebt(id) {
     const it = data.debt.find(x => x.id === id);
-    if (it) it.done = !it.done;
-    save();
+    if (it) it.done = !it.done; save();
   }
   function addItem(list) {
     const g = id => document.getElementById(id).value.trim();
-    const name = g('f_name');
-    const amt = Number(g('f_amt'));
-    if (!name || !amt) return alert('من فضلك اكتب الاسم والمبلغ');
-
+    const name = g('f_name'), amt = Number(g('f_amt'));
+    if (!name || !amt) return alert('اكتب الاسم والمبلغ');
     const obj = { id: Date.now(), name, amt, paid: {}, history: {} };
-    if (list === 'gam' || list === 'inst') {
-      obj.day = g('f_day') || '1';
-      obj.months = Number(g('f_months')) || 10;
-    } else if (list === 'debt') {
-      obj.type = g('f_type');
-      obj.done = false;
-    } else if (list === 'other') {
-      obj.seller = g('f_seller') || 'بدون';
-      obj.item = g('f_item') || '';
-      obj.day = g('f_day') || '1';
-      obj.months = Number(g('f_months')) || 12;
-      obj.sent = {};
-    }
-    data[list].push(obj);
-    save();
+    if (list === 'gam' || list === 'inst') { obj.day = g('f_day') || '1'; obj.months = Number(g('f_months')) || 10; }
+    else if (list === 'debt') { obj.type = g('f_type'); obj.done = false; }
+    else if (list === 'other') { obj.seller = g('f_seller') || 'بدون'; obj.item = g('f_item') || ''; obj.day = g('f_day') || '1'; obj.months = 12; obj.sent = {}; }
+    data[list].push(obj); save();
   }
 
-  /* Modal & Proof Upload */
   function openModal(list, id) {
-    activeModal = { list, id };
-    selectedMethod = 'إنستاباي';
-    tempProofImg = '';
-    document.getElementById('detailModal').classList.add('show');
-    renderModal();
+    activeModal = { list, id }; selectedMethod = 'إنستاباي'; tempProofImg = '';
+    document.getElementById('detailModal').classList.add('show'); renderModal();
   }
-  function closeModal() {
-    activeModal = null;
-    document.getElementById('detailModal').classList.remove('show');
-  }
+  function closeModal() { activeModal = null; document.getElementById('detailModal').classList.remove('show'); }
   function selectMethod(m) {
     selectedMethod = m;
     document.querySelectorAll('.m-btn').forEach(b => b.classList.toggle('active', b.dataset.m === m));
   }
   function handleFile(input) {
-    const file = input.files[0];
-    if (!file) return;
+    const file = input.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = e => {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const maxW = 700;
-        let w = img.width, h = img.height;
+        let w = img.width, h = img.height, maxW = 700;
         if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
         canvas.width = w; canvas.height = h;
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
@@ -417,62 +235,133 @@
   }
   function confirmPayment() {
     if (!activeModal) return;
-    const it = data[activeModal.list].find(x => x.id === activeModal.id);
-    if (!it) return;
+    const it = data[activeModal.list].find(x => x.id === activeModal.id); if (!it) return;
     const mk = document.getElementById('payMonth').value || mKey();
-    if (!it.paid) it.paid = {};
-    if (!it.history) it.history = {};
+    if (!it.paid) it.paid = {}; if (!it.history) it.history = {};
     it.paid[mk] = true;
-    it.history[mk] = {
-      date: nowStr(),
-      method: selectedMethod,
-      proof: tempProofImg || (it.history[mk] && it.history[mk].proof) || ''
-    };
-    tempProofImg = '';
-    save();
+    it.history[mk] = { date: nowStr(), method: selectedMethod, proof: tempProofImg || (it.history[mk] && it.history[mk].proof) || '' };
+    tempProofImg = ''; save();
   }
   function removePayment(mk) {
-    if (!activeModal) return;
-    if (!confirm('إلغاء تسجيل دفع شهر ' + mLabel(mk) + '؟')) return;
-    const it = data[activeModal.list].find(x => x.id === activeModal.id);
-    if (!it) return;
-    if (it.paid) delete it.paid[mk];
-    if (it.history) delete it.history[mk];
-    save();
+    if (!activeModal || !confirm('إلغاء دفع ' + mLabel(mk) + '؟')) return;
+    const it = data[activeModal.list].find(x => x.id === activeModal.id); if (!it) return;
+    if (it.paid) delete it.paid[mk]; if (it.history) delete it.history[mk]; save();
   }
-  function viewImage(src) {
-    document.getElementById('fullImg').src = src;
-    document.getElementById('imgViewer').classList.add('show');
-  }
+  function viewImage(src) { document.getElementById('fullImg').src = src; document.getElementById('imgViewer').classList.add('show'); }
 
   function renderModal() {
-    const it = data[activeModal.list].find(x => x.id === activeModal.id);
-    if (!it) return closeModal();
+    const it = data[activeModal.list].find(x => x.id === activeModal.id); if (!it) return closeModal();
     document.getElementById('mTitle').textContent = it.name;
-
     const paidKeys = Object.keys(it.paid || {}).filter(k => it.paid[k]).sort().reverse();
-    const curMk = mKey();
-    const totalMonths = it.months || '-';
-
-    let histHtml = '';
-    if (!paidKeys.length) {
-      histHtml = `<div class="empty" style="padding:18px">لم يتم تسجيل أي دفعات بعد</div>`;
-    } else {
-      paidKeys.forEach(k => {
-        const h = (it.history && it.history[k]) || { date: 'مسجّل مسبقاً', method: 'غير محدد', proof: '' };
-        histHtml += `
-          <div class="history-item">
-            ${h.proof ? `<img class="h-thumb" src="${h.proof}" onclick="viewImage('${h.proof}')" alt="إيصال">` : `<div class="stat-icon ok" style="width:42px;height:42px">✓</div>`}
-            <div class="h-info">
-              <b>${mLabel(k)} — ${fmt(it.amt)}</b>
-              <small>📅 ${h.date}</small>
-              <small>💳 ${h.method}${h.proof ? ' • اضغط على الصورة للتكبير' : ''}</small>
-            </div>
-            <button class="act-btn del" style="padding:6px 9px" onclick="removePayment('${k}')">إلغاء</button>
-          </div>`;
-      });
-    }
-
+    let histHtml = paidKeys.length ? '' : '<div class="empty" style="padding:16px">لا توجد دفعات مسجلة</div>';
+    paidKeys.forEach(k => {
+      const h = (it.history && it.history[k]) || { date: 'مسجل مسبقاً', method: 'غير محدد', proof: '' };
+      histHtml += `<div class="history-item">
+        ${h.proof ? '<img class="h-thumb" src="' + h.proof + '" onclick="viewImage(\'' + h.proof + '\')">' : '<div class="stat-icon ok">✓</div>'}
+        <div class="h-info"><b>${mLabel(k)} — ${fmt(it.amt)}</b><small>📅 ${h.date}</small><small>💳 ${h.method}</small></div>
+        <button class="act-btn del" style="padding:6px 9px" onclick="removePayment('${k}')">إلغاء</button>
+      </div>`;
+    });
     document.getElementById('mBody').innerHTML = `
       <div class="stats-row" style="margin-bottom:12px">
-        <div c
+        <div class="stat-card"><div class="stat-icon ok">✓</div><div class="stat-info"><small>المدفوع</small><b>${paidKeys.length} / ${it.months || '-'}</b></div></div>
+        <div class="stat-card"><div class="stat-icon warn">💰</div><div class="stat-info"><small>القسط</small><b>${fmt(it.amt)}</b></div></div>
+      </div>
+      <div class="pay-box">
+        <b style="font-size:0.82rem">تسجيل دفع قسط مع إثبات</b>
+        <input id="payMonth" type="month" value="${mKey()}">
+        <div class="method-row">
+          <button type="button" class="m-btn ${selectedMethod==='إنستاباي'?'active':''}" data-m="إنستاباي" onclick="selectMethod('إنستاباي')">إنستاباي</button>
+          <button type="button" class="m-btn ${selectedMethod==='محفظة هاتف'?'active':''}" data-m="محفظة هاتف" onclick="selectMethod('محفظة هاتف')">محفظة هاتف</button>
+          <button type="button" class="m-btn ${selectedMethod==='كاش'?'active':''}" data-m="كاش" onclick="selectMethod('كاش')">كاش</button>
+        </div>
+        <label class="upload-lbl">📷 إرفاق صورة التحويل (اختياري)<input type="file" accept="image/*" style="display:none" onchange="handleFile(this)"></label>
+        <img id="imgPreview" class="preview-img" style="display:${tempProofImg?'block':'none'}" src="${tempProofImg}">
+        <button class="btn-add" onclick="confirmPayment()">✓ تأكيد وحفظ الدفع</button>
+      </div>
+      <div class="section-title">سجل الدفعات (${paidKeys.length})</div>${histHtml}`;
+  }
+
+  function render() {
+    document.getElementById('monthLabel').textContent = monthsAr[curDate.getMonth()] + ' ' + curDate.getFullYear();
+    const mk = mKey();
+    let due = 0, paid = 0;
+    data.gam.concat(data.inst).forEach(x => { due += Number(x.amt || 0); if (x.paid && x.paid[mk]) paid += Number(x.amt || 0); });
+    const rem = Math.max(0, due - paid), pct = due > 0 ? Math.round((paid / due) * 100) : 0;
+    let owe = 0, owed = 0;
+    data.debt.filter(x => !x.done).forEach(x => { if (x.type === 'owe') owe += Number(x.amt || 0); else owed += Number(x.amt || 0); });
+
+    document.getElementById('mySummary').innerHTML = `
+      <div class="hero">
+        <div class="hero-top">
+          <div><div class="hero-label">المتبقي سداده هذا الشهر</div><div class="hero-val">${fmt(rem)}</div></div>
+          <div class="hero-badge">${pct}% مدفوع</div>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+        <div class="hero-stats"><span>إجمالي الشهر: <b>${fmt(due)}</b></span><span>تم دفعه: <b>${fmt(paid)}</b></span></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon bad">↓</div><div class="stat-info"><small>ديون عليّ</small><b style="color:#fb7185">${fmt(owe)}</b></div></div>
+        <div class="stat-card"><div class="stat-icon ok">↑</div><div class="stat-info"><small>ديون لي</small><b style="color:#34d399">${fmt(owed)}</b></div></div>
+      </div>`;
+
+    const c = document.getElementById('content');
+    if (curTab === 'gam' || curTab === 'inst') {
+      const lbl = curTab === 'gam' ? 'جمعية' : 'قسط', arr = data[curTab];
+      let html = `<div class="section-title">إضافة ${lbl}</div>
+        <div class="form-card">
+          <input id="f_name" placeholder="الاسم">
+          <div class="grid-2"><input id="f_amt" type="number" placeholder="المبلغ"><input id="f_day" type="number" placeholder="يوم الدفع"></div>
+          <input id="f_months" type="number" placeholder="عدد الشهور">
+          <button class="btn-add" onclick="addItem('${curTab}')">+ إضافة</button>
+        </div>
+        <div class="section-title"><span>القائمة (${arr.length})</span><span style="color:var(--muted);font-size:0.7rem">اضغط للتفاصيل</span></div>`;
+      if (!arr.length) html += '<div class="empty">لا توجد بيانات</div>';
+      arr.forEach(x => {
+        const isP = x.paid && x.paid[mk], cnt = Object.values(x.paid || {}).filter(Boolean).length;
+        html += `<div class="item" onclick="openModal('${curTab}', ${x.id})">
+          <div class="item-top"><div class="item-title">${x.name}</div><div class="item-amt">${fmt(x.amt)}</div></div>
+          <div class="item-meta"><span class="chip">يوم: ${x.day || 1}</span><span class="chip">المدفوع: ${cnt}/${x.months || '-'}</span><span class="chip ${isP?'ok':'warn'}">${isP?'✓ مدفوع':'⏳ غير مدفوع'}</span></div>
+          <div class="item-actions" onclick="event.stopPropagation()">
+            <button class="act-btn pri" onclick="openModal('${curTab}', ${x.id})">${isP?'السجل والإيصال':'دفع + صورة'}</button>
+            <button class="act-btn del" onclick="delItem('${curTab}', ${x.id})">حذف</button>
+          </div></div>`;
+      });
+      c.innerHTML = html;
+    } else if (curTab === 'debt') {
+      let html = `<div class="section-title">إضافة دين</div>
+        <div class="form-card"><input id="f_name" placeholder="الاسم"><div class="grid-2"><input id="f_amt" type="number" placeholder="المبلغ"><select id="f_type"><option value="owe">دين عليّ</option><option value="owed">دين لي</option></select></div><button class="btn-add" onclick="addItem('debt')">+ إضافة</button></div>
+        <div class="section-title">الديون (${data.debt.length})</div>`;
+      if (!data.debt.length) html += '<div class="empty">لا توجد ديون</div>';
+      data.debt.forEach(x => {
+        html += `<div class="item"><div class="item-top"><div class="item-title">${x.name}</div><div class="item-amt" style="color:${x.type==='owe'?'#fb7185':'#34d399'}">${fmt(x.amt)}</div></div>
+          <div class="item-meta"><span class="chip">${x.type==='owe'?'عليّ':'لي'}</span><span class="chip ${x.done?'ok':''}">${x.done?'مسدد':'مفتوح'}</span></div>
+          <div class="item-actions"><button class="act-btn ${x.done?'ok':''}" onclick="toggleDebt(${x.id})">${x.done?'✓ مسدد':'تأكيد السداد'}</button><button class="act-btn del" onclick="delItem('debt', ${x.id})">حذف</button></div></div>`;
+      });
+      c.innerHTML = html;
+    } else {
+      let tot = 0, got = 0; data.other.forEach(x => { tot += Number(x.amt || 0); if (x.paid && x.paid[mk]) got += Number(x.amt || 0); });
+      let html = `<div class="note">هذا القسم معزول تماماً عن أموالك وديونك</div>
+        <div class="stats-row"><div class="stat-card"><div class="stat-icon warn">📥</div><div class="stat-info"><small>مطلوب</small><b>${fmt(tot)}</b></div></div><div class="stat-card"><div class="stat-icon ok">✓</div><div class="stat-info"><small>محصل</small><b style="color:#34d399">${fmt(got)}</b></div></div></div>
+        <div class="form-card"><input id="f_name" placeholder="اسم الشخص"><div class="grid-2"><input id="f_seller" placeholder="البائع"><input id="f_item" placeholder="السلعة"></div><div class="grid-2"><input id="f_amt" type="number" placeholder="المبلغ"><input id="f_day" type="number" placeholder="يوم الدفع"></div><button class="btn-add warn" onclick="addItem('other')">+ إضافة للغير</button></div>`;
+      if (!data.other.length) html += '<div class="empty">لا توجد أقساط للغير</div>';
+      data.other.forEach(x => {
+        const isG = x.paid && x.paid[mk], isS = x.sent && x.sent[mk];
+        html += `<div class="item" onclick="openModal('other', ${x.id})">
+          <div class="item-top"><div class="item-title">${x.name}</div><div class="item-amt" style="color:#fbbf24">${fmt(x.amt)}</div></div>
+          <div class="item-meta"><span class="chip">البائع: ${x.seller}</span><span class="chip">يوم: ${x.day}</span></div>
+          <div class="item-actions" onclick="event.stopPropagation()">
+            <button class="act-btn ${isG?'ok':'pri'}" onclick="openModal('other', ${x.id})">${isG?'✓ الإيصال':'تحصيل + صورة'}</button>
+            <button class="act-btn ${isS?'warn':''}" onclick="toggleOtherSent(${x.id})">${isS?'✓ مورد':'توريد'}</button>
+            <button class="act-btn del" onclick="delItem('other', ${x.id})">حذف</button>
+          </div></div>`;
+      });
+      c.innerHTML = html;
+    }
+  }
+
+  render();
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }
+</script>
+</body>
+</html>
