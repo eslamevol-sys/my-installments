@@ -45,14 +45,6 @@
     .month-pill button { background: var(--surface-2); color: var(--text); border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.7rem; }
     .month-pill span { font-size: 0.7rem; font-weight: 700; min-width: 74px; text-align: center; }
 
-    .alert-bar {
-      background: var(--bad-bg); border: 1px solid rgba(244,63,94,0.35); color: #fb7185;
-      padding: 8px 11px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; margin-bottom: 8px;
-      cursor: pointer; line-height: 1.5;
-    }
-    .alert-bar.warn { background: var(--warn-bg); border-color: rgba(245,158,11,0.35); color: #f59e0b; }
-    .alert-bar.ok { background: var(--ok-bg); border-color: rgba(16,185,129,0.35); color: #10b981; }
-
     .hero {
       background: linear-gradient(135deg, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
       border: 1px solid rgba(129,140,248,0.35); border-radius: 20px; padding: 15px; margin-bottom: 10px; color: #fff;
@@ -64,15 +56,8 @@
     .progress-wrap { background: rgba(255,255,255,0.14); height: 7px; border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
     .progress-bar { background: linear-gradient(90deg, #34d399, #10b981); height: 100%; border-radius: 99px; }
     .hero-stats { display: flex; justify-content: space-between; font-size: 0.68rem; color: #cbd5e1; margin-bottom: 7px; }
-    .hero-insight {
-      background: rgba(255,255,255,0.08); border-radius: 10px; padding: 6px 9px;
-      font-size: 0.64rem; color: #e2e8f0; margin-bottom: 9px; line-height: 1.5;
-    }
     .hero-actions { display: flex; gap: 6px; }
-    .hero-btn {
-      flex: 1; padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(255,255,255,0.1); color: #fff; font-size: 0.67rem; font-weight: 700; cursor: pointer;
-    }
+    .hero-btn { flex: 1; padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.1); color: #fff; font-size: 0.67rem; font-weight: 700; cursor: pointer; }
 
     .today-spend-card {
       background: linear-gradient(135deg, #064e3b 0%, #0f172a 65%, #1e1b4b 100%);
@@ -88,19 +73,24 @@
     .tsc-sub span { background: rgba(255,255,255,0.08); padding: 4px 8px; border-radius: 9px; }
 
     .leave-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-    .leave-pill {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
-      padding: 6px 9px; font-size: 0.64rem; font-weight: 700; color: var(--muted);
-      flex: 1; min-width: 82px; text-align: center;
-    }
+    .leave-pill { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 6px 9px; font-size: 0.64rem; font-weight: 700; color: var(--muted); flex: 1; min-width: 82px; text-align: center; }
     .leave-pill b { color: var(--text); font-family: 'Cairo', sans-serif !important; display: block; font-size: 0.82rem; }
 
-    .accounts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    .acc-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
-      padding: 11px 12px; cursor: pointer; position: relative; transition: border-color 0.2s, transform 0.15s;
+    .work-sub-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
+    .month-stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; margin-bottom: 9px;
     }
-    .acc-card:active { transform: scale(0.98); }
+    .msc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .msc-title { font-family: 'Cairo', sans-serif !important; font-size: 0.88rem; font-weight: 800; color: #e0e7ff; }
+    body.light .msc-title { color: #0f172a; }
+    .msc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; font-size: 0.68rem; }
+    .msc-box { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; }
+    .msc-box small { color: var(--muted); display: block; font-size: 0.6rem; }
+    .msc-box b { font-family: 'Cairo', sans-serif !important; font-size: 0.86rem; }
+
+    .accounts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .acc-card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 11px 12px; cursor: pointer; }
     .acc-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
     .acc-card small { color: var(--muted); font-size: 0.68rem; font-weight: 700; }
     .acc-card b { font-family: 'Cairo', sans-serif !important; font-size: 0.96rem; font-weight: 800; display: block; }
@@ -134,30 +124,23 @@
 
     .dist-card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 11px 12px; margin-bottom: 12px; }
     .dist-row { margin-bottom: 8px; cursor: pointer; }
-    .dist-row:last-child { margin-bottom: 0; }
     .dist-head { display: flex; justify-content: space-between; font-size: 0.7rem; margin-bottom: 3px; }
     .dist-track { height: 7px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
     .dist-fill { height: 100%; background: linear-gradient(90deg, #f43f5e, #fb7185); border-radius: 99px; }
 
     .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; overflow-x: auto; margin-bottom: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.7rem; text-align: center; }
-    th { background: var(--surface-2); color: var(--muted); padding: 8px 6px; font-weight: 700; white-space: nowrap; }
     td { padding: 8px 6px; border-top: 1px solid var(--border); vertical-align: middle; }
     tr.click-row { cursor: pointer; }
-    tr.click-row:active { background: rgba(99,102,241,0.1); }
-    tr.paid-row { opacity: 0.58; }
     .badge { display: inline-block; padding: 3px 6px; border-radius: 8px; font-size: 0.6rem; font-weight: 700; white-space: nowrap; }
     .badge.ok { background: var(--ok-bg); color: #10b981; }
     .badge.warn { background: var(--warn-bg); color: #f59e0b; }
     .badge.bad { background: var(--bad-bg); color: #f43f5e; }
     .badge.pri { background: rgba(99,102,241,0.18); color: #818cf8; }
-    .badge.info { background: var(--info-bg); color: var(--info); }
-
     .mini-btn { padding: 5px 8px; border-radius: 8px; border: none; font-size: 0.64rem; font-weight: 700; cursor: pointer; }
     .mini-del { background: var(--bad-bg); color: #f43f5e; }
     .mini-ok { background: var(--ok-bg); color: #10b981; }
     .mini-pri { background: rgba(99,102,241,0.18); color: #818cf8; }
-
     .note { background: var(--warn-bg); border: 1px solid rgba(245,158,11,0.3); color: #f59e0b; padding: 8px; border-radius: 11px; font-size: 0.7rem; margin-bottom: 10px; text-align: center; font-weight: 700; }
     .empty { text-align: center; color: var(--muted); padding: 18px; font-size: 0.76rem; }
 
@@ -170,9 +153,7 @@
     .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.76); backdrop-filter: blur(10px); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
     .modal-backdrop.show { display: flex; }
     .modal { width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; background: linear-gradient(180deg, #131c31 0%, #0b1120 100%); border: 1px solid rgba(129, 140, 248, 0.35); border-bottom: none; border-radius: 26px 26px 0 0; padding: 12px 16px 28px; }
-    body.light .modal { background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); border-color: rgba(99, 102, 241, 0.25); }
     .modal::before { content: ''; display: block; width: 42px; height: 4px; background: rgba(129, 140, 248, 0.5); border-radius: 99px; margin: 0 auto 12px; }
-
     .pro-amt-box { background: linear-gradient(135deg, rgba(99,102,241,0.14), rgba(16,185,129,0.08)); border: 1px solid rgba(129, 140, 248, 0.4); border-radius: 18px; padding: 12px; margin-bottom: 12px; text-align: center; }
     .pro-amt-box label { font-family: 'Cairo', sans-serif !important; font-size: 0.76rem; color: #c7d2fe; font-weight: 700; display: block; margin-bottom: 4px; }
     .pro-amt-box input { font-family: 'Cairo', sans-serif !important; background: transparent; border: none; margin: 0; padding: 2px 0; font-size: 2rem; font-weight: 800; text-align: center; color: #fff; }
@@ -206,7 +187,6 @@
 
     .toast-bar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #f8fafc; border: 1px solid rgba(129,140,248,0.5); padding: 10px 18px; border-radius: 99px; font-size: 0.74rem; font-weight: 700; z-index: 10000; display: none; font-family: 'Cairo', sans-serif !important; }
     .toast-bar.show { display: block; }
-
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .modal-head h2 { font-family: 'Cairo', sans-serif !important; font-size: 0.98rem; font-weight: 800; }
     .close-btn { background: var(--surface-2); color: var(--text); border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; flex-shrink: 0; }
@@ -215,33 +195,22 @@
     .m-btn { padding: 7px 4px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.66rem; font-weight: 700; cursor: pointer; }
     .m-btn.active { background: var(--pri); color: #fff; border-color: var(--pri); }
     .sync-status { font-size: 0.6rem; font-weight: 700; }
-    .sched-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-    .sched-chip { font-size: 0.62rem; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-weight: 700; }
-    .sched-chip.done { background: var(--ok-bg); border-color: rgba(16,185,129,0.4); color: #10b981; }
-    .sched-chip.cur { border-color: #6366f1; color: #818cf8; }
-    .sched-chip.payout { border-color: #f59e0b; background: var(--warn-bg); color: #f59e0b; }
-
     .cat-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .cat-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); padding: 5px 9px; border-radius: 99px; font-size: 0.68rem; font-weight: 700; }
     .cat-chip button { background: none; border: none; color: #f43f5e; font-weight: 800; cursor: pointer; font-size: 0.72rem; }
-
     .undo-bar { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 516px; background: #1e293b; color: #fff; border: 1px solid rgba(129,140,248,0.5); border-radius: 12px; padding: 10px 14px; display: none; align-items: center; justify-content: space-between; z-index: 250; font-size: 0.72rem; font-weight: 700; }
     .undo-bar.show { display: flex; }
     .undo-bar button { background: #6366f1; color: #fff; border: none; padding: 5px 12px; border-radius: 8px; font-weight: 800; font-size: 0.7rem; cursor: pointer; }
-
     .lock-screen { position: fixed; inset: 0; background: var(--bg); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
     .lock-screen.show { display: flex; }
     .lock-box { width: 100%; max-width: 300px; text-align: center; }
-    .lock-box h2 { font-size: 1.1rem; margin-bottom: 6px; }
-    .lock-box p { font-size: 0.72rem; color: var(--muted); margin-bottom: 14px; }
     .pin-input { text-align: center; font-size: 1.4rem; letter-spacing: 8px; padding: 12px; }
-
     .view-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
     .cal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 10px; margin-bottom: 12px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
     .cal-day { aspect-ratio: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; cursor: pointer; gap: 3px; }
     .cal-day.empty-day { background: transparent; border-color: transparent; cursor: default; }
-    .cal-day.today { border-color: var(--pri); box-shadow: 0 0 0 1px var(--pri); }
+    .cal-day.today { border-color: var(--pri); }
     .cal-day.selected { background: rgba(99,102,241,0.18); border-color: #818cf8; }
     .cal-dots { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
     .cal-dot { width: 5px; height: 5px; border-radius: 50%; }
@@ -257,7 +226,6 @@
     <div class="lock-box">
       <div style="font-size:2.4rem;margin-bottom:8px">🔒</div>
       <h2>التطبيق مقفول</h2>
-      <p>أدخل الرقم السري (4 أرقام) للمتابعة</p>
       <input id="unlockPin" type="password" inputmode="numeric" maxlength="4" class="pin-input" placeholder="••••">
       <button class="btn-add" onclick="tryUnlock()">فتح التطبيق</button>
     </div>
@@ -269,18 +237,12 @@
       <p id="syncStatus" class="sync-status" style="color:var(--muted)">دورة الشهر: 1 إلى آخر الشهر • جاري الاتصال بالسحابة...</p>
     </div>
     <div class="top-tools">
-      <button class="icon-btn" title="قفل التطبيق برقم سري" onclick="managePin()" id="pinBtn">🔒</button>
-      <button class="icon-btn" title="تنبيهات الموبايل" onclick="enableNotifs()" id="notifBtn">🔔</button>
-      <button class="icon-btn" title="تبديل المظهر" onclick="toggleTheme()" id="themeBtn">☀️</button>
-      <button class="icon-btn" title="نسخ احتياطي JSON" onclick="exportBackup()">💾</button>
-      <label class="icon-btn" title="استرجاع نسخة JSON" style="margin:0">
-        📂<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this)">
-      </label>
-      <div class="month-pill">
-        <button onclick="changeMonth(-1)">◀</button>
-        <span id="monthLabel">...</span>
-        <button onclick="changeMonth(1)">▶</button>
-      </div>
+      <button class="icon-btn" onclick="managePin()" id="pinBtn">🔒</button>
+      <button class="icon-btn" onclick="enableNotifs()" id="notifBtn">🔔</button>
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">☀️</button>
+      <button class="icon-btn" onclick="exportBackup()">💾</button>
+      <label class="icon-btn" style="margin:0">📂<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this)"></label>
+      <div class="month-pill"><button onclick="changeMonth(-1)">◀</button><span id="monthLabel">...</span><button onclick="changeMonth(1)">▶</button></div>
     </div>
   </div>
 
@@ -288,10 +250,7 @@
   <div id="mySummary"></div>
   <div id="content"></div>
 
-  <div class="undo-bar" id="undoBar">
-    <span id="undoMsg">تم تنفيذ الإجراء</span>
-    <button onclick="performUndo()">تراجع</button>
-  </div>
+  <div class="undo-bar" id="undoBar"><span id="undoMsg">تم تنفيذ الإجراء</span><button onclick="performUndo()">تراجع</button></div>
 
   <nav class="bottom-nav">
     <button class="nav-btn" onclick="setTab('work', this)"><span class="ico">💼</span><span>الشغل</span></button>
@@ -303,20 +262,11 @@
   </nav>
 
   <div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeModal()">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="mTitle">التفاصيل</h2>
-        <button class="close-btn" onclick="closeModal()">✕</button>
-      </div>
-      <div id="mBody"></div>
-    </div>
+    <div class="modal"><div class="modal-head"><h2 id="mTitle">التفاصيل</h2><button class="close-btn" onclick="closeModal()">✕</button></div><div id="mBody"></div></div>
   </div>
 
   <div class="custom-picker-backdrop" id="cpBackdrop" onclick="if(event.target===this) closeCustomPicker()">
-    <div class="custom-picker-sheet">
-      <div class="cp-title" id="cpTitle">اختر</div>
-      <div class="cp-list" id="cpList"></div>
-    </div>
+    <div class="custom-picker-sheet"><div class="cp-title" id="cpTitle">اختر</div><div class="cp-list" id="cpList"></div></div>
   </div>
 
 <script type="module">
@@ -337,54 +287,31 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const docRef = doc(db, "apps", "my_installments_data");
-
   const statusEl = document.getElementById('syncStatus');
-  function setStatus(msg, color) {
-    if (!statusEl) return;
-    statusEl.textContent = "دورة الشهر: 1 إلى آخر الشهر • " + msg;
-    statusEl.style.color = color || "var(--muted)";
-  }
+  function setStatus(msg, color) { if (!statusEl) return; statusEl.textContent = "دورة الشهر: 1 إلى آخر الشهر • " + msg; statusEl.style.color = color || "var(--muted)"; }
 
   window.cloudSave = async function(payload) {
     try {
       setStatus("جاري الحفظ سحابياً...", "#f59e0b");
       await setDoc(docRef, {
-        gam: payload.gam || [],
-        inst: payload.inst || [],
-        debt: payload.debt || [],
-        other: payload.other || [],
-        contacts: payload.contacts || [],
-        accounts: payload.accounts || [],
-        wallets: payload.wallets || { cash: 0, bank: 0, mobile: 0 },
-        tx: payload.tx || [],
+        gam: payload.gam || [], inst: payload.inst || [], debt: payload.debt || [],
+        other: payload.other || [], contacts: payload.contacts || [], accounts: payload.accounts || [],
+        wallets: payload.wallets || { cash: 0, bank: 0, mobile: 0 }, tx: payload.tx || [],
         cats: payload.cats || window.DEFAULT_CATS,
         work: payload.work || { baseSalary: 0, nightRate: 75, annualQuota: 21, entries: [] },
         updatedAt: Date.now()
       });
       setStatus("محفوظ سحابياً ✓", "#10b981");
-    } catch (err) {
-      console.error("Firebase save error:", err);
-      setStatus("خطأ في الحفظ السحابي", "#f43f5e");
-    }
+    } catch (err) { setStatus("خطأ في الحفظ السحابي", "#f43f5e"); }
   };
 
   window.cloudLoad = async function() {
     try {
       const snap = await getDoc(docRef);
-      if (snap.exists()) {
-        const remote = snap.data();
-        window.applyCloudData(remote);
-        setStatus("متصل بالسحابة ✓", "#10b981");
-      } else {
-        setStatus("تم الربط (أول حفظ سحابي)", "#10b981");
-        if (window.hasLocalData()) window.cloudSave(window.getAppData());
-      }
-    } catch (err) {
-      console.error("Firebase load error:", err);
-      setStatus("يعمل محلياً (تحقق من النت)", "#f59e0b");
-    }
+      if (snap.exists()) { window.applyCloudData(snap.data()); setStatus("متصل بالسحابة ✓", "#10b981"); }
+      else { setStatus("تم الربط ✓", "#10b981"); if (window.hasLocalData()) window.cloudSave(window.getAppData()); }
+    } catch (err) { setStatus("يعمل محلياً", "#f59e0b"); }
   };
-
   window.cloudLoad();
 </script>
 
@@ -424,23 +351,17 @@
     data.accounts = normalizeAccounts(raw);
     data.tx = Array.isArray(raw.tx) ? raw.tx : [];
     if (raw.cats && Array.isArray(raw.cats.exp) && Array.isArray(raw.cats.inc)) data.cats = raw.cats;
-    if (raw.work && typeof raw.work === 'object') {
-      data.work = {
-        baseSalary: Number(raw.work.baseSalary || 0),
-        nightRate: Number(raw.work.nightRate || 75),
-        annualQuota: Number(raw.work.annualQuota || 21),
-        entries: Array.isArray(raw.work.entries) ? raw.work.entries : []
-      };
-    }
+    if (raw.work && typeof raw.work === 'object') data.work = { baseSalary: Number(raw.work.baseSalary || 0), nightRate: Number(raw.work.nightRate || 75), annualQuota: Number(raw.work.annualQuota || 21), entries: Array.isArray(raw.work.entries) ? raw.work.entries : [] };
     syncWalletsMirror();
   } catch (e) {}
 
   let toastTimer = null;
   function toast(msg) { const el = document.getElementById('toastBar'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600); }
 
-  let workViewMode = 'active';
+  let workViewMode = 'active'; // 'active' | 'months' | 'archive'
   function setWorkView(v) { workViewMode = v; render(); }
 
+  // دورة الشغل: من يوم 21 للشهر الحالي حتى يوم 20 للشهر التالي (أي حركة يوم 21 تفتح شهر/دورة جديدة تلقائياً)
   function workCycleKey(d) {
     d = d || new Date();
     const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
@@ -475,8 +396,10 @@
     if (!isLeaveType(type) && (!amt || amt <= 0)) return toast('اكتب مبلغ صحيح');
     const dt = new Date(date + 'T12:00:00');
     const cycle = workCycleKey(isNaN(dt) ? new Date() : dt);
+    const prevCount = (data.work.entries || []).filter(e => getEntryCycle(e, cycle) === cycle).length;
     data.work.entries.unshift({ id: Date.now(), type, amt: isLeaveType(type) ? 0 : amt, date, cycle, note });
-    save(); toast('تم تسجيل حركة الشغل ✓');
+    save();
+    toast(prevCount === 0 && dt.getDate() >= 21 ? `تم فتح دورة جديدة (${mLabel(cycle)}) ✓` : 'تم تسجيل حركة الشغل ✓');
   }
   function delWorkEntry(id) { pushUndo('تم حذف حركة شغل'); data.work.entries = (data.work.entries || []).filter(e => e.id !== id); save(); }
 
@@ -507,7 +430,7 @@
 
   let curTab = 'all', typeFilter = 'all', sortMode = 'day', viewMode = 'table', selectedCalDay = new Date().getDate(), curTxType = 'exp', txFilterType = 'all', txFilterCat = '';
   let curDate = new Date(); curDate.setDate(1);
-  let activeModal = null, editMode = false, selectedMethod = 'إنستاباي', searchQuery = '', notifSentThisSession = false, editTxTypeCur = 'exp';
+  let activeModal = null, editMode = false, selectedMethod = 'إنستاباي', searchQuery = '', editTxTypeCur = 'exp';
   const monthsAr = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
   function mKey(d) { d = d || curDate; return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
@@ -532,14 +455,13 @@
   function onSearchInput(v) { searchQuery = v.trim().toLowerCase(); render(); const el = document.getElementById('searchBox'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
   function matchSearch(x) { if (!searchQuery) return true; const ct = getContact(x.contactId); return [x.name, x.seller, x.item, x.note, ct ? ct.name : ''].join(' ').toLowerCase().includes(searchQuery); }
   function copyText(t, msg) { if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast(msg || 'تم النسخ ✓')); }
-  function openWhatsApp(p, t) { let c = String(p||'').replace(/\D/g,''); if (c.startsWith('01')&&c.length===11) c='2'+c; window.open(c?`https://wa.me/${c}?text=${encodeURIComponent(t)}`:`https://wa.me/?text=${encodeURIComponent(t)}`,'_blank'); }
   function quickPay(list, id) { const it = data[list].find(x => x.id === id); if (!it) return; const mk = mKey(); it.paid = it.paid || {}; it.history = it.history || {}; if (it.paid[mk]) { pushUndo('تم إلغاء الدفع'); delete it.paid[mk]; delete it.history[mk]; } else { it.paid[mk] = true; it.history[mk] = { date: nowStr(), method: 'سريع', amount: Number(it.amt || 0) }; } save(); }
   function enableNotifs() { if ('Notification' in window) Notification.requestPermission().then(r => { if (r==='granted') toast('تم التفعيل ✓'); }); }
   function toggleTheme() { document.body.classList.toggle('light'); const l = document.body.classList.contains('light'); localStorage.setItem(THEME_KEY, l?'light':'dark'); document.getElementById('themeBtn').textContent = l?'🌙':'☀️'; }
   function exportBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})); a.download = 'backup-'+mKey()+'.json'; a.click(); }
   function importBackup(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { const p = JSON.parse(e.target.result); Object.assign(data, p); data.accounts = normalizeAccounts(p); syncWalletsMirror(); save(); }; r.readAsText(f); }
-  function drawReportPNG(title, sub, lines, fn) { const cv = document.createElement('canvas'); cv.width = 720; cv.height = Math.max(380, 270+lines.length*46); const ctx = cv.getContext('2d'); ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,cv.width,cv.height); ctx.fillStyle='#fff'; ctx.textAlign='right'; ctx.font='bold 24px sans-serif'; ctx.fillText(title,664,80); const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = fn; a.click(); }
-  function exportMonthPNG() { drawReportPNG('كشف '+mLabel(mKey()), '', [], 'report-'+mKey()+'.png'); }
+  function drawReportPNG(title) { const cv = document.createElement('canvas'); cv.width = 720; cv.height = 380; const ctx = cv.getContext('2d'); ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,cv.width,cv.height); ctx.fillStyle='#fff'; ctx.textAlign='right'; ctx.font='bold 24px sans-serif'; ctx.fillText(title,664,80); const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'report-'+mKey()+'.png'; a.click(); }
+  function exportMonthPNG() { drawReportPNG('كشف '+mLabel(mKey())); }
   function copyMonthText() { copyText('كشف '+mLabel(mKey())); }
   function save() { syncWalletsMirror(); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){} if (typeof window.cloudSave === 'function') window.cloudSave(data); render(); if (activeModal && activeModal.type === 'item') renderModal(); }
   function changeMonth(s) { curDate.setMonth(curDate.getMonth()+s); render(); }
@@ -583,13 +505,13 @@
       const allEntries = Array.isArray(w.entries) ? w.entries : [];
       const archivedEntries = allEntries.filter(e => isWorkArchived(e, curCycle));
       const activeEntries = allEntries.filter(e => !isWorkArchived(e, curCycle));
-      const shownEntries = (workViewMode === 'archive' ? archivedEntries : activeEntries).filter(e => !searchQuery || [e.note, e.date, e.cycle].join(' ').toLowerCase().includes(searchQuery));
+      const cycleEntries = activeEntries.filter(e => getEntryCycle(e, curCycle) === curCycle);
 
-      let nights = 0, nightAmt = 0, adv = 0, ded = 0;
+      let nights = 0, nightAmt = 0, adv = 0, advCnt = 0, ded = 0;
       let cycleAnnual = 0, cycleCasual = 0, cycleSick = 0, cycleLieu = 0, cycleAbsent = 0;
-      activeEntries.forEach(e => {
+      cycleEntries.forEach(e => {
         if (e.type === 'night') { nights++; nightAmt += Number(e.amt || 0); }
-        else if (e.type === 'advance') adv += Number(e.amt || 0);
+        else if (e.type === 'advance') { adv += Number(e.amt || 0); advCnt++; }
         else if (e.type === 'deduct') ded += Number(e.amt || 0);
         else if (e.type === 'annual') cycleAnnual++;
         else if (e.type === 'casual') cycleCasual++;
@@ -602,18 +524,62 @@
       const totalAnnualUsed = allEntries.filter(e => e.type === 'annual' && String(e.date || '').startsWith(String(curYear))).length;
       const annualQuota = Number(w.annualQuota || 21);
       const annualLeft = Math.max(0, annualQuota - totalAnnualUsed);
-
       const expectedNet = Number(w.baseSalary || 0) + nightAmt - adv - ded;
-      const typeMap = {
-        night: '🌙 بدل سهر', advance: '💸 سلفة', deduct: '✂️ خصم',
-        annual: '🌴 سنوي', casual: '⚡ عارضة', sick: '🏥 مرضي', lieu: '🔄 بدل راحة', absent: '❌ غياب'
-      };
+      const typeMap = { night: '🌙 بدل سهر', advance: '💸 سلفة قصيرة', deduct: '✂️ خصم', annual: '🌴 سنوي', casual: '⚡ عارضة', sick: '🏥 مرضي', lieu: '🔄 بدل راحة', absent: '❌ غياب' };
 
-      let rows = shownEntries.length ? '' : `<tr><td colspan="4" class="empty">${workViewMode==='archive' ? 'الأرشيف فاضي حالياً' : 'لا توجد حركات نشطة'}</td></tr>`;
-      shownEntries.forEach(e => {
-        const ec = getEntryCycle(e, curCycle);
-        rows += `<tr><td style="text-align:right"><b>${typeMap[e.type] || e.type}</b> <small class="badge pri">${mLabel(ec)}</small>${e.note?`<br><small style="color:var(--muted)">${e.note}</small>`:''}</td><td><b>${isLeaveType(e.type) ? '-' : fmt(e.amt)}</b></td><td><small style="color:var(--muted)">${e.date}</small></td><td><button class="mini-btn mini-del" onclick="delWorkEntry(${e.id})">حذف</button></td></tr>`;
-      });
+      const subNavHtml = `
+        <div class="work-sub-tabs">
+          <button class="f-btn ${workViewMode==='active'?'active':''}" onclick="setWorkView('active')">📋 الدورة الحالية</button>
+          <button class="f-btn ${workViewMode==='months'?'active':''}" onclick="setWorkView('months')">📅 إحصائيات الشهر</button>
+          <button class="f-btn ${workViewMode==='archive'?'active':''}" onclick="setWorkView('archive')">📦 الأرشيف (${archivedEntries.length})</button>
+        </div>`;
+
+      let bodyHtml = '';
+      if (workViewMode === 'months') {
+        const grouped = {};
+        allEntries.forEach(e => {
+          const ck = getEntryCycle(e, curCycle);
+          if (!grouped[ck]) grouped[ck] = { annual: 0, casual: 0, sick: 0, lieu: 0, absent: 0, advAmt: 0, advCnt: 0, nightAmt: 0, dedAmt: 0, total: 0 };
+          const g = grouped[ck];
+          g.total++;
+          if (e.type === 'annual') g.annual++;
+          else if (e.type === 'casual') g.casual++;
+          else if (e.type === 'sick') g.sick++;
+          else if (e.type === 'lieu') g.lieu++;
+          else if (e.type === 'absent') g.absent++;
+          else if (e.type === 'advance') { g.advAmt += Number(e.amt || 0); g.advCnt++; }
+          else if (e.type === 'night') g.nightAmt += Number(e.amt || 0);
+          else if (e.type === 'deduct') g.dedAmt += Number(e.amt || 0);
+        });
+        const cycleKeys = Object.keys(grouped).sort().reverse();
+        bodyHtml = cycleKeys.length ? cycleKeys.map(ck => {
+          const g = grouped[ck];
+          const leavesSum = g.annual + g.casual + g.sick + g.lieu + g.absent;
+          const isCur = ck === curCycle;
+          return `
+            <div class="month-stat-card" style="${isCur?'border-color:rgba(129,140,248,0.55)':''}">
+              <div class="msc-head">
+                <span class="msc-title">📅 ${mLabel(ck)} ${isCur?'<span class="badge ok">الدورة الحالية</span>':''}</span>
+                <span class="badge pri">${g.total} حركة</span>
+              </div>
+              <div class="msc-grid">
+                <div class="msc-box"><small>إجمالي الإجازات</small><b>${leavesSum} يوم</b></div>
+                <div class="msc-box"><small>سلف قصيرة الأجل</small><b style="color:#f43f5e">${fmt(g.advAmt)} (${g.advCnt})</b></div>
+                <div class="msc-box"><small>سنوي / عارضة / مرضي</small><b>${g.annual} / ${g.casual} / ${g.sick}</b></div>
+                <div class="msc-box"><small>بدل سهر / خصم</small><b style="color:#10b981">${fmt(g.nightAmt)} / ${fmt(g.dedAmt)}</b></div>
+              </div>
+            </div>`;
+        }).join('') : `<div class="empty">لا توجد شهور مسجلة بعد</div>`;
+      } else {
+        const listSrc = workViewMode === 'archive' ? archivedEntries : cycleEntries;
+        const shownEntries = listSrc.filter(e => !searchQuery || [e.note, e.date, e.cycle].join(' ').toLowerCase().includes(searchQuery));
+        let rows = shownEntries.length ? '' : `<tr><td colspan="4" class="empty">${workViewMode==='archive' ? 'الأرشيف فاضي حالياً' : 'لا توجد حركات في الدورة الحالية'}</td></tr>`;
+        shownEntries.forEach(e => {
+          const ec = getEntryCycle(e, curCycle);
+          rows += `<tr><td style="text-align:right"><b>${typeMap[e.type] || e.type}</b> <small class="badge pri">${mLabel(ec)}</small>${e.note?`<br><small style="color:var(--muted)">${e.note}</small>`:''}</td><td><b>${isLeaveType(e.type) ? '-' : fmt(e.amt)}</b></td><td><small style="color:var(--muted)">${e.date}</small></td><td><button class="mini-btn mini-del" onclick="delWorkEntry(${e.id})">حذف</button></td></tr>`;
+        });
+        bodyHtml = `<div style="margin-bottom:8px">${searchHtml}</div><div class="table-wrap"><table><tbody>${rows}</tbody></table></div>`;
+      }
 
       c.innerHTML = `
         <div class="today-spend-card" style="background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 70%)">
@@ -633,7 +599,7 @@
           <div class="stat-card" style="cursor:pointer" onclick="editNightRate()"><div class="stat-icon warn">🌙</div><div class="stat-info"><small>بدل السهر</small><b>${fmt(w.nightRate)}</b></div></div>
         </div>
         <div class="stats-row">
-          <div class="stat-card"><div class="stat-icon bad">💸</div><div class="stat-info"><small>السلف</small><b style="color:#f43f5e">${fmt(adv)}</b></div></div>
+          <div class="stat-card"><div class="stat-icon bad">💸</div><div class="stat-info"><small>سلف قصيرة (${advCnt})</small><b style="color:#f43f5e">${fmt(adv)}</b></div></div>
           <div class="stat-card"><div class="stat-icon bad">✂️</div><div class="stat-info"><small>الخصومات</small><b style="color:#f43f5e">${fmt(ded)}</b></div></div>
         </div>
         <div class="section-title">تسجيل حركة شغل</div>
@@ -641,7 +607,7 @@
           <div class="grid-2">
             <select id="w_type">
               <option value="night">🌙 بدل سهر</option>
-              <option value="advance">💸 سلفة</option>
+              <option value="advance">💸 سلفة قصيرة الأجل</option>
               <option value="deduct">✂️ خصم</option>
               <option value="annual">🌴 إجازة سنوي</option>
               <option value="casual">⚡ إجازة عارضة</option>
@@ -654,12 +620,8 @@
           <div class="grid-2"><input id="w_date" type="date" value="${new Date().toISOString().slice(0,10)}"><input id="w_note" placeholder="ملاحظة (اختياري)"></div>
           <button class="btn-add ok" onclick="addWorkEntry()">+ حفظ حركة الشغل</button>
         </div>
-        <div class="view-toggle">
-          <button class="f-btn ${workViewMode==='active'?'active':''}" onclick="setWorkView('active')">📋 النشط (${activeEntries.length})</button>
-          <button class="f-btn ${workViewMode==='archive'?'active':''}" onclick="setWorkView('archive')">📦 الأرشيف (+شهرين: ${archivedEntries.length})</button>
-        </div>
-        <div style="margin-bottom:8px">${searchHtml}</div>
-        <div class="table-wrap"><table><thead><tr><th style="text-align:right">النوع / الدورة</th><th>المبلغ</th><th>التاريخ</th><th>حذف</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        ${subNavHtml}
+        ${bodyHtml}`;
     } else if (curTab === 'wallet') {
       const totalLiquid = getTotalLiquid(), netAfterDue = totalLiquid - rem;
       const daysInMonth = new Date(curDate.getFullYear(), curDate.getMonth() + 1, 0).getDate(), daysLeft = isThisMonth ? Math.max(1, daysInMonth - todayDay + 1) : daysInMonth;
