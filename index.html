@@ -17,6 +17,7 @@
       --ok: #10b981; --ok-bg: rgba(16,185,129,0.14);
       --bad: #f43f5e; --bad-bg: rgba(244,63,94,0.14);
       --warn: #f59e0b; --warn-bg: rgba(245,158,11,0.14);
+      --info: #38bdf8; --info-bg: rgba(56,189,248,0.14);
       --radius: 18px;
     }
     body.light {
@@ -94,8 +95,17 @@
     .btn-add.ok { background: var(--ok); color: #fff; }
 
     .filter-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px; }
+    .filter-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; }
     .f-btn { padding: 7px 3px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.61rem; font-weight: 700; cursor: pointer; }
     .f-btn.active { background: var(--pri); color: #fff; border-color: var(--pri); }
+
+    /* توزيع المصاريف */
+    .dist-card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 11px 12px; margin-bottom: 12px; }
+    .dist-row { margin-bottom: 8px; cursor: pointer; }
+    .dist-row:last-child { margin-bottom: 0; }
+    .dist-head { display: flex; justify-content: space-between; font-size: 0.7rem; margin-bottom: 3px; }
+    .dist-track { height: 7px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+    .dist-fill { height: 100%; background: linear-gradient(90deg, #f43f5e, #fb7185); border-radius: 99px; }
 
     .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; overflow-x: auto; margin-bottom: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.7rem; text-align: center; }
@@ -109,6 +119,7 @@
     .badge.warn { background: var(--warn-bg); color: #f59e0b; }
     .badge.bad { background: var(--bad-bg); color: #f43f5e; }
     .badge.pri { background: rgba(99,102,241,0.18); color: #818cf8; }
+    .badge.info { background: var(--info-bg); color: var(--info); }
 
     .mini-btn { padding: 5px 8px; border-radius: 8px; border: none; font-size: 0.64rem; font-weight: 700; cursor: pointer; }
     .mini-del { background: var(--bad-bg); color: #f43f5e; }
@@ -434,11 +445,13 @@
   }
 
   let curTab = 'all';
-  let typeFilter = 'all'; // 'all' | 'gam' | 'inst' | 'debt' | 'archive'
+  let typeFilter = 'all';
   let sortMode = 'day';
   let viewMode = 'table';
   let selectedCalDay = new Date().getDate();
-  let curTxType = 'exp';
+  let curTxType = 'exp'; // 'exp' | 'inc' | 'trf'
+  let txFilterType = 'all'; // 'all' | 'exp' | 'inc' | 'trf'
+  let txFilterCat = '';
   let curDate = new Date(); curDate.setDate(1);
   let activeModal = null;
   let editMode = false;
@@ -497,6 +510,12 @@
   function setSortMode(m) { sortMode = m; render(); }
   function setViewMode(m) { viewMode = m; render(); }
   function selectCalDay(d) { selectedCalDay = d; render(); }
+  function setTxFilterType(f) { txFilterType = f; if (f !== 'exp') txFilterCat = ''; render(); }
+  function toggleTxCatFilter(cat) {
+    txFilterType = 'exp';
+    txFilterCat = (txFilterCat === cat) ? '' : cat;
+    render();
+  }
 
   function toggleKindFields() {
     const sel = document.getElementById('f_kind');
@@ -515,10 +534,7 @@
     const sel = document.getElementById('tx_type');
     if (!sel) return;
     curTxType = sel.value;
-    const catSel = document.getElementById('tx_cat');
-    if (!catSel) return;
-    const list = (data.cats && data.cats[curTxType]) || [];
-    catSel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+    render();
   }
 
   function openCatsModal() {
@@ -857,15 +873,31 @@
     const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
     const type = g('tx_type');
     const amt = Number(g('tx_amt'));
-    const cat = g('tx_cat');
-    const acc = g('tx_acc');
     const note = g('tx_note');
     if (!amt || amt <= 0) return alert('اكتب مبلغ صحيح');
     if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
     if (!Array.isArray(data.tx)) data.tx = [];
-    if (type === 'exp') data.wallets[acc] = Number(data.wallets[acc] || 0) - amt;
-    else data.wallets[acc] = Number(data.wallets[acc] || 0) + amt;
-    data.tx.unshift({ id: Date.now(), type, amt, cat, acc, note, date: new Date().toISOString().slice(0, 10), month: mKey() });
+
+    if (type === 'trf') {
+      const from = g('tx_from');
+      const to = g('tx_to');
+      if (from === to) return alert('اختر حسابين مختلفين للتحويل');
+      data.wallets[from] = Number(data.wallets[from] || 0) - amt;
+      data.wallets[to] = Number(data.wallets[to] || 0) + amt;
+      data.tx.unshift({
+        id: Date.now(), type: 'trf', amt, cat: 'تحويل بين الحسابات',
+        acc: from, toAcc: to, note, date: new Date().toISOString().slice(0, 10), month: mKey()
+      });
+    } else {
+      const cat = g('tx_cat');
+      const acc = g('tx_acc');
+      if (type === 'exp') data.wallets[acc] = Number(data.wallets[acc] || 0) - amt;
+      else data.wallets[acc] = Number(data.wallets[acc] || 0) + amt;
+      data.tx.unshift({
+        id: Date.now(), type, amt, cat, acc, note,
+        date: new Date().toISOString().slice(0, 10), month: mKey()
+      });
+    }
     save();
   }
   function delTx(id) {
@@ -873,8 +905,14 @@
     if (!it) return;
     pushUndo('تم حذف حركة: ' + it.cat);
     if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
-    if (it.type === 'exp') data.wallets[it.acc] = Number(data.wallets[it.acc] || 0) + Number(it.amt || 0);
-    else data.wallets[it.acc] = Number(data.wallets[it.acc] || 0) - Number(it.amt || 0);
+    if (it.type === 'trf') {
+      data.wallets[it.acc] = Number(data.wallets[it.acc] || 0) + Number(it.amt || 0);
+      data.wallets[it.toAcc] = Number(data.wallets[it.toAcc] || 0) - Number(it.amt || 0);
+    } else if (it.type === 'exp') {
+      data.wallets[it.acc] = Number(data.wallets[it.acc] || 0) + Number(it.amt || 0);
+    } else {
+      data.wallets[it.acc] = Number(data.wallets[it.acc] || 0) - Number(it.amt || 0);
+    }
     data.tx = data.tx.filter(x => x.id !== id);
     save();
   }
@@ -1206,21 +1244,85 @@
       const w = data.wallets || { cash: 0, bank: 0, mobile: 0 };
       const totalLiquid = Number(w.cash || 0) + Number(w.bank || 0) + Number(w.mobile || 0);
       const netAfterDue = totalLiquid - rem;
-      const monthTx = (data.tx || []).filter(t => t.month === mk);
+      const monthTxAll = (data.tx || []).filter(t => t.month === mk);
       let mExp = 0, mInc = 0;
-      monthTx.forEach(t => { if (t.type === 'exp') mExp += Number(t.amt || 0); else mInc += Number(t.amt || 0); });
-      const accLabel = { cash: 'كاش', bank: 'إنستاباي/بنك', mobile: 'محفظة' };
-      const catOptions = ((data.cats && data.cats[curTxType]) || []).map(nm => `<option value="${nm}">${nm}</option>`).join('');
-
-      let rows = monthTx.length ? '' : `<tr><td colspan="4" class="empty">لا توجد مصاريف أو دخول مسجلة هذا الشهر</td></tr>`;
-      monthTx.forEach(t => {
-        rows += `<tr>
-          <td style="text-align:right"><b>${t.cat}</b>${t.note ? `<br><small style="color:var(--muted)">${t.note}</small>` : ''}</td>
-          <td><b style="color:${t.type==='exp'?'#f43f5e':'#10b981'}">${t.type==='exp'?'-':'+'}${fmt(t.amt)}</b></td>
-          <td><small>${accLabel[t.acc] || t.acc}</small><br><small style="color:var(--muted)">${t.date}</small></td>
-          <td><button class="mini-btn mini-del" onclick="delTx(${t.id})">حذف</button></td>
-        </tr>`;
+      const catTotals = {};
+      monthTxAll.forEach(t => {
+        if (t.type === 'exp') {
+          mExp += Number(t.amt || 0);
+          catTotals[t.cat] = (catTotals[t.cat] || 0) + Number(t.amt || 0);
+        } else if (t.type === 'inc') {
+          mInc += Number(t.amt || 0);
+        }
       });
+
+      const accLabel = { cash: 'كاش', bank: 'إنستاباي/بنك', mobile: 'محفظة' };
+      const catListSorted = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      let distHtml = '';
+      if (catListSorted.length > 0) {
+        distHtml = `<div class="section-title"><span>📊 توزيع المصاريف حسب البند</span><small style="color:var(--muted)">اضغط على بند للفلترة</small></div><div class="dist-card">`;
+        catListSorted.forEach(([catName, val]) => {
+          const p = mExp > 0 ? Math.round((val / mExp) * 100) : 0;
+          const activeMark = txFilterCat === catName ? ' • (مفلتر)' : '';
+          distHtml += `<div class="dist-row" onclick="toggleTxCatFilter('${catName}')">
+            <div class="dist-head"><span><b>${catName}</b>${activeMark}</span><span><b>${fmt(val)}</b> (${p}%)</span></div>
+            <div class="dist-track"><div class="dist-fill" style="width:${p}%"></div></div>
+          </div>`;
+        });
+        distHtml += `</div>`;
+      }
+
+      const filteredTx = monthTxAll.filter(t => {
+        if (txFilterType !== 'all' && t.type !== txFilterType) return false;
+        if (txFilterCat && t.cat !== txFilterCat) return false;
+        return true;
+      });
+
+      let rows = filteredTx.length ? '' : `<tr><td colspan="4" class="empty">لا توجد حركات مطابقة</td></tr>`;
+      filteredTx.forEach(t => {
+        if (t.type === 'trf') {
+          rows += `<tr>
+            <td style="text-align:right"><span class="badge info">تحويل</span> <b>${accLabel[t.acc] || t.acc} ← ${accLabel[t.toAcc] || t.toAcc}</b>${t.note ? `<br><small style="color:var(--muted)">${t.note}</small>` : ''}</td>
+            <td><b style="color:#38bdf8">${fmt(t.amt)}</b></td>
+            <td><small style="color:var(--muted)">${t.date}</small></td>
+            <td><button class="mini-btn mini-del" onclick="delTx(${t.id})">حذف</button></td>
+          </tr>`;
+        } else {
+          rows += `<tr>
+            <td style="text-align:right"><b>${t.cat}</b>${t.note ? `<br><small style="color:var(--muted)">${t.note}</small>` : ''}</td>
+            <td><b style="color:${t.type==='exp'?'#f43f5e':'#10b981'}">${t.type==='exp'?'-':'+'}${fmt(t.amt)}</b></td>
+            <td><small>${accLabel[t.acc] || t.acc}</small><br><small style="color:var(--muted)">${t.date}</small></td>
+            <td><button class="mini-btn mini-del" onclick="delTx(${t.id})">حذف</button></td>
+          </tr>`;
+        }
+      });
+
+      const catOptions = ((data.cats && data.cats[curTxType === 'inc' ? 'inc' : 'exp']) || []).map(nm => `<option value="${nm}">${nm}</option>`).join('');
+      const txFieldsHtml = curTxType === 'trf' ? `
+        <div class="grid-2">
+          <div><label class="field-lbl">من حساب</label>
+            <select id="tx_from">
+              <option value="cash">💵 كاش</option>
+              <option value="bank" selected>🏦 إنستاباي / بنك</option>
+              <option value="mobile">📱 محفظة هاتف</option>
+            </select>
+          </div>
+          <div><label class="field-lbl">إلى حساب</label>
+            <select id="tx_to">
+              <option value="cash" selected>💵 كاش</option>
+              <option value="bank">🏦 إنستاباي / بنك</option>
+              <option value="mobile">📱 محفظة هاتف</option>
+            </select>
+          </div>
+        </div>` : `
+        <div class="grid-2">
+          <select id="tx_cat">${catOptions}</select>
+          <select id="tx_acc">
+            <option value="cash">💵 كاش</option>
+            <option value="bank">🏦 إنستاباي / بنك</option>
+            <option value="mobile">📱 محفظة هاتف</option>
+          </select>
+        </div>`;
 
       c.innerHTML = `
         <div class="section-title"><span>💰 فلوسي الموجودة الآن</span><small style="color:var(--muted)">اضغط للتعديل</small></div>
@@ -1234,7 +1336,7 @@
           <div class="stat-card"><div class="stat-icon ${netAfterDue>=0?'ok':'bad'}">⚖</div><div class="stat-info"><small>الصافي بعد الأقساط</small><b style="color:${netAfterDue>=0?'#10b981':'#f43f5e'}">${fmt(netAfterDue)}</b></div></div>
         </div>
         <div class="section-title">
-          <span>تسجيل مصروف يومي أو دخل</span>
+          <span>تسجيل (مصروف / دخل / تحويل)</span>
           <button class="mini-btn mini-pri" onclick="openCatsModal()">⚙️ تعديل البنود</button>
         </div>
         <div class="form-card">
@@ -1242,28 +1344,29 @@
             <select id="tx_type" onchange="onTxTypeChange()">
               <option value="exp" ${curTxType==='exp'?'selected':''}>🔴 مصروف</option>
               <option value="inc" ${curTxType==='inc'?'selected':''}>🟢 دخل</option>
+              <option value="trf" ${curTxType==='trf'?'selected':''}>🔄 تحويل بين الحسابات</option>
             </select>
             <input id="tx_amt" type="number" placeholder="المبلغ">
           </div>
-          <div class="grid-2">
-            <select id="tx_cat">${catOptions}</select>
-            <select id="tx_acc">
-              <option value="cash">💵 كاش</option>
-              <option value="bank">🏦 إنستاباي / بنك</option>
-              <option value="mobile">📱 محفظة هاتف</option>
-            </select>
-          </div>
+          ${txFieldsHtml}
           <input id="tx_note" placeholder="ملاحظة (اختياري)">
-          <button class="btn-add" onclick="addTx()">+ تسجيل الحركة</button>
+          <button class="btn-add" onclick="addTx()">${curTxType==='trf'?'🔄 تنفيذ التحويل':'+ تسجيل الحركة'}</button>
         </div>
-        <div class="section-title"><span>حركات الشهر (${monthTx.length})</span><small style="color:var(--muted)">دخل: ${fmt(mInc)} | مصروف: ${fmt(mExp)}</small></div>
-        <div class="table-wrap"><table><thead><tr><th style="text-align:right">الفئة</th><th>المبلغ</th><th>الحساب / التاريخ</th><th>حذف</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        ${distHtml}
+        <div class="section-title"><span>حركات الشهر (${filteredTx.length})</span><small style="color:var(--muted)">دخل: ${fmt(mInc)} | مصروف: ${fmt(mExp)}</small></div>
+        <div class="filter-row-4">
+          <button class="f-btn ${txFilterType==='all'?'active':''}" onclick="setTxFilterType('all')">الكل</button>
+          <button class="f-btn ${txFilterType==='exp' && !txFilterCat?'active':''}" onclick="setTxFilterType('exp')">مصروف</button>
+          <button class="f-btn ${txFilterType==='inc'?'active':''}" onclick="setTxFilterType('inc')">دخل</button>
+          <button class="f-btn ${txFilterType==='trf'?'active':''}" onclick="setTxFilterType('trf')">تحويل</button>
+        </div>
+        ${txFilterCat ? `<div style="margin-bottom:8px;font-size:0.68rem;display:flex;justify-content:space-between;align-items:center;background:var(--surface);padding:6px 10px;border-radius:10px;border:1px solid var(--border)"><span>مفلتر حسب بند: <b>${txFilterCat}</b></span><button class="mini-btn mini-del" onclick="toggleTxCatFilter('${txFilterCat}')">إلغاء الفلتر</button></div>` : ''}
+        <div class="table-wrap"><table><thead><tr><th style="text-align:right">الفئة / التحويل</th><th>المبلغ</th><th>الحساب / التاريخ</th><th>حذف</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     } else if (curTab === 'all') {
       const allRaw = [];
       data.gam.forEach(x => allRaw.push({ ...x, _list: 'gam' }));
       data.inst.forEach(x => allRaw.push({ ...x, _list: 'inst' }));
       const archCount = allRaw.filter(x => isArchived(x, mk)).length;
-      const activeCount = allRaw.length - archCount;
 
       const filteredOb = allRaw.filter(x => {
         if (typeFilter === 'archive') return isArchived(x, mk);
