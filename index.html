@@ -89,6 +89,7 @@
     td { padding: 8px 6px; border-top: 1px solid var(--border); vertical-align: middle; }
     tr.click-row { cursor: pointer; }
     tr.click-row:active { background: rgba(99,102,241,0.1); }
+    tr.paid-row { opacity: 0.55; }
     .badge { display: inline-block; padding: 3px 7px; border-radius: 8px; font-size: 0.62rem; font-weight: 700; white-space: nowrap; }
     .badge.ok { background: var(--ok-bg); color: #10b981; }
     .badge.warn { background: var(--warn-bg); color: #f59e0b; }
@@ -215,6 +216,15 @@
     return opts;
   }
 
+  function sortByPriority(arr, mk) {
+    return [...arr].sort((a, b) => {
+      const aPaid = (a.paid && a.paid[mk]) ? 1 : 0;
+      const bPaid = (b.paid && b.paid[mk]) ? 1 : 0;
+      if (aPaid !== bPaid) return aPaid - bPaid;
+      return (Number(a.day) || 1) - (Number(b.day) || 1);
+    });
+  }
+
   function toggleTheme() {
     document.body.classList.toggle('light');
     const isLight = document.body.classList.contains('light');
@@ -256,7 +266,7 @@
     const mk = mKey();
     let due = 0, paid = 0;
     const lines = [];
-    data.gam.concat(data.inst).forEach(x => {
+    sortByPriority(data.gam.concat(data.inst), mk).forEach(x => {
       const p = x.paid && x.paid[mk];
       due += Number(x.amt || 0);
       if (p) paid += Number(x.amt || 0);
@@ -305,7 +315,7 @@
     const mk = mKey();
     let due = 0, paid = 0;
     let txt = 'كشف شهر ' + monthsAr[curDate.getMonth()] + ' ' + curDate.getFullYear() + '\n----------------\n';
-    data.gam.concat(data.inst).forEach(x => {
+    sortByPriority(data.gam.concat(data.inst), mk).forEach(x => {
       const p = x.paid && x.paid[mk];
       due += Number(x.amt || 0);
       if (p) paid += Number(x.amt || 0);
@@ -555,11 +565,11 @@
 
     const c = document.getElementById('content');
     if (curTab === 'gam' || curTab === 'inst') {
-      const lbl = curTab === 'gam' ? 'جمعية' : 'قسط', arr = data[curTab];
+      const lbl = curTab === 'gam' ? 'جمعية' : 'قسط', arr = sortByPriority(data[curTab], mk);
       let rows = arr.length ? '' : `<tr><td colspan="4" class="empty">لا توجد بيانات مسجلة</td></tr>`;
       arr.forEach(x => {
         const isP = x.paid && x.paid[mk], cnt = Object.values(x.paid || {}).filter(Boolean).length, ct = getContact(x.contactId);
-        rows += `<tr class="click-row" onclick="openModal('${curTab}', ${x.id})">
+        rows += `<tr class="click-row ${isP ? 'paid-row' : ''}" onclick="openModal('${curTab}', ${x.id})">
           <td style="text-align:right"><b>${x.name}</b>${ct ? `<br><small style="color:var(--muted)">👤 ${ct.name}</small>` : ''}</td>
           <td><b>${fmt(x.amt)}</b><br><small style="color:var(--muted)">${cnt}/${x.months || '-'}</small></td>
           <td>يوم ${x.day || 1}</td>
@@ -574,12 +584,12 @@
           <div class="grid-2"><input id="f_months" type="number" placeholder="عدد الشهور"><select id="f_contact">${contactOptionsHtml()}</select></div>
           <button class="btn-add" onclick="addItem('${curTab}')">+ إضافة</button>
         </div>
-        <div class="section-title"><span>جدول ${lbl === 'جمعية' ? 'الجمعيات' : 'الأقساط'} (${arr.length})</span><small style="color:var(--muted)">اضغط للتفاصيل والتعديل</small></div>
+        <div class="section-title"><span>جدول ${lbl === 'جمعية' ? 'الجمعيات' : 'الأقساط'} (${arr.length})</span><small style="color:var(--muted)">مرتب بالأولوية</small></div>
         <div class="table-wrap"><table><thead><tr><th style="text-align:right">البند</th><th>القسط</th><th>اليوم</th><th>الحالة</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     } else if (curTab === 'debt') {
       let rows = data.debt.length ? '' : `<tr><td colspan="4" class="empty">لا توجد ديون مسجلة</td></tr>`;
       data.debt.forEach(x => {
-        rows += `<tr>
+        rows += `<tr class="${x.done ? 'paid-row' : ''}">
           <td style="text-align:right"><b>${x.name}</b><br><span class="badge ${x.type==='owe'?'bad':'ok'}">${x.type==='owe'?'عليّ':'لي'}</span></td>
           <td><b>${fmt(x.amt)}</b></td>
           <td><button class="mini-btn ${x.done?'mini-ok':''}" style="${x.done?'':'background:var(--surface-2);color:var(--text)'}" onclick="toggleDebt(${x.id})">${x.done?'✓ مسدد':'سداد'}</button></td>
@@ -599,9 +609,9 @@
     } else if (curTab === 'other') {
       let tot = 0, got = 0; data.other.forEach(x => { tot += Number(x.amt || 0); if (x.paid && x.paid[mk]) got += Number(x.amt || 0); });
       let rows = data.other.length ? '' : `<tr><td colspan="4" class="empty">لا توجد أقساط للغير</td></tr>`;
-      data.other.forEach(x => {
+      sortByPriority(data.other, mk).forEach(x => {
         const isG = x.paid && x.paid[mk], isS = x.sent && x.sent[mk];
-        rows += `<tr class="click-row" onclick="openModal('other', ${x.id})">
+        rows += `<tr class="click-row ${isG ? 'paid-row' : ''}" onclick="openModal('other', ${x.id})">
           <td style="text-align:right"><b>${x.name}</b><br><small style="color:var(--muted)">${x.seller}</small></td>
           <td><b style="color:#f59e0b">${fmt(x.amt)}</b></td>
           <td><span class="badge ${isG?'ok':'warn'}">${isG?'✓ محصل':'لم يحصل'}</span></td>
