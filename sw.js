@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-installments-v8';
+const CACHE_NAME ='my-installments-v8' ;
 
 const FILES = ['./', './index.html', './manifest.json'];
 
