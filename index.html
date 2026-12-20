@@ -136,10 +136,10 @@
     .nav-btn.active { color: #818cf8; }
     .nav-btn.other.active { color: var(--warn); }
 
-    /* شاشة التعديل العصرية (Glassmorphism Modal) */
+    /* شاشة التعديل والإدخال العصرية (Glassmorphism Modal) */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       z-index: 200; display: none; align-items: flex-end; justify-content: center;
       animation: fadeIn 0.2s ease;
     }
@@ -147,33 +147,37 @@
     .modal {
       width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto;
       background: linear-gradient(180deg, #131c31 0%, #0b1120 100%);
-      border: 1px solid rgba(129, 140, 248, 0.28); border-bottom: none;
+      border: 1px solid rgba(129, 140, 248, 0.35); border-bottom: none;
       border-radius: 26px 26px 0 0; padding: 12px 16px 28px;
-      box-shadow: 0 -16px 40px rgba(0,0,0,0.55);
+      box-shadow: 0 -16px 40px rgba(0,0,0,0.6);
       animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
     body.light .modal {
       background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-      border-color: rgba(99, 102, 241, 0.22);
+      border-color: rgba(99, 102, 241, 0.25);
       box-shadow: 0 -12px 32px rgba(15, 23, 42, 0.14);
     }
     .modal::before {
       content: ''; display: block; width: 42px; height: 4px;
-      background: rgba(148, 163, 184, 0.45); border-radius: 99px;
+      background: rgba(129, 140, 248, 0.5); border-radius: 99px;
       margin: 0 auto 12px;
     }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes slideUp { from { transform: translateY(40px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
 
     .pro-amt-box {
-      background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(129, 140, 248, 0.3);
-      border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; text-align: center;
+      background: linear-gradient(135deg, rgba(99,102,241,0.14), rgba(16,185,129,0.08));
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      border-radius: 18px; padding: 12px; margin-bottom: 12px; text-align: center;
+      box-shadow: inset 0 0 18px rgba(99,102,241,0.12);
     }
-    .pro-amt-box label { font-size: 0.65rem; color: var(--muted); font-weight: 700; display: block; margin-bottom: 2px; }
+    .pro-amt-box label { font-family: 'Cairo', sans-serif !important; font-size: 0.76rem; color: #c7d2fe; font-weight: 700; display: block; margin-bottom: 4px; }
     .pro-amt-box input {
+      font-family: 'Cairo', sans-serif !important;
       background: transparent; border: none; margin: 0; padding: 2px 0;
-      font-size: 1.7rem; font-weight: 800; text-align: center; color: #fff;
+      font-size: 2rem; font-weight: 800; text-align: center; color: #fff;
     }
+    body.light .pro-amt-box label { color: #475569; }
     body.light .pro-amt-box input { color: #0f172a; }
     .type-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
     .t-pill {
@@ -187,7 +191,7 @@
 
     /* شاشة الاختيار العصرية المضيئة (بديل القائمة البيضاء للأندرويد) */
     .custom-picker-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       z-index: 9999; display: none; align-items: flex-end; justify-content: center;
       animation: fadeIn 0.2s ease;
@@ -244,8 +248,17 @@
       box-shadow: 0 0 10px rgba(129, 140, 248, 0.8);
     }
 
+    .toast-bar {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: #f8fafc; border: 1px solid rgba(129,140,248,0.5);
+      padding: 10px 18px; border-radius: 99px; font-size: 0.74rem; font-weight: 700;
+      z-index: 10000; display: none; box-shadow: 0 8px 25px rgba(0,0,0,0.45);
+      font-family: 'Cairo', sans-serif !important;
+    }
+    .toast-bar.show { display: block; animation: fadeIn 0.2s ease; }
+
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-    .modal-head h2 { font-size: 0.92rem; font-weight: 800; }
+    .modal-head h2 { font-family: 'Cairo', sans-serif !important; font-size: 0.98rem; font-weight: 800; }
     .close-btn { background: var(--surface-2); color: var(--text); border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; flex-shrink: 0; }
     .pay-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 11px; margin-bottom: 10px; }
     .method-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }
@@ -309,6 +322,8 @@
   </style>
 </head>
 <body>
+
+  <div class="toast-bar" id="toastBar"></div>
 
   <div class="lock-screen" id="lockScreen">
     <div class="lock-box">
@@ -470,6 +485,37 @@
     if (raw.cats && Array.isArray(raw.cats.exp) && Array.isArray(raw.cats.inc)) data.cats = raw.cats;
   } catch (e) {}
 
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('toastBar');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function openNumModal(title, currentVal, onConfirm, hint) {
+    activeModal = { type: 'num' };
+    document.getElementById('detailModal').classList.add('show');
+    document.getElementById('mTitle').textContent = title;
+    document.getElementById('mBody').innerHTML = `
+      <div class="pro-amt-box">
+        <label>${hint || 'أدخل المبلغ (جنيه)'}</label>
+        <input id="nm_val" type="number" inputmode="decimal" value="${currentVal}">
+      </div>
+      <button class="btn-add ok" style="padding:13px;font-size:0.9rem;border-radius:14px" id="nm_save">✓ حفظ</button>`;
+    setTimeout(() => {
+      const inp = document.getElementById('nm_val');
+      if (inp) { inp.focus(); inp.select(); }
+    }, 120);
+    document.getElementById('nm_save').onclick = () => {
+      const v = Number(document.getElementById('nm_val').value);
+      if (isNaN(v) || v < 0) return toast('اكتب رقم صحيح');
+      closeModal();
+      onConfirm(v);
+    };
+  }
+
   let undoSnapshot = null;
   let undoTimer = null;
   function pushUndo(msg) {
@@ -501,35 +547,41 @@
       document.getElementById('lockScreen').classList.remove('show');
       document.getElementById('unlockPin').value = '';
     } else {
-      alert('الرقم السري غير صحيح');
+      toast('الرقم السري غير صحيح');
     }
   }
   function managePin() {
     const cur = localStorage.getItem(PIN_KEY);
-    if (cur) {
-      const choice = prompt('اكتب الرقم السري الجديد (4 أرقام) لتغييره، أو اكتب 0 لإلغاء القفل:');
-      if (choice === null) return;
-      if (choice.trim() === '0') {
-        localStorage.removeItem(PIN_KEY);
-        document.getElementById('pinBtn').style.borderColor = 'var(--border)';
-        alert('تم إلغاء قفل التطبيق.');
-      } else if (/^\d{4}$/.test(choice.trim())) {
-        localStorage.setItem(PIN_KEY, choice.trim());
-        alert('تم تغيير الرقم السري بنجاح.');
-      } else {
-        alert('يجب إدخال 4 أرقام بالضبط.');
-      }
-    } else {
-      const np = prompt('اختر رقم سري من 4 أرقام لقفل التطبيق:');
-      if (np === null) return;
-      if (/^\d{4}$/.test(np.trim())) {
-        localStorage.setItem(PIN_KEY, np.trim());
+    activeModal = { type: 'pin' };
+    document.getElementById('detailModal').classList.add('show');
+    document.getElementById('mTitle').textContent = '🔒 قفل التطبيق برقم سري';
+    document.getElementById('mBody').innerHTML = `
+      <div class="pro-amt-box">
+        <label>${cur ? 'أدخل رقم سري جديد (4 أرقام) أو 0 للإلغاء' : 'اختر رقم سري من 4 أرقام'}</label>
+        <input id="pin_new" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+      </div>
+      <div class="grid-2">
+        <button class="btn-add ok" style="margin:0;padding:12px" id="pin_save">✓ حفظ</button>
+        ${cur ? `<button class="btn-add" style="margin:0;padding:12px;background:var(--bad-bg);color:#f43f5e" id="pin_off">إلغاء القفل</button>` : `<button class="btn-add" style="margin:0;padding:12px;background:var(--surface-2);color:var(--text)" onclick="closeModal()">إغلاق</button>`}
+      </div>`;
+    document.getElementById('pin_save').onclick = () => {
+      const val = document.getElementById('pin_new').value.trim();
+      if (/^\d{4}$/.test(val)) {
+        localStorage.setItem(PIN_KEY, val);
         document.getElementById('pinBtn').style.borderColor = '#f59e0b';
-        alert('تم تفعيل القفل بنجاح!');
+        closeModal();
+        toast('تم حفظ الرقم السري ✓');
       } else {
-        alert('يجب إدخال 4 أرقام بالضبط.');
+        toast('يجب إدخال 4 أرقام بالضبط');
       }
-    }
+    };
+    const offBtn = document.getElementById('pin_off');
+    if (offBtn) offBtn.onclick = () => {
+      localStorage.removeItem(PIN_KEY);
+      document.getElementById('pinBtn').style.borderColor = 'var(--border)';
+      closeModal();
+      toast('تم إلغاء قفل التطبيق');
+    };
   }
 
   window.getAppData = function() { return data; };
@@ -686,17 +738,17 @@
   function addCat() {
     const t = document.getElementById('new_cat_type').value;
     const nm = document.getElementById('new_cat_name').value.trim();
-    if (!nm) return alert('اكتب اسم البند');
+    if (!nm) return toast('اكتب اسم البند');
     if (!data.cats) data.cats = JSON.parse(JSON.stringify(window.DEFAULT_CATS));
     if (!Array.isArray(data.cats[t])) data.cats[t] = [];
-    if (data.cats[t].includes(nm)) return alert('البند موجود بالفعل');
+    if (data.cats[t].includes(nm)) return toast('البند موجود بالفعل');
     data.cats[t].push(nm);
     save();
     openCatsModal();
   }
   function delCat(type, idx) {
     if (!data.cats || !Array.isArray(data.cats[type])) return;
-    if (data.cats[type].length <= 1) return alert('لازم يبقى في بند واحد على الأقل');
+    if (data.cats[type].length <= 1) return toast('لازم يبقى في بند واحد على الأقل');
     data.cats[type].splice(idx, 1);
     save();
     openCatsModal();
@@ -773,8 +825,8 @@
   }
 
   function copyText(txt, msg) {
-    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => alert(msg || 'تم النسخ!'));
-    else prompt('انسخ النص:', txt);
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast(msg || 'تم النسخ ✓'));
+    else toast('انسخ النص يدوياً');
   }
 
   function openWhatsApp(phone, text) {
@@ -801,13 +853,14 @@
   }
 
   function enableNotifs() {
-    if (!('Notification' in window)) return alert('متصفحك لا يدعم إشعارات الموبايل.');
+    if (!('Notification' in window)) return toast('متصفحك لا يدعم إشعارات الموبايل');
     Notification.requestPermission().then(res => {
       if (res === 'granted') {
         document.getElementById('notifBtn').style.borderColor = '#10b981';
         new Notification('جمعياتي وأقساطي', { body: 'تم تفعيل التنبيهات بنجاح!' });
+        toast('تم تفعيل التنبيهات ✓');
       } else {
-        alert('لم يتم السماح بالإشعارات من المتصفح.');
+        toast('لم يتم السماح بالإشعارات');
       }
     });
   }
@@ -845,6 +898,7 @@
     a.href = URL.createObjectURL(blob);
     a.download = 'my-installments-backup-' + mKey() + '.json';
     a.click();
+    toast('تم تحميل النسخة الاحتياطية ✓');
   }
 
   function importBackup(input) {
@@ -863,9 +917,9 @@
         data.tx = Array.isArray(parsed.tx) ? parsed.tx : [];
         if (parsed.cats && Array.isArray(parsed.cats.exp) && Array.isArray(parsed.cats.inc)) data.cats = parsed.cats;
         save();
-        alert('تم استرجاع النسخة الاحتياطية بنجاح!');
+        toast('تم استرجاع النسخة بنجاح ✓');
       } catch (err) {
-        alert('الملف غير صالح.');
+        toast('الملف غير صالح');
       }
       input.value = '';
     };
@@ -922,12 +976,12 @@
       txt += (p ? '✅ ' : '⏳ ') + x.name + ': ' + fmt(x.amt) + '\n';
     });
     txt += '----------------\nالإجمالي: ' + fmt(due) + '\nالمدفوع: ' + fmt(paid) + '\nالمتبقي: ' + fmt(Math.max(0, due - paid));
-    copyText(txt, 'تم نسخ كشف الشهر! تقدر تلصقه على واتساب.');
+    copyText(txt, 'تم نسخ كشف الشهر للواتساب ✓');
   }
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(data)); }
-    catch (e) { alert('مساحة المتصفح ممتلئة.'); }
+    catch (e) { toast('مساحة المتصفح ممتلئة'); }
     if (typeof window.cloudSave === 'function') window.cloudSave(data);
     render();
     if (activeModal && activeModal.type === 'item') renderModal();
@@ -953,13 +1007,13 @@
   function payDebtPartial(id) {
     const it = data.debt.find(x => x.id === id); if (!it) return;
     const rem = Math.max(0, Number(it.amt || 0) - Number(it.paidAmt || 0));
-    const val = prompt('المبلغ المتبقي: ' + fmt(rem) + '\nاكتب المبلغ المدفوع الآن:', rem);
-    if (val === null) return;
-    const num = Number(val);
-    if (!num || num <= 0) return alert('مبلغ غير صحيح');
-    it.paidAmt = Number(it.paidAmt || 0) + num;
-    if (it.paidAmt >= Number(it.amt || 0)) { it.paidAmt = Number(it.amt || 0); it.done = true; }
-    save();
+    openNumModal('💳 دفع جزء من: ' + it.name, rem, (num) => {
+      if (num <= 0) return;
+      it.paidAmt = Number(it.paidAmt || 0) + num;
+      if (it.paidAmt >= Number(it.amt || 0)) { it.paidAmt = Number(it.amt || 0); it.done = true; }
+      save();
+      toast('تم تسجيل الدفع ✓');
+    }, 'المبلغ المدفوع الآن (المتبقي: ' + fmt(rem) + ')');
   }
   function toggleDebt(id) {
     const it = data.debt.find(x => x.id === id); if (!it) return;
@@ -970,32 +1024,38 @@
   function addContact() {
     const name = document.getElementById('c_name').value.trim();
     const phone = document.getElementById('c_phone').value.trim();
-    if (!name) return alert('اكتب الاسم');
+    if (!name) return toast('اكتب الاسم');
     data.contacts.push({ id: Date.now(), name, phone });
     save();
+    toast('تم حفظ الاسم ✓');
   }
   function setWalletBalance(key) {
-    const names = { cash: 'الكاش', bank: 'إنستاباي / البنك', mobile: 'محفظة الهاتف' };
+    const names = {
+      cash: '💵 تعديل رصيد الكاش',
+      bank: '🏦 تعديل رصيد إنستاباي / البنك',
+      mobile: '📱 تعديل رصيد محفظة الهاتف'
+    };
     const cur = Number((data.wallets && data.wallets[key]) || 0);
-    const val = prompt('اكتب الرصيد الحالي في ' + names[key] + ':', cur);
-    if (val === null) return;
-    if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
-    data.wallets[key] = Number(val) || 0;
-    save();
+    openNumModal(names[key], cur, (val) => {
+      if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
+      data.wallets[key] = val;
+      save();
+      toast('تم تحديث الرصيد ✓');
+    }, 'اكتب الرصيد الحالي (جنيه)');
   }
   function addTx() {
     const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
     const type = g('tx_type');
     const amt = Number(g('tx_amt'));
     const note = g('tx_note');
-    if (!amt || amt <= 0) return alert('اكتب مبلغ صحيح');
+    if (!amt || amt <= 0) return toast('اكتب مبلغ صحيح');
     if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
     if (!Array.isArray(data.tx)) data.tx = [];
 
     if (type === 'trf') {
       const from = g('tx_from');
       const to = g('tx_to');
-      if (from === to) return alert('اختر حسابين مختلفين للتحويل');
+      if (from === to) return toast('اختر حسابين مختلفين للتحويل');
       data.wallets[from] = Number(data.wallets[from] || 0) - amt;
       data.wallets[to] = Number(data.wallets[to] || 0) + amt;
       data.tx.unshift({
@@ -1013,6 +1073,7 @@
       });
     }
     save();
+    toast('تم تسجيل الحركة ✓');
   }
   function delTx(id) {
     const it = (data.tx || []).find(x => x.id === id);
@@ -1112,7 +1173,7 @@
     const amt = Number(document.getElementById('etx_amt').value);
     const date = document.getElementById('etx_date').value || old.date;
     const note = document.getElementById('etx_note').value.trim();
-    if (!amt || amt <= 0) return alert('اكتب مبلغ صحيح');
+    if (!amt || amt <= 0) return toast('اكتب مبلغ صحيح');
 
     if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
 
@@ -1137,7 +1198,7 @@
         } else {
           data.wallets[old.acc] = Number(data.wallets[old.acc] || 0) + Number(old.amt || 0);
         }
-        return alert('اختر حسابين مختلفين للتحويل');
+        return toast('اختر حسابين مختلفين للتحويل');
       }
       data.wallets[from] = Number(data.wallets[from] || 0) - amt;
       data.wallets[to] = Number(data.wallets[to] || 0) + amt;
@@ -1152,13 +1213,14 @@
 
     closeModal();
     save();
+    toast('تم حفظ التعديل ✓');
   }
 
   function addCombinedItem() {
     const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
     const kind = g('f_kind') || 'gam';
     const name = g('f_name'), amt = Number(g('f_amt'));
-    if (!name || !amt) return alert('اكتب الاسم والمبلغ');
+    if (!name || !amt) return toast('اكتب الاسم والمبلغ');
     if (kind === 'debt_owe' || kind === 'debt_owed') {
       data.debt.push({
         id: Date.now(), name, amt,
@@ -1180,11 +1242,12 @@
       data[kind].push(obj);
     }
     save();
+    toast('تمت الإضافة ✓');
   }
   function addItem(list) {
     const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
     const name = g('f_name'), amt = Number(g('f_amt'));
-    if (!name || !amt) return alert('اكتب الاسم والمبلغ');
+    if (!name || !amt) return toast('اكتب الاسم والمبلغ');
     const obj = { id: Date.now(), name, amt, contactId: g('f_contact'), note: g('f_note'), paid: {}, history: {} };
     if (list === 'other') {
       obj.seller = g('f_seller') || 'بدون';
@@ -1195,6 +1258,7 @@
       obj.sent = {};
     }
     data[list].push(obj); save();
+    toast('تمت الإضافة ✓');
   }
 
   function openModal(list, id) {
@@ -1261,7 +1325,7 @@
     const it = data[activeModal.list].find(x => x.id === activeModal.id); if (!it) return;
     const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
     const nm = g('e_name'), amt = Number(g('e_amt'));
-    if (!nm || !amt) return alert('الاسم والمبلغ مطلوبين');
+    if (!nm || !amt) return toast('الاسم والمبلغ مطلوبين');
     it.name = nm; it.amt = amt; it.contactId = g('e_contact'); it.note = g('e_note');
     if (activeModal.list === 'gam') {
       it.day = g('e_day') || '1'; it.months = Number(g('e_months')) || 10;
@@ -1273,6 +1337,7 @@
       it.months = Number(g('e_months')) || 12; it.startMonth = g('e_start') || mKey();
     }
     editMode = false; save();
+    toast('تم تعديل البيانات ✓');
   }
   function selectMethod(m) {
     selectedMethod = m;
@@ -1287,6 +1352,7 @@
     it.paid[mk] = true;
     it.history[mk] = { date: nowStr(), method: selectedMethod, amount: paidVal };
     save();
+    toast('تم تأكيد الدفع ✓');
   }
   function removePayment(mk) {
     if (!activeModal) return;
