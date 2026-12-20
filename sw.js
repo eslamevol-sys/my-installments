@@ -1,4 +1,5 @@
-const CACHE_NAME = 'my-installments-v1';
+const CACHE_NAME = 'my-installments-v3';
+
 const FILES = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
