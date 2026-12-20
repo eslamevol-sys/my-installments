@@ -1,2 +1,159 @@
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f172a">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>جمعياتي وأقساطي</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --pri:#3b82f6; --ok:#10b981; --bad:#ef4444; --warn:#f59e0b; --border:#334155; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+    body { background:var(--bg); color:var(--text); padding:12px; max-width:600px; margin:auto; padding-bottom:40px; }
+    h1 { font-size:1.3rem; text-align:center; margin-bottom:12px; }
+    .row { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+    .month-bar { background:var(--card); padding:10px; border-radius:12px; margin-bottom:12px; border:1px solid var(--border); }
+    .month-bar button { background:var(--bg); color:var(--text); border:1px solid var(--border); padding:6px 14px; border-radius:8px; font-weight:bold; cursor:pointer; }
+    .summary { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+    .box { background:var(--card); padding:10px; border-radius:10px; border:1px solid var(--border); text-align:center; }
+    .box small { color:var(--muted); display:block; margin-bottom:4px; font-size:0.78rem; }
+    .box b { font-size:1.05rem; }
+    .tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px; }
+    .tab { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:10px 4px; border-radius:10px; font-size:0.82rem; font-weight:bold; cursor:pointer; text-align:center; }
+    .tab.active { background:var(--pri); color:#fff; border-color:var(--pri); }
+    .tab.other.active { background:var(--warn); color:#000; border-color:var(--warn); }
+    .card { background:var(--card); padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:10px; }
+    input, select { width:100%; padding:9px; margin-top:6px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:0.9rem; }
+    .btn { width:100%; padding:10px; margin-top:8px; border:none; border-radius:8px; background:var(--pri); color:#fff; font-weight:bold; font-size:0.95rem; cursor:pointer; }
+    .btn-sm { padding:6px 10px; border:none; border-radius:7px; font-size:0.8rem; font-weight:bold; cursor:pointer; color:#fff; background:#475569; }
+    .btn-ok { background:var(--ok); }
+    .btn-bad { background:var(--bad); }
+    .btn-warn { background:var(--warn); color:#000; }
+    .item { background:var(--card); padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:8px; }
+    .item-title { font-weight:bold; font-size:0.95rem; margin-bottom:4px; }
+    .meta { color:var(--muted); font-size:0.8rem; margin-bottom:8px; }
+    .note { background:#451a03; color:#fde68a; padding:8px; border-radius:8px; font-size:0.8rem; text-align:center; margin-bottom:10px; }
+    .empty { text-align:center; color:var(--muted); padding:20px; font-size:0.9rem; }
+  </style>
+</head>
+<body>
+
+  <h1>جمعياتي وأقساطي</h1>
+
+  <div class="row month-bar">
+    <button onclick="changeMonth(-1)">◀</button>
+    <b id="monthLabel"></b>
+    <button onclick="changeMonth(1)">▶</button>
+  </div>
+
+  <div class="summary" id="mySummary"></div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('gam', this)">جمعياتي</button>
+    <button class="tab" onclick="setTab('inst', this)">أقساطي</button>
+    <button class="tab" onclick="setTab('debt', this)">الديون</button>
+    <button class="tab other" onclick="setTab('other', this)">أقساط الغير</button>
+  </div>
+
+  <div id="content"></div>
+
+<script>
+  const KEY = 'my_fin_simple_v1';
+  let data = JSON.parse(localStorage.getItem(KEY) || '{"gam":[],"inst":[],"debt":[],"other":[]}');
+  let curTab = 'gam';
+  let curDate = new Date();
+  curDate.setDate(1);
+
+  function mKey() {
+    return curDate.getFullYear() + '-' + String(curDate.getMonth() + 1).padStart(2, '0');
+  }
+  function save() {
+    localStorage.setItem(KEY, JSON.stringify(data));
+    render();
+  }
+  function changeMonth(step) {
+    curDate.setMonth(curDate.getMonth() + step);
+    render();
+  }
+  function setTab(t, el) {
+    curTab = t;
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    render();
+  }
+  function delItem(list, id) {
+    if (!confirm('حذف هذا البند؟')) return;
+    data[list] = data[list].filter(x => x.id !== id);
+    save();
+  }
+  function togglePaid(list, id, field = 'paid') {
+    const it = data[list].find(x => x.id === id);
+    if (!it) return;
+    const mk = mKey();
+    if (!it[field]) it[field] = {};
+    it[field][mk] = !it[field][mk];
+    save();
+  }
+  function addItem(list) {
+    const g = id => document.getElementById(id).value.trim();
+    const name = g('f_name');
+    const amt = Number(g('f_amt'));
+    if (!name || !amt) return alert('اكتب الاسم والمبلغ');
+
+    const obj = { id: Date.now(), name, amt, paid: {} };
+    if (list === 'gam' || list === 'inst') {
+      obj.day = g('f_day') || '1';
+      obj.months = Number(g('f_months')) || 10;
+    } else if (list === 'debt') {
+      obj.type = g('f_type'); // owe (عليّ) | owed (لي)
+      obj.done = false;
+    } else if (list === 'other') {
+      obj.seller = g('f_seller') || 'بدون';
+      obj.item = g('f_item') || '';
+      obj.day = g('f_day') || '1';
+      obj.sent = {};
+    }
+    data[list].push(obj);
+    save();
+  }
+  function toggleDebt(id) {
+    const it = data.debt.find(x => x.id === id);
+    if (it) it.done = !it.done;
+    save();
+  }
+
+  function render() {
+    const monthsAr = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    document.getElementById('monthLabel').textContent = monthsAr[curDate.getMonth()] + ' ' + curDate.getFullYear();
+    const mk = mKey();
+
+    // ملخص أموالي الشخصية فقط (معزول تماماً عن أقساط الغير)
+    let monthDue = 0, monthPaid = 0;
+    [...data.gam, ...data.inst].forEach(x => {
+      monthDue += x.amt;
+      if (x.paid && x.paid[mk]) monthPaid += x.amt;
+    });
+    let debtOwe = 0, debtOwed = 0;
+    data.debt.filter(x => !x.done).forEach(x => {
+      if (x.type === 'owe') debtOwe += x.amt; else debtOwed += x.amt;
+    });
+
+    document.getElementById('mySummary').innerHTML = `
+      <div class="box"><small>التزامات الشهر</small><b>${monthDue} ج</b></div>
+      <div class="box"><small>متبقي سداده للشهر</small><b style="color:var(--warn)">${monthDue - monthPaid} ج</b></div>
+      <div class="box"><small>ديون عليّ</small><b style="color:var(--bad)">${debtOwe} ج</b></div>
+      <div class="box"><small>ديون لي</small><b style="color:var(--ok)">${debtOwed} ج</b></div>
+    `;
+
+    const c = document.getElementById('content');
+    if (curTab === 'gam' || curTab === 'inst') {
+      const label = curTab === 'gam' ? 'جمعية' : 'قسط';
+      let html = `
+        <div class="card">
+          <b>إضافة ${label}</b>
+          <input id="f_name" placeholder="اسم ال${label} (مثال: جمعية الشغل / فاليو)">
+          <div class="row">
+            <input id="f_amt" type="number" placeholder="المبلغ الشهري">
+            <input id="f_day" type="number" placeholder="يوم الدفع (1-30)">
+          </div>
+          <input id="f_months" type="number" placeholder="عدد الشهور (مثال: 10)">
