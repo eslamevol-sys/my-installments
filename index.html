@@ -74,7 +74,7 @@
       background: rgba(255,255,255,0.1); color: #fff; font-size: 0.67rem; font-weight: 700; cursor: pointer;
     }
 
-    /* كارت «اصرف كام النهاردة؟» الكبير */
+    /* كارت «اصرف كام النهاردة؟» الكبير (بدون خصم الالتزامات) */
     .today-spend-card {
       background: linear-gradient(135deg, #064e3b 0%, #0f172a 65%, #1e1b4b 100%);
       border: 1px solid rgba(16, 185, 129, 0.45);
@@ -1620,13 +1620,13 @@
         }
       });
 
-      const dailyBudget = netAfterDue > 0 ? Math.floor(netAfterDue / daysLeft) : 0;
+      const dailyBudget = totalLiquid > 0 ? Math.floor(totalLiquid / daysLeft) : 0;
       const leftToday = isThisMonth ? (dailyBudget - todayExp) : dailyBudget;
       let spendState = '';
-      let spendMsg = 'الحد المقترح للصرف النهاردة';
-      if (netAfterDue <= 0) {
+      let spendMsg = 'الحد المقترح للصرف النهاردة (بدون خصم الالتزامات)';
+      if (totalLiquid <= 0) {
         spendState = 'bad';
-        spendMsg = 'تنبيه: السيولة أقل من التزامات الشهر المتبقية';
+        spendMsg = 'لا يوجد رصيد مسجل في الحسابات';
       } else if (isThisMonth && leftToday < 0) {
         spendState = 'bad';
         spendMsg = 'عدّيت حد الصرف المقترح لليوم';
@@ -1723,7 +1723,7 @@
           <div class="tsc-sub">
             <span>الحد اليومي: <b>${fmt(dailyBudget)}</b></span>
             <span>صرفت اليوم: <b>${fmt(todayExp)}</b></span>
-            <span>متاح بعد الأقساط: <b>${fmt(netAfterDue)}</b></span>
+            <span>سيولة متاحة: <b>${fmt(totalLiquid)}</b></span>
           </div>
         </div>
 
@@ -1735,7 +1735,7 @@
         </div>
         <div class="stats-row">
           <div class="stat-card"><div class="stat-icon ok">∑</div><div class="stat-info"><small>إجمالي السيولة</small><b>${fmt(totalLiquid)}</b></div></div>
-          <div class="stat-card"><div class="stat-icon ${netAfterDue>=0?'ok':'bad'}">⚖</div><div class="stat-info"><small>الصافي بعد الأقساط</small><b style="color:${netAfterDue>=0?'#10b981':'#f43f5e'}">${fmt(netAfterDue)}</b></div></div>
+          <div class="stat-card"><div class="stat-icon ${netAfterDue>=0?'ok':'bad'}">⚖</div><div class="stat-info"><small>إرشادي بعد الأقساط</small><b style="color:${netAfterDue>=0?'#10b981':'#f43f5e'}">${fmt(netAfterDue)}</b></div></div>
         </div>
         <div class="section-title">
           <span>تسجيل (مصروف / دخل / تحويل)</span>
