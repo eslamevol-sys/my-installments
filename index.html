@@ -80,24 +80,20 @@
       border-radius: 22px; padding: 16px; margin-bottom: 12px; color: #fff;
       box-shadow: 0 12px 28px rgba(16, 185, 129, 0.14);
     }
-    .today-spend-card.warn {
-      background: linear-gradient(135deg, #78350f 0%, #0f172a 65%, #1e1b4b 100%);
-      border-color: rgba(245, 158, 11, 0.5);
-      box-shadow: 0 12px 28px rgba(245, 158, 11, 0.14);
-    }
-    .today-spend-card.bad {
-      background: linear-gradient(135deg, #881337 0%, #0f172a 65%, #1e1b4b 100%);
-      border-color: rgba(244, 63, 94, 0.5);
-      box-shadow: 0 12px 28px rgba(244, 63, 94, 0.16);
-    }
     .tsc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .tsc-tag { font-family: 'Cairo', sans-serif !important; font-size: 0.72rem; font-weight: 800; color: #a7f3d0; }
-    .today-spend-card.warn .tsc-tag { color: #fde68a; }
-    .today-spend-card.bad .tsc-tag { color: #fecdd3; }
     .tsc-days { font-size: 0.64rem; background: rgba(255,255,255,0.12); padding: 3px 9px; border-radius: 99px; font-weight: 700; }
     .tsc-main { font-family: 'Cairo', sans-serif !important; font-size: 2.05rem; font-weight: 800; line-height: 1.2; margin: 4px 0 8px; }
     .tsc-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 0.67rem; color: #e2e8f0; flex-wrap: wrap; }
     .tsc-sub span { background: rgba(255,255,255,0.08); padding: 4px 8px; border-radius: 9px; }
+
+    .leave-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .leave-pill {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+      padding: 6px 9px; font-size: 0.64rem; font-weight: 700; color: var(--muted);
+      flex: 1; min-width: 82px; text-align: center;
+    }
+    .leave-pill b { color: var(--text); font-family: 'Cairo', sans-serif !important; display: block; font-size: 0.82rem; }
 
     .accounts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
     .acc-card {
@@ -161,7 +157,6 @@
     .mini-del { background: var(--bad-bg); color: #f43f5e; }
     .mini-ok { background: var(--ok-bg); color: #10b981; }
     .mini-pri { background: rgba(99,102,241,0.18); color: #818cf8; }
-    .mini-wa { background: rgba(34,197,94,0.18); color: #22c55e; }
 
     .note { background: var(--warn-bg); border: 1px solid rgba(245,158,11,0.3); color: #f59e0b; padding: 8px; border-radius: 11px; font-size: 0.7rem; margin-bottom: 10px; text-align: center; font-weight: 700; }
     .empty { text-align: center; color: var(--muted); padding: 18px; font-size: 0.76rem; }
@@ -243,7 +238,6 @@
 
     .view-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
     .cal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 10px; margin-bottom: 12px; }
-    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.62rem; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
     .cal-day { aspect-ratio: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; cursor: pointer; gap: 3px; }
     .cal-day.empty-day { background: transparent; border-color: transparent; cursor: default; }
@@ -252,12 +246,7 @@
     .cal-dots { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
     .cal-dot { width: 5px; height: 5px; border-radius: 50%; }
     .cal-dot.ok { background: #10b981; }
-    .cal-dot.bad { background: #f43f5e; }
     .cal-dot.warn { background: #f59e0b; }
-    .cal-dot.payout { background: #eab308; }
-    .cal-legend { display: flex; justify-content: space-around; font-size: 0.6rem; color: var(--muted); margin-top: 8px; flex-wrap: wrap; gap: 6px; }
-    .cal-legend span { display: flex; align-items: center; gap: 3px; }
-    .cal-day-detail { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -369,7 +358,7 @@
         wallets: payload.wallets || { cash: 0, bank: 0, mobile: 0 },
         tx: payload.tx || [],
         cats: payload.cats || window.DEFAULT_CATS,
-        work: payload.work || { baseSalary: 0, nightRate: 75, entries: [] },
+        work: payload.work || { baseSalary: 0, nightRate: 75, annualQuota: 21, entries: [] },
         updatedAt: Date.now()
       });
       setStatus("محفوظ سحابياً ✓", "#10b981");
@@ -413,7 +402,7 @@
     accounts: JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
     wallets: { cash: 0, bank: 0, mobile: 0 },
     tx: [], cats: JSON.parse(JSON.stringify(window.DEFAULT_CATS)),
-    work: { baseSalary: 0, nightRate: 75, entries: [] }
+    work: { baseSalary: 0, nightRate: 75, annualQuota: 21, entries: [] }
   };
 
   function normalizeAccounts(raw) {
@@ -435,15 +424,21 @@
     data.accounts = normalizeAccounts(raw);
     data.tx = Array.isArray(raw.tx) ? raw.tx : [];
     if (raw.cats && Array.isArray(raw.cats.exp) && Array.isArray(raw.cats.inc)) data.cats = raw.cats;
-    if (raw.work && typeof raw.work === 'object') data.work = { baseSalary: Number(raw.work.baseSalary || 0), nightRate: Number(raw.work.nightRate || 75), entries: Array.isArray(raw.work.entries) ? raw.work.entries : [] };
+    if (raw.work && typeof raw.work === 'object') {
+      data.work = {
+        baseSalary: Number(raw.work.baseSalary || 0),
+        nightRate: Number(raw.work.nightRate || 75),
+        annualQuota: Number(raw.work.annualQuota || 21),
+        entries: Array.isArray(raw.work.entries) ? raw.work.entries : []
+      };
+    }
     syncWalletsMirror();
   } catch (e) {}
 
   let toastTimer = null;
   function toast(msg) { const el = document.getElementById('toastBar'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600); }
 
-  // دوال الشغل + الأرشفة التلقائية بعد شهرين
-  let workViewMode = 'active'; // 'active' | 'archive'
+  let workViewMode = 'active';
   function setWorkView(v) { workViewMode = v; render(); }
 
   function workCycleKey(d) {
@@ -460,27 +455,27 @@
   }
   function getEntryCycle(e, curCycle) {
     if (e.cycle && /^\d{4}-\d{2}$/.test(e.cycle)) return e.cycle;
-    if (e.date) {
-      const dt = new Date(e.date + 'T12:00:00');
-      if (!isNaN(dt)) return workCycleKey(dt);
-    }
+    if (e.date) { const dt = new Date(e.date + 'T12:00:00'); if (!isNaN(dt)) return workCycleKey(dt); }
     return curCycle;
   }
-  function isWorkArchived(e, curCycle) {
-    return cycleDiffMonths(getEntryCycle(e, curCycle), curCycle) >= 2;
-  }
+  function isWorkArchived(e, curCycle) { return cycleDiffMonths(getEntryCycle(e, curCycle), curCycle) >= 2; }
+
+  const WORK_LEAVE_TYPES = ['annual', 'casual', 'sick', 'lieu', 'absent'];
+  function isLeaveType(t) { return WORK_LEAVE_TYPES.includes(t); }
 
   function editWorkSettings() { openNumModal('💼 المرتب الأساسي الشهري', Number(data.work?.baseSalary || 0), (val) => { data.work.baseSalary = val; save(); toast('تم تحديث المرتب ✓'); }, 'اكتب المرتب الأساسي (جنيه)'); }
   function editNightRate() { openNumModal('🌙 قيمة بدل السهر لليلة', Number(data.work?.nightRate || 75), (val) => { data.work.nightRate = val; save(); toast('تم تحديث بدل السهر ✓'); }, 'قيمة بدل السهر (جنيه)'); }
+  function editAnnualQuota() { openNumModal('🏖️ رصيد الإجازة السنوية (أيام)', Number(data.work?.annualQuota || 21), (val) => { data.work.annualQuota = val || 21; save(); toast('تم تحديث رصيد السنوي ✓'); }, 'عدد أيام السنوي في السنة'); }
+
   function addWorkEntry() {
     const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
     const type = g('w_type'), date = g('w_date') || new Date().toISOString().slice(0, 10), note = g('w_note');
     let amt = Number(g('w_amt') || 0);
     if (type === 'night' && !amt) amt = Number(data.work?.nightRate || 75);
-    if (type !== 'leave' && (!amt || amt <= 0)) return toast('اكتب مبلغ صحيح');
+    if (!isLeaveType(type) && (!amt || amt <= 0)) return toast('اكتب مبلغ صحيح');
     const dt = new Date(date + 'T12:00:00');
     const cycle = workCycleKey(isNaN(dt) ? new Date() : dt);
-    data.work.entries.unshift({ id: Date.now(), type, amt, date, cycle, note });
+    data.work.entries.unshift({ id: Date.now(), type, amt: isLeaveType(type) ? 0 : amt, date, cycle, note });
     save(); toast('تم تسجيل حركة الشغل ✓');
   }
   function delWorkEntry(id) { pushUndo('تم حذف حركة شغل'); data.work.entries = (data.work.entries || []).filter(e => e.id !== id); save(); }
@@ -507,7 +502,7 @@
 
   window.getAppData = () => data;
   window.hasLocalData = () => (data.gam.length + data.inst.length + data.debt.length + data.other.length + data.contacts.length + data.tx.length + (data.work?.entries?.length || 0)) > 0;
-  window.applyCloudData = (remote) => { data.gam = remote.gam || []; data.inst = remote.inst || []; data.debt = remote.debt || []; data.other = remote.other || []; data.contacts = remote.contacts || []; data.accounts = normalizeAccounts(remote); data.tx = remote.tx || []; if (remote.cats) data.cats = remote.cats; if (remote.work) data.work = { baseSalary: Number(remote.work.baseSalary || 0), nightRate: Number(remote.work.nightRate || 75), entries: Array.isArray(remote.work.entries) ? remote.work.entries : [] }; syncWalletsMirror(); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} render(); };
+  window.applyCloudData = (remote) => { data.gam = remote.gam || []; data.inst = remote.inst || []; data.debt = remote.debt || []; data.other = remote.other || []; data.contacts = remote.contacts || []; data.accounts = normalizeAccounts(remote); data.tx = remote.tx || []; if (remote.cats) data.cats = remote.cats; if (remote.work) data.work = { baseSalary: Number(remote.work.baseSalary || 0), nightRate: Number(remote.work.nightRate || 75), annualQuota: Number(remote.work.annualQuota || 21), entries: Array.isArray(remote.work.entries) ? remote.work.entries : [] }; syncWalletsMirror(); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} render(); };
   if (localStorage.getItem(THEME_KEY) === 'light') { document.body.classList.add('light'); document.getElementById('themeBtn').textContent = '🌙'; }
 
   let curTab = 'all', typeFilter = 'all', sortMode = 'day', viewMode = 'table', selectedCalDay = new Date().getDate(), curTxType = 'exp', txFilterType = 'all', txFilterCat = '';
@@ -540,7 +535,6 @@
   function openWhatsApp(p, t) { let c = String(p||'').replace(/\D/g,''); if (c.startsWith('01')&&c.length===11) c='2'+c; window.open(c?`https://wa.me/${c}?text=${encodeURIComponent(t)}`:`https://wa.me/?text=${encodeURIComponent(t)}`,'_blank'); }
   function quickPay(list, id) { const it = data[list].find(x => x.id === id); if (!it) return; const mk = mKey(); it.paid = it.paid || {}; it.history = it.history || {}; if (it.paid[mk]) { pushUndo('تم إلغاء الدفع'); delete it.paid[mk]; delete it.history[mk]; } else { it.paid[mk] = true; it.history[mk] = { date: nowStr(), method: 'سريع', amount: Number(it.amt || 0) }; } save(); }
   function enableNotifs() { if ('Notification' in window) Notification.requestPermission().then(r => { if (r==='granted') toast('تم التفعيل ✓'); }); }
-  function checkAndPushNotif() {}
   function toggleTheme() { document.body.classList.toggle('light'); const l = document.body.classList.contains('light'); localStorage.setItem(THEME_KEY, l?'light':'dark'); document.getElementById('themeBtn').textContent = l?'🌙':'☀️'; }
   function exportBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})); a.download = 'backup-'+mKey()+'.json'; a.click(); }
   function importBackup(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { const p = JSON.parse(e.target.result); Object.assign(data, p); data.accounts = normalizeAccounts(p); syncWalletsMirror(); save(); }; r.readAsText(f); }
@@ -564,10 +558,8 @@
   function addItem(list) { const g=id=>document.getElementById(id)?.value.trim()||''; const name=g('f_name'), amt=Number(g('f_amt')); if(!name||!amt) return; data[list].push({id:Date.now(),name,amt,seller:g('f_seller')||'بدون',item:g('f_item')||'',day:g('f_day')||'1',months:Number(g('f_months'))||12,startMonth:g('f_start')||mKey(),contactId:g('f_contact'),note:g('f_note'),paid:{},history:{},sent:{}}); save(); }
   function openModal(list,id){ activeModal={type:'item',list,id}; editMode=false; selectedMethod='إنستاباي'; document.getElementById('detailModal').classList.add('show'); renderModal(); }
   function closeModal(){ activeModal=null; editMode=false; document.getElementById('detailModal').classList.remove('show'); }
-  function toggleEditMode(){ editMode=!editMode; renderModal(); }
-  function selectMethod(m){ selectedMethod=m; document.querySelectorAll('.m-btn').forEach(b=>b.classList.toggle('active',b.dataset.m===m)); }
-  function confirmPayment(){ const it=data[activeModal.list].find(x=>x.id===activeModal.id); if(!it) return; const mk=document.getElementById('payMonth').value||mKey(), v=Number(document.getElementById('payAmt').value||it.amt); it.paid[mk]=true; it.history[mk]={date:nowStr(),method:selectedMethod,amount:v}; save(); }
   function removePayment(mk){ const it=data[activeModal.list].find(x=>x.id===activeModal.id); if(!it) return; delete it.paid[mk]; delete it.history[mk]; save(); }
+  function confirmPayment(){ const it=data[activeModal.list].find(x=>x.id===activeModal.id); if(!it) return; const mk=document.getElementById('payMonth').value||mKey(), v=Number(document.getElementById('payAmt').value||it.amt); it.paid[mk]=true; it.history[mk]={date:nowStr(),method:selectedMethod,amount:v}; save(); }
   function renderModal(){ const it=data[activeModal.list].find(x=>x.id===activeModal.id); if(!it) return closeModal(); document.getElementById('mTitle').textContent=it.name; const paidKeys=Object.keys(it.paid||{}).filter(k=>it.paid[k]).sort().reverse(); document.getElementById('mBody').innerHTML=`<div class="pay-box"><div class="grid-2"><input id="payMonth" type="month" value="${mKey()}"><input id="payAmt" type="number" value="${it.amt}"></div><button class="btn-add" onclick="confirmPayment()">✓ تأكيد</button></div><div class="table-wrap"><table><tbody>${paidKeys.map(k=>`<tr><td>${mLabel(k)}</td><td>${fmt(it.history[k]?.amount||it.amt)}</td><td><button class="mini-btn mini-del" onclick="removePayment('${k}')">حذف</button></td></tr>`).join('')||'<tr><td class="empty">لا يوجد</td></tr>'}</tbody></table></div><button class="btn-add" style="background:var(--bad-bg);color:#f43f5e" onclick="delItem('${activeModal.list}',${it.id})">حذف</button>`; }
   function openPersonSummary(cid){ const ct=getContact(cid); if(!ct) return; activeModal={type:'person',id:cid}; document.getElementById('detailModal').classList.add('show'); document.getElementById('mTitle').textContent=ct.name; document.getElementById('mBody').innerHTML=`<div class="empty">${ct.phone||'بدون رقم'}</div>`; }
 
@@ -587,33 +579,54 @@
 
     if (curTab === 'work') {
       const curCycle = workCycleKey(new Date());
-      const w = data.work || { baseSalary: 0, nightRate: 75, entries: [] };
+      const w = data.work || { baseSalary: 0, nightRate: 75, annualQuota: 21, entries: [] };
       const allEntries = Array.isArray(w.entries) ? w.entries : [];
       const archivedEntries = allEntries.filter(e => isWorkArchived(e, curCycle));
       const activeEntries = allEntries.filter(e => !isWorkArchived(e, curCycle));
       const shownEntries = (workViewMode === 'archive' ? archivedEntries : activeEntries).filter(e => !searchQuery || [e.note, e.date, e.cycle].join(' ').toLowerCase().includes(searchQuery));
 
-      let nights = 0, nightAmt = 0, adv = 0, ded = 0, leaves = 0;
+      let nights = 0, nightAmt = 0, adv = 0, ded = 0;
+      let cycleAnnual = 0, cycleCasual = 0, cycleSick = 0, cycleLieu = 0, cycleAbsent = 0;
       activeEntries.forEach(e => {
         if (e.type === 'night') { nights++; nightAmt += Number(e.amt || 0); }
         else if (e.type === 'advance') adv += Number(e.amt || 0);
         else if (e.type === 'deduct') ded += Number(e.amt || 0);
-        else if (e.type === 'leave') leaves++;
+        else if (e.type === 'annual') cycleAnnual++;
+        else if (e.type === 'casual') cycleCasual++;
+        else if (e.type === 'sick') cycleSick++;
+        else if (e.type === 'lieu') cycleLieu++;
+        else if (e.type === 'absent') cycleAbsent++;
       });
+
+      const curYear = new Date().getFullYear();
+      const totalAnnualUsed = allEntries.filter(e => e.type === 'annual' && String(e.date || '').startsWith(String(curYear))).length;
+      const annualQuota = Number(w.annualQuota || 21);
+      const annualLeft = Math.max(0, annualQuota - totalAnnualUsed);
+
       const expectedNet = Number(w.baseSalary || 0) + nightAmt - adv - ded;
-      const typeMap = { night: '🌙 بدل سهر', advance: '💸 سلفة', deduct: '✂️ خصم', leave: '🏖️ إجازة' };
+      const typeMap = {
+        night: '🌙 بدل سهر', advance: '💸 سلفة', deduct: '✂️ خصم',
+        annual: '🌴 سنوي', casual: '⚡ عارضة', sick: '🏥 مرضي', lieu: '🔄 بدل راحة', absent: '❌ غياب'
+      };
 
       let rows = shownEntries.length ? '' : `<tr><td colspan="4" class="empty">${workViewMode==='archive' ? 'الأرشيف فاضي حالياً' : 'لا توجد حركات نشطة'}</td></tr>`;
       shownEntries.forEach(e => {
         const ec = getEntryCycle(e, curCycle);
-        rows += `<tr><td style="text-align:right"><b>${typeMap[e.type] || e.type}</b> <small class="badge pri">${mLabel(ec)}</small>${e.note?`<br><small style="color:var(--muted)">${e.note}</small>`:''}</td><td><b>${e.type==='leave' ? '-' : fmt(e.amt)}</b></td><td><small style="color:var(--muted)">${e.date}</small></td><td><button class="mini-btn mini-del" onclick="delWorkEntry(${e.id})">حذف</button></td></tr>`;
+        rows += `<tr><td style="text-align:right"><b>${typeMap[e.type] || e.type}</b> <small class="badge pri">${mLabel(ec)}</small>${e.note?`<br><small style="color:var(--muted)">${e.note}</small>`:''}</td><td><b>${isLeaveType(e.type) ? '-' : fmt(e.amt)}</b></td><td><small style="color:var(--muted)">${e.date}</small></td><td><button class="mini-btn mini-del" onclick="delWorkEntry(${e.id})">حذف</button></td></tr>`;
       });
 
       c.innerHTML = `
         <div class="today-spend-card" style="background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 70%)">
           <div class="tsc-head"><span class="tsc-tag">💼 صافي المرتب المتوقع (دورة 21 ← 20)</span><span class="tsc-days">${mLabel(curCycle)}</span></div>
           <div class="tsc-main">${fmt(expectedNet)}</div>
-          <div class="tsc-sub"><span>الأساسي: <b>${fmt(w.baseSalary)}</b></span><span>سهر: <b>${nights} (${fmt(nightAmt)})</b></span><span>إجازات: <b>${leaves}</b></span></div>
+          <div class="tsc-sub"><span>الأساسي: <b>${fmt(w.baseSalary)}</b></span><span>سهر: <b>${nights} (${fmt(nightAmt)})</b></span><span>باقي سنوي: <b>${annualLeft}/${annualQuota}</b></span></div>
+        </div>
+        <div class="leave-pills">
+          <div class="leave-pill" style="cursor:pointer" onclick="editAnnualQuota()">🌴 سنوي<b>${cycleAnnual}</b></div>
+          <div class="leave-pill">⚡ عارضة<b>${cycleCasual}</b></div>
+          <div class="leave-pill">🏥 مرضي<b>${cycleSick}</b></div>
+          <div class="leave-pill">🔄 راحة<b>${cycleLieu}</b></div>
+          <div class="leave-pill">❌ غياب<b>${cycleAbsent}</b></div>
         </div>
         <div class="stats-row">
           <div class="stat-card" style="cursor:pointer" onclick="editWorkSettings()"><div class="stat-icon ok">💵</div><div class="stat-info"><small>المرتب الأساسي</small><b>${fmt(w.baseSalary)}</b></div></div>
@@ -625,7 +638,19 @@
         </div>
         <div class="section-title">تسجيل حركة شغل</div>
         <div class="form-card">
-          <div class="grid-2"><select id="w_type"><option value="night">🌙 بدل سهر</option><option value="advance">💸 سلفة</option><option value="deduct">✂️ خصم</option><option value="leave">🏖️ إجازة</option></select><input id="w_amt" type="number" placeholder="المبلغ"></div>
+          <div class="grid-2">
+            <select id="w_type">
+              <option value="night">🌙 بدل سهر</option>
+              <option value="advance">💸 سلفة</option>
+              <option value="deduct">✂️ خصم</option>
+              <option value="annual">🌴 إجازة سنوي</option>
+              <option value="casual">⚡ إجازة عارضة</option>
+              <option value="sick">🏥 إجازة مرضي</option>
+              <option value="lieu">🔄 بدل راحة</option>
+              <option value="absent">❌ غياب</option>
+            </select>
+            <input id="w_amt" type="number" placeholder="المبلغ (للبدل/سلفة/خصم)">
+          </div>
           <div class="grid-2"><input id="w_date" type="date" value="${new Date().toISOString().slice(0,10)}"><input id="w_note" placeholder="ملاحظة (اختياري)"></div>
           <button class="btn-add ok" onclick="addWorkEntry()">+ حفظ حركة الشغل</button>
         </div>
