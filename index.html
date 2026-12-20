@@ -74,7 +74,6 @@
       background: rgba(255,255,255,0.1); color: #fff; font-size: 0.67rem; font-weight: 700; cursor: pointer;
     }
 
-    /* كارت «اصرف كام النهاردة؟» الكبير (بدون خصم الالتزامات) */
     .today-spend-card {
       background: linear-gradient(135deg, #064e3b 0%, #0f172a 65%, #1e1b4b 100%);
       border: 1px solid rgba(16, 185, 129, 0.45);
@@ -99,6 +98,17 @@
     .tsc-main { font-family: 'Cairo', sans-serif !important; font-size: 2.05rem; font-weight: 800; line-height: 1.2; margin: 4px 0 8px; }
     .tsc-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 0.67rem; color: #e2e8f0; flex-wrap: wrap; }
     .tsc-sub span { background: rgba(255,255,255,0.08); padding: 4px 8px; border-radius: 9px; }
+
+    .accounts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .acc-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+      padding: 11px 12px; cursor: pointer; position: relative; transition: border-color 0.2s, transform 0.15s;
+    }
+    .acc-card:active { transform: scale(0.98); }
+    .acc-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .acc-card small { color: var(--muted); font-size: 0.68rem; font-weight: 700; }
+    .acc-card b { font-family: 'Cairo', sans-serif !important; font-size: 0.96rem; font-weight: 800; display: block; }
+    .acc-edit-tag { font-size: 0.58rem; color: #818cf8; background: rgba(99,102,241,0.15); padding: 2px 6px; border-radius: 7px; font-weight: 700; }
 
     .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 11px; display: flex; align-items: center; gap: 8px; }
@@ -479,6 +489,7 @@
         debt: payload.debt || [],
         other: payload.other || [],
         contacts: payload.contacts || [],
+        accounts: payload.accounts || [],
         wallets: payload.wallets || { cash: 0, bank: 0, mobile: 0 },
         tx: payload.tx || [],
         cats: payload.cats || window.DEFAULT_CATS,
@@ -521,12 +532,50 @@
     exp: ['أكل وشرب', 'مواصلات', 'فواتير وشحن', 'شخصي ومشتريات', 'صحة وعلاج', 'أخرى'],
     inc: ['مرتب / شغل', 'قبض جمعية', 'شغل إضافي', 'أخرى']
   };
+  const DEFAULT_ACCOUNTS = [
+    { id: 'cash', name: 'كاش', icon: '💵', balance: 0, locked: true },
+    { id: 'bank', name: 'إنستاباي / فيزا', icon: '🏦', balance: 0, locked: true },
+    { id: 'mobile', name: 'محفظة هاتف', icon: '📱', balance: 0, locked: true }
+  ];
+
   let data = {
     gam: [], inst: [], debt: [], other: [], contacts: [],
+    accounts: JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
     wallets: { cash: 0, bank: 0, mobile: 0 },
     tx: [],
     cats: JSON.parse(JSON.stringify(window.DEFAULT_CATS))
   };
+
+  function normalizeAccounts(raw) {
+    if (Array.isArray(raw.accounts) && raw.accounts.length > 0) {
+      return raw.accounts.map(a => ({
+        id: String(a.id),
+        name: a.name || 'حساب',
+        icon: a.icon || '💳',
+        balance: Number(a.balance || 0),
+        locked: !!a.locked
+      }));
+    }
+    const w = raw.wallets || { cash: 0, bank: 0, mobile: 0 };
+    return [
+      { id: 'cash', name: 'كاش', icon: '💵', balance: Number(w.cash || 0), locked: true },
+      { id: 'bank', name: 'إنستاباي / فيزا', icon: '🏦', balance: Number(w.bank || 0), locked: true },
+      { id: 'mobile', name: 'محفظة هاتف', icon: '📱', balance: Number(w.mobile || 0), locked: true }
+    ];
+  }
+
+  function getAcc(id) {
+    return (data.accounts || []).find(a => String(a.id) === String(id)) || (data.accounts && data.accounts[0]) || { id: 'cash', name: 'كاش', icon: '💵', balance: 0 };
+  }
+  function getTotalLiquid() {
+    return (data.accounts || []).reduce((sum, a) => sum + Number(a.balance || 0), 0);
+  }
+  function syncWalletsMirror() {
+    const w = { cash: 0, bank: 0, mobile: 0 };
+    (data.accounts || []).forEach(a => { if (w.hasOwnProperty(a.id)) w[a.id] = Number(a.balance || 0); });
+    data.wallets = w;
+  }
+
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
     data.gam = Array.isArray(raw.gam) ? raw.gam : [];
@@ -534,9 +583,10 @@
     data.debt = Array.isArray(raw.debt) ? raw.debt : [];
     data.other = Array.isArray(raw.other) ? raw.other : [];
     data.contacts = Array.isArray(raw.contacts) ? raw.contacts : [];
-    data.wallets = raw.wallets || { cash: 0, bank: 0, mobile: 0 };
+    data.accounts = normalizeAccounts(raw);
     data.tx = Array.isArray(raw.tx) ? raw.tx : [];
     if (raw.cats && Array.isArray(raw.cats.exp) && Array.isArray(raw.cats.inc)) data.cats = raw.cats;
+    syncWalletsMirror();
   } catch (e) {}
 
   let toastTimer = null;
@@ -546,6 +596,72 @@
     el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function openAccountModal(accId) {
+    const isNew = !accId;
+    const acc = isNew ? { id: '', name: '', icon: '💳', balance: 0, locked: false } : { ...getAcc(accId) };
+    activeModal = { type: 'acc', id: accId || null };
+    document.getElementById('detailModal').classList.add('show');
+    document.getElementById('mTitle').textContent = isNew ? '➕ إضافة حساب جديد' : '✏️ تعديل الحساب';
+
+    const icons = ['💳','🏦','💵','📱','🪙','🛡️','💼','🏧'];
+    document.getElementById('mBody').innerHTML = `
+      <div class="pro-amt-box">
+        <label>الرصيد الحالي (جنيه)</label>
+        <input id="acc_bal" type="number" inputmode="decimal" value="${acc.balance}">
+      </div>
+      <div class="pay-box">
+        <label class="field-lbl">اسم الحساب</label>
+        <input id="acc_name" value="${acc.name}" placeholder="مثال: فيزا البنك الأهلي أو فودافون كاش">
+        <label class="field-lbl">الأيقونة</label>
+        <div class="method-row" style="grid-template-columns:repeat(4,1fr)">
+          ${icons.map(ic => `<button type="button" class="m-btn ${acc.icon===ic?'active':''}" data-ic="${ic}" onclick="pickAccIcon('${ic}')">${ic}</button>`).join('')}
+        </div>
+        <input type="hidden" id="acc_icon" value="${acc.icon}">
+      </div>
+      <button class="btn-add ok" style="padding:12px;border-radius:14px" onclick="saveAccountModal('${accId || ''}')">✓ حفظ الحساب</button>
+      ${(!isNew && !acc.locked && (data.accounts || []).length > 1) ? `<button class="btn-add" style="background:var(--bad-bg);color:#f43f5e" onclick="deleteAccount('${acc.id}')">حذف الحساب</button>` : ''}`;
+  }
+
+  function pickAccIcon(ic) {
+    const inp = document.getElementById('acc_icon');
+    if (inp) inp.value = ic;
+    document.querySelectorAll('.m-btn[data-ic]').forEach(b => b.classList.toggle('active', b.dataset.ic === ic));
+  }
+
+  function saveAccountModal(existingId) {
+    const name = document.getElementById('acc_name').value.trim();
+    const icon = document.getElementById('acc_icon').value || '💳';
+    const balance = Number(document.getElementById('acc_bal').value);
+    if (!name) return toast('اكتب اسم الحساب');
+    if (isNaN(balance)) return toast('اكتب رصيد صحيح');
+    if (!Array.isArray(data.accounts)) data.accounts = [];
+
+    if (existingId) {
+      const idx = data.accounts.findIndex(a => String(a.id) === String(existingId));
+      if (idx !== -1) {
+        data.accounts[idx].name = name;
+        data.accounts[idx].icon = icon;
+        data.accounts[idx].balance = balance;
+      }
+    } else {
+      data.accounts.push({ id: 'acc_' + Date.now(), name, icon, balance, locked: false });
+    }
+    syncWalletsMirror();
+    closeModal();
+    save();
+    toast('تم حفظ الحساب ✓');
+  }
+
+  function deleteAccount(id) {
+    if ((data.accounts || []).length <= 1) return toast('يجب بقاء حساب واحد على الأقل');
+    pushUndo('تم حذف الحساب');
+    data.accounts = data.accounts.filter(a => String(a.id) !== String(id));
+    syncWalletsMirror();
+    closeModal();
+    save();
+    toast('تم حذف الحساب');
   }
 
   function openNumModal(title, currentVal, onConfirm, hint) {
@@ -648,9 +764,10 @@
     data.debt = Array.isArray(remote.debt) ? remote.debt : [];
     data.other = Array.isArray(remote.other) ? remote.other : [];
     data.contacts = Array.isArray(remote.contacts) ? remote.contacts : [];
-    data.wallets = remote.wallets || { cash: 0, bank: 0, mobile: 0 };
+    data.accounts = normalizeAccounts(remote);
     data.tx = Array.isArray(remote.tx) ? remote.tx : [];
     if (remote.cats && Array.isArray(remote.cats.exp) && Array.isArray(remote.cats.inc)) data.cats = remote.cats;
+    syncWalletsMirror();
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
     render();
     if (activeModal && activeModal.type === 'item') renderModal();
@@ -710,6 +827,9 @@
       opts += `<option value="${c.id}" ${String(c.id)===String(selectedId)?'selected':''}>${c.name}</option>`;
     });
     return opts;
+  }
+  function accountsOptionsHtml(selectedId) {
+    return (data.accounts || []).map(a => `<option value="${a.id}" ${String(a.id)===String(selectedId)?'selected':''}>${a.icon} ${a.name}</option>`).join('');
   }
 
   function sortItems(arr, mk) {
@@ -967,9 +1087,10 @@
         data.debt = Array.isArray(parsed.debt) ? parsed.debt : [];
         data.other = Array.isArray(parsed.other) ? parsed.other : [];
         data.contacts = Array.isArray(parsed.contacts) ? parsed.contacts : [];
-        data.wallets = parsed.wallets || { cash: 0, bank: 0, mobile: 0 };
+        data.accounts = normalizeAccounts(parsed);
         data.tx = Array.isArray(parsed.tx) ? parsed.tx : [];
         if (parsed.cats && Array.isArray(parsed.cats.exp) && Array.isArray(parsed.cats.inc)) data.cats = parsed.cats;
+        syncWalletsMirror();
         save();
         toast('تم استرجاع النسخة بنجاح ✓');
       } catch (err) {
@@ -1034,6 +1155,7 @@
   }
 
   function save() {
+    syncWalletsMirror();
     try { localStorage.setItem(KEY, JSON.stringify(data)); }
     catch (e) { toast('مساحة المتصفح ممتلئة'); }
     if (typeof window.cloudSave === 'function') window.cloudSave(data);
@@ -1083,46 +1205,34 @@
     save();
     toast('تم حفظ الاسم ✓');
   }
-  function setWalletBalance(key) {
-    const names = {
-      cash: '💵 تعديل رصيد الكاش',
-      bank: '🏦 تعديل رصيد إنستاباي / فيزا',
-      mobile: '📱 تعديل رصيد محفظة الهاتف'
-    };
-    const cur = Number((data.wallets && data.wallets[key]) || 0);
-    openNumModal(names[key], cur, (val) => {
-      if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
-      data.wallets[key] = val;
-      save();
-      toast('تم تحديث الرصيد ✓');
-    }, 'اكتب الرصيد الحالي (جنيه)');
-  }
   function addTx() {
     const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
     const type = g('tx_type');
     const amt = Number(g('tx_amt'));
     const note = g('tx_note');
     if (!amt || amt <= 0) return toast('اكتب مبلغ صحيح');
-    if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
     if (!Array.isArray(data.tx)) data.tx = [];
 
     if (type === 'trf') {
-      const from = g('tx_from');
-      const to = g('tx_to');
-      if (from === to) return toast('اختر حسابين مختلفين للتحويل');
-      data.wallets[from] = Number(data.wallets[from] || 0) - amt;
-      data.wallets[to] = Number(data.wallets[to] || 0) + amt;
+      const fromId = g('tx_from');
+      const toId = g('tx_to');
+      if (fromId === toId) return toast('اختر حسابين مختلفين للتحويل');
+      const fromAcc = getAcc(fromId);
+      const toAcc = getAcc(toId);
+      fromAcc.balance = Number(fromAcc.balance || 0) - amt;
+      toAcc.balance = Number(toAcc.balance || 0) + amt;
       data.tx.unshift({
         id: Date.now(), type: 'trf', amt, cat: 'تحويل بين الحسابات',
-        acc: from, toAcc: to, note, date: new Date().toISOString().slice(0, 10), month: mKey()
+        acc: fromId, toAcc: toId, note, date: new Date().toISOString().slice(0, 10), month: mKey()
       });
     } else {
       const cat = g('tx_cat');
-      const acc = g('tx_acc');
-      if (type === 'exp') data.wallets[acc] = Number(data.wallets[acc] || 0) - amt;
-      else data.wallets[acc] = Number(data.wallets[acc] || 0) + amt;
+      const accId = g('tx_acc');
+      const accObj = getAcc(accId);
+      if (type === 'exp') accObj.balance = Number(accObj.balance || 0) - amt;
+      else accObj.balance = Number(accObj.balance || 0) + amt;
       data.tx.unshift({
-        id: Date.now(), type, amt, cat, acc, note,
+        id: Date.now(), type, amt, cat, acc: accId, note,
         date: new Date().toISOString().slice(0, 10), month: mKey()
       });
     }
@@ -1133,14 +1243,17 @@
     const it = (data.tx || []).find(x => x.id === id);
     if (!it) return;
     pushUndo('تم حذف حركة: ' + it.cat);
-    if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
     if (it.type === 'trf') {
-      data.wallets[it.acc] = Number(data.wallets[it.acc] || 0) + Number(it.amt || 0);
-      data.wallets[it.toAcc] = Number(data.wallets[it.toAcc] || 0) - Number(it.amt || 0);
+      const fromAcc = getAcc(it.acc);
+      const toAcc = getAcc(it.toAcc);
+      fromAcc.balance = Number(fromAcc.balance || 0) + Number(it.amt || 0);
+      toAcc.balance = Number(toAcc.balance || 0) - Number(it.amt || 0);
     } else if (it.type === 'exp') {
-      data.wallets[it.acc] = Number(data.wallets[it.acc] || 0) + Number(it.amt || 0);
+      const accObj = getAcc(it.acc);
+      accObj.balance = Number(accObj.balance || 0) + Number(it.amt || 0);
     } else {
-      data.wallets[it.acc] = Number(data.wallets[it.acc] || 0) - Number(it.amt || 0);
+      const accObj = getAcc(it.acc);
+      accObj.balance = Number(accObj.balance || 0) - Number(it.amt || 0);
     }
     data.tx = data.tx.filter(x => x.id !== id);
     save();
@@ -1168,10 +1281,7 @@
 
     const expOpts = ((data.cats && data.cats.exp) || []).map(c => `<option value="${c}" ${it.cat===c?'selected':''}>${c}</option>`).join('');
     const incOpts = ((data.cats && data.cats.inc) || []).map(c => `<option value="${c}" ${it.cat===c?'selected':''}>${c}</option>`).join('');
-    const accOpts = sel => `
-      <option value="cash" ${sel==='cash'?'selected':''}>💵 كاش</option>
-      <option value="bank" ${sel==='bank'?'selected':''}>🏦 إنستاباي / فيزا</option>
-      <option value="mobile" ${sel==='mobile'?'selected':''}>📱 محفظة هاتف</option>`;
+    const fallbackTo = (data.accounts.find(a => a.id !== it.acc) || data.accounts[0] || { id: 'cash' }).id;
 
     document.getElementById('mBody').innerHTML = `
       <input type="hidden" id="etx_type" value="${editTxTypeCur}">
@@ -1192,17 +1302,17 @@
           </div>
           <div>
             <label class="field-lbl">الحساب</label>
-            <select id="etx_acc">${accOpts(it.acc)}</select>
+            <select id="etx_acc">${accountsOptionsHtml(it.acc)}</select>
           </div>
         </div>
         <div id="etx_trf_wrap" style="display:${editTxTypeCur==='trf'?'grid':'none'}" class="grid-2">
           <div>
             <label class="field-lbl">من حساب</label>
-            <select id="etx_from">${accOpts(it.acc)}</select>
+            <select id="etx_from">${accountsOptionsHtml(it.acc)}</select>
           </div>
           <div>
             <label class="field-lbl">إلى حساب</label>
-            <select id="etx_to">${accOpts(it.toAcc || 'cash')}</select>
+            <select id="etx_to">${accountsOptionsHtml(it.toAcc || fallbackTo)}</select>
           </div>
         </div>
         <div class="grid-2">
@@ -1229,40 +1339,43 @@
     const note = document.getElementById('etx_note').value.trim();
     if (!amt || amt <= 0) return toast('اكتب مبلغ صحيح');
 
-    if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
-
     if (old.type === 'trf') {
-      data.wallets[old.acc] = Number(data.wallets[old.acc] || 0) + Number(old.amt || 0);
-      data.wallets[old.toAcc] = Number(data.wallets[old.toAcc] || 0) - Number(old.amt || 0);
+      const oldFrom = getAcc(old.acc);
+      const oldTo = getAcc(old.toAcc);
+      oldFrom.balance = Number(oldFrom.balance || 0) + Number(old.amt || 0);
+      oldTo.balance = Number(oldTo.balance || 0) - Number(old.amt || 0);
     } else if (old.type === 'exp') {
-      data.wallets[old.acc] = Number(data.wallets[old.acc] || 0) + Number(old.amt || 0);
+      const oldAcc = getAcc(old.acc);
+      oldAcc.balance = Number(oldAcc.balance || 0) + Number(old.amt || 0);
     } else {
-      data.wallets[old.acc] = Number(data.wallets[old.acc] || 0) - Number(old.amt || 0);
+      const oldAcc = getAcc(old.acc);
+      oldAcc.balance = Number(oldAcc.balance || 0) - Number(old.amt || 0);
     }
 
     if (type === 'trf') {
-      const from = document.getElementById('etx_from').value;
-      const to = document.getElementById('etx_to').value;
-      if (from === to) {
+      const fromId = document.getElementById('etx_from').value;
+      const toId = document.getElementById('etx_to').value;
+      if (fromId === toId) {
         if (old.type === 'trf') {
-          data.wallets[old.acc] = Number(data.wallets[old.acc] || 0) - Number(old.amt || 0);
-          data.wallets[old.toAcc] = Number(data.wallets[old.toAcc] || 0) + Number(old.amt || 0);
+          getAcc(old.acc).balance = Number(getAcc(old.acc).balance || 0) - Number(old.amt || 0);
+          getAcc(old.toAcc).balance = Number(getAcc(old.toAcc).balance || 0) + Number(old.amt || 0);
         } else if (old.type === 'exp') {
-          data.wallets[old.acc] = Number(data.wallets[old.acc] || 0) - Number(old.amt || 0);
+          getAcc(old.acc).balance = Number(getAcc(old.acc).balance || 0) - Number(old.amt || 0);
         } else {
-          data.wallets[old.acc] = Number(data.wallets[old.acc] || 0) + Number(old.amt || 0);
+          getAcc(old.acc).balance = Number(getAcc(old.acc).balance || 0) + Number(old.amt || 0);
         }
         return toast('اختر حسابين مختلفين للتحويل');
       }
-      data.wallets[from] = Number(data.wallets[from] || 0) - amt;
-      data.wallets[to] = Number(data.wallets[to] || 0) + amt;
-      data.tx[idx] = { id, type: 'trf', amt, cat: 'تحويل بين الحسابات', acc: from, toAcc: to, note, date, month: date.slice(0, 7) };
+      getAcc(fromId).balance = Number(getAcc(fromId).balance || 0) - amt;
+      getAcc(toId).balance = Number(getAcc(toId).balance || 0) + amt;
+      data.tx[idx] = { id, type: 'trf', amt, cat: 'تحويل بين الحسابات', acc: fromId, toAcc: toId, note, date, month: date.slice(0, 7) };
     } else {
       const cat = document.getElementById('etx_cat').value;
-      const acc = document.getElementById('etx_acc').value;
-      if (type === 'exp') data.wallets[acc] = Number(data.wallets[acc] || 0) - amt;
-      else data.wallets[acc] = Number(data.wallets[acc] || 0) + amt;
-      data.tx[idx] = { id, type, amt, cat, acc, note, date, month: date.slice(0, 7) };
+      const accId = document.getElementById('etx_acc').value;
+      const accObj = getAcc(accId);
+      if (type === 'exp') accObj.balance = Number(accObj.balance || 0) - amt;
+      else accObj.balance = Number(accObj.balance || 0) + amt;
+      data.tx[idx] = { id, type, amt, cat, acc: accId, note, date, month: date.slice(0, 7) };
     }
 
     closeModal();
@@ -1599,8 +1712,7 @@
     const searchHtml = `<input id="searchBox" class="search-input" placeholder="🔍 بحث سريع بالاسم أو الملاحظة..." value="${searchQuery}" oninput="onSearchInput(this.value)">`;
 
     if (curTab === 'wallet') {
-      const w = data.wallets || { cash: 0, bank: 0, mobile: 0 };
-      const totalLiquid = Number(w.cash || 0) + Number(w.bank || 0) + Number(w.mobile || 0);
+      const totalLiquid = getTotalLiquid();
       const netAfterDue = totalLiquid - rem;
       const daysInMonth = new Date(curDate.getFullYear(), curDate.getMonth() + 1, 0).getDate();
       const daysLeft = isThisMonth ? Math.max(1, daysInMonth - todayDay + 1) : daysInMonth;
@@ -1624,18 +1736,19 @@
       const leftToday = isThisMonth ? (dailyBudget - todayExp) : dailyBudget;
       let spendState = '';
       let spendMsg = 'الحد المقترح للصرف النهاردة (بدون خصم الالتزامات)';
-      if (totalLiquid <= 0) {
-        spendState = 'bad';
-        spendMsg = 'لا يوجد رصيد مسجل في الحسابات';
-      } else if (isThisMonth && leftToday < 0) {
-        spendState = 'bad';
-        spendMsg = 'عدّيت حد الصرف المقترح لليوم';
-      } else if (isThisMonth && leftToday <= dailyBudget * 0.25) {
-        spendState = 'warn';
-        spendMsg = 'قربت تخلص حد الصرف اليومي';
-      }
+      if (totalLiquid <= 0) { spendState = 'bad'; spendMsg = 'لا يوجد رصيد مسجل في الحسابات'; }
+      else if (isThisMonth && leftToday < 0) { spendState = 'bad'; spendMsg = 'عدّيت حد الصرف المقترح لليوم'; }
+      else if (isThisMonth && leftToday <= dailyBudget * 0.25) { spendState = 'warn'; spendMsg = 'قربت تخلص حد الصرف اليومي'; }
 
-      const accLabel = { cash: 'كاش', bank: 'إنستاباي/فيزا', mobile: 'محفظة' };
+      const accCardsHtml = (data.accounts || []).map(a => `
+        <div class="acc-card" onclick="openAccountModal('${a.id}')">
+          <div class="acc-card-top">
+            <small>${a.icon} ${a.name}</small>
+            <span class="acc-edit-tag">تعديل</span>
+          </div>
+          <b>${fmt(a.balance)}</b>
+        </div>`).join('');
+
       const catListSorted = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       let distHtml = '';
       if (catListSorted.length > 0) {
@@ -1659,9 +1772,11 @@
 
       let rows = filteredTx.length ? '' : `<tr><td colspan="4" class="empty">لا توجد حركات مطابقة</td></tr>`;
       filteredTx.forEach(t => {
+        const fromA = getAcc(t.acc);
         if (t.type === 'trf') {
+          const toA = getAcc(t.toAcc);
           rows += `<tr>
-            <td style="text-align:right"><span class="badge info">تحويل</span> <b>${accLabel[t.acc] || t.acc} ← ${accLabel[t.toAcc] || t.toAcc}</b>${t.note ? `<br><small style="color:var(--muted)">${t.note}</small>` : ''}</td>
+            <td style="text-align:right"><span class="badge info">تحويل</span> <b>${fromA.name} ← ${toA.name}</b>${t.note ? `<br><small style="color:var(--muted)">${t.note}</small>` : ''}</td>
             <td><b style="color:#38bdf8">${fmt(t.amt)}</b></td>
             <td><small style="color:var(--muted)">${t.date}</small></td>
             <td>
@@ -1675,7 +1790,7 @@
           rows += `<tr>
             <td style="text-align:right"><b>${t.cat}</b>${t.note ? `<br><small style="color:var(--muted)">${t.note}</small>` : ''}</td>
             <td><b style="color:${t.type==='exp'?'#f43f5e':'#10b981'}">${t.type==='exp'?'-':'+'}${fmt(t.amt)}</b></td>
-            <td><small>${accLabel[t.acc] || t.acc}</small><br><small style="color:var(--muted)">${t.date}</small></td>
+            <td><small>${fromA.name}</small><br><small style="color:var(--muted)">${t.date}</small></td>
             <td>
               <div style="display:flex;gap:4px;justify-content:center">
                 <button class="mini-btn mini-pri" onclick="openEditTx(${t.id})">✏️</button>
@@ -1687,30 +1802,15 @@
       });
 
       const catOptions = ((data.cats && data.cats[curTxType === 'inc' ? 'inc' : 'exp']) || []).map(nm => `<option value="${nm}">${nm}</option>`).join('');
+      const fallbackTo = (data.accounts.find(a => a.id !== data.accounts[0]?.id) || data.accounts[0] || { id: 'cash' }).id;
       const txFieldsHtml = curTxType === 'trf' ? `
         <div class="grid-2">
-          <div><label class="field-lbl">من حساب</label>
-            <select id="tx_from">
-              <option value="cash">💵 كاش</option>
-              <option value="bank" selected>🏦 إنستاباي / فيزا</option>
-              <option value="mobile">📱 محفظة هاتف</option>
-            </select>
-          </div>
-          <div><label class="field-lbl">إلى حساب</label>
-            <select id="tx_to">
-              <option value="cash" selected>💵 كاش</option>
-              <option value="bank">🏦 إنستاباي / فيزا</option>
-              <option value="mobile">📱 محفظة هاتف</option>
-            </select>
-          </div>
+          <div><label class="field-lbl">من حساب</label><select id="tx_from">${accountsOptionsHtml(data.accounts[0]?.id)}</select></div>
+          <div><label class="field-lbl">إلى حساب</label><select id="tx_to">${accountsOptionsHtml(fallbackTo)}</select></div>
         </div>` : `
         <div class="grid-2">
           <select id="tx_cat">${catOptions}</select>
-          <select id="tx_acc">
-            <option value="cash">💵 كاش</option>
-            <option value="bank">🏦 إنستاباي / فيزا</option>
-            <option value="mobile">📱 محفظة هاتف</option>
-          </select>
+          <select id="tx_acc">${accountsOptionsHtml(data.accounts[0]?.id)}</select>
         </div>`;
 
       c.innerHTML = `
@@ -1727,12 +1827,11 @@
           </div>
         </div>
 
-        <div class="section-title"><span>💰 فلوسي الموجودة الآن</span><small style="color:var(--muted)">اضغط للتعديل</small></div>
-        <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
-          <div class="stat-card" style="cursor:pointer;flex-direction:column;text-align:center;gap:3px" onclick="setWalletBalance('cash')"><small>💵 كاش</small><b>${fmt(w.cash)}</b></div>
-          <div class="stat-card" style="cursor:pointer;flex-direction:column;text-align:center;gap:3px" onclick="setWalletBalance('bank')"><small>🏦 إنستاباي/فيزا</small><b>${fmt(w.bank)}</b></div>
-          <div class="stat-card" style="cursor:pointer;flex-direction:column;text-align:center;gap:3px" onclick="setWalletBalance('mobile')"><small>📱 محفظة</small><b>${fmt(w.mobile)}</b></div>
+        <div class="section-title">
+          <span>💰 حساباتي (${(data.accounts || []).length})</span>
+          <button class="mini-btn mini-ok" onclick="openAccountModal()">+ إضافة حساب</button>
         </div>
+        <div class="accounts-grid">${accCardsHtml}</div>
         <div class="stats-row">
           <div class="stat-card"><div class="stat-icon ok">∑</div><div class="stat-info"><small>إجمالي السيولة</small><b>${fmt(totalLiquid)}</b></div></div>
           <div class="stat-card"><div class="stat-icon ${netAfterDue>=0?'ok':'bad'}">⚖</div><div class="stat-info"><small>إرشادي بعد الأقساط</small><b style="color:${netAfterDue>=0?'#10b981':'#f43f5e'}">${fmt(netAfterDue)}</b></div></div>
@@ -1765,16 +1864,13 @@
         ${txFilterCat ? `<div style="margin-bottom:8px;font-size:0.68rem;display:flex;justify-content:space-between;align-items:center;background:var(--surface);padding:6px 10px;border-radius:10px;border:1px solid var(--border)"><span>مفلتر حسب بند: <b>${txFilterCat}</b></span><button class="mini-btn mini-del" onclick="toggleTxCatFilter('${txFilterCat}')">إلغاء الفلتر</button></div>` : ''}
         <div class="table-wrap"><table><thead><tr><th style="text-align:right">الفئة / التحويل</th><th>المبلغ</th><th>الحساب / التاريخ</th><th>إجراء</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     } else if (curTab === 'stats') {
-      const w = data.wallets || { cash: 0, bank: 0, mobile: 0 };
-      const totalLiquid = Number(w.cash || 0) + Number(w.bank || 0) + Number(w.mobile || 0);
-
+      const totalLiquid = getTotalLiquid();
       const monthTxAll = (data.tx || []).filter(t => t.month === mk);
       let mExp = 0, mInc = 0;
       monthTxAll.forEach(t => {
         if (t.type === 'exp') mExp += Number(t.amt || 0);
         else if (t.type === 'inc') mInc += Number(t.amt || 0);
       });
-
       const daysInMonth = new Date(curDate.getFullYear(), curDate.getMonth() + 1, 0).getDate();
       const daysPassed = isThisMonth ? Math.max(1, todayDay) : daysInMonth;
       const dailyRate = Math.round(mExp / daysPassed);
@@ -1784,7 +1880,6 @@
 
       let totalGamRem = 0, totalInstRem = 0;
       let detailRows = '';
-
       ['gam', 'inst'].forEach(list => {
         data[list].forEach(x => {
           const totalMonths = Math.max(1, Number(x.months) || 1);
@@ -1792,51 +1887,33 @@
           const remMonths = Math.max(0, totalMonths - paidCount);
           const remAmt = remMonths * Number(x.amt || 0);
           if (remMonths <= 0) return;
-
-          if (list === 'gam') totalGamRem += remAmt;
-          else totalInstRem += remAmt;
-
+          if (list === 'gam') totalGamRem += remAmt; else totalInstRem += remAmt;
           const endK = x.startMonth ? getEndMonthKey(x) : '';
           detailRows += `<tr>
-            <td style="text-align:right">
-              <span class="badge ${list==='gam'?'warn':'pri'}" style="margin-left:3px">${list==='gam'?'جمعية':'قسط'}</span>
-              <b>${x.name}</b>
-              ${endK ? `<br><small style="color:var(--muted)">ينتهي: ${mLabel(endK)}</small>` : ''}
-            </td>
+            <td style="text-align:right"><span class="badge ${list==='gam'?'warn':'pri'}" style="margin-left:3px">${list==='gam'?'جمعية':'قسط'}</span><b>${x.name}</b>${endK ? `<br><small style="color:var(--muted)">ينتهي: ${mLabel(endK)}</small>` : ''}</td>
             <td><b>${paidCount}/${totalMonths}</b><br><small style="color:var(--muted)">باقي ${remMonths}</small></td>
             <td><b style="color:#f59e0b">${fmt(remAmt)}</b></td>
           </tr>`;
         });
       });
-
       if (!detailRows) detailRows = `<tr><td colspan="3" class="empty">كل الجمعيات والأقساط منتهية ✓</td></tr>`;
-
       const grandTotalRem = totalGamRem + totalInstRem + owe;
 
       c.innerHTML = `
         <div class="section-title"><span>📊 إحصائياتي ومؤشراتي (${monthsAr[curDate.getMonth()]})</span></div>
-
         <div class="hero" style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 60%,#312e81 100%)">
           <div class="hero-top">
             <div><div class="hero-label">السيولة الموجودة معاك دلوقتي</div><div class="hero-val">${fmt(totalLiquid)}</div></div>
             <div class="hero-badge" style="color:${ratioColor}">صرف ${expRatio}%</div>
           </div>
           <div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100, expRatio)}%;background:${ratioColor}"></div></div>
-          <div class="hero-stats">
-            <span>دخل الشهر: <b>${fmt(mInc)}</b></span>
-            <span>مصروف الشهر: <b>${fmt(mExp)}</b></span>
-          </div>
-          <div class="hero-insight">
-            ⚡ معدل الصرف اليومي: <b>${fmt(dailyRate)} / يوم</b><br>
-            🔮 المتوقع لآخر الشهر (بنفس المعدل): <b>${fmt(projectedExp)}</b>
-          </div>
+          <div class="hero-stats"><span>دخل الشهر: <b>${fmt(mInc)}</b></span><span>مصروف الشهر: <b>${fmt(mExp)}</b></span></div>
+          <div class="hero-insight">⚡ معدل الصرف اليومي: <b>${fmt(dailyRate)} / يوم</b><br>🔮 المتوقع لآخر الشهر (بنفس المعدل): <b>${fmt(projectedExp)}</b></div>
         </div>
-
         <div class="stats-row">
           <div class="stat-card"><div class="stat-icon warn">📅</div><div class="stat-info"><small>التزامات الشهر ده</small><b>${fmt(due)}</b></div></div>
           <div class="stat-card"><div class="stat-icon bad">⏳</div><div class="stat-info"><small>متبقي سداده للشهر ده</small><b style="color:#f43f5e">${fmt(rem)}</b></div></div>
         </div>
-
         <div class="section-title"><span>🧾 إجمالي الالتزامات لحد آخر قسط</span></div>
         <div class="stats-row">
           <div class="stat-card"><div class="stat-icon warn">🤝</div><div class="stat-info"><small>باقي الجمعيات كلها</small><b>${fmt(totalGamRem)}</b></div></div>
@@ -1846,19 +1923,12 @@
           <div class="stat-card"><div class="stat-icon bad">↓</div><div class="stat-info"><small>ديون عليّ (مفتوحة)</small><b style="color:#f43f5e">${fmt(owe)}</b></div></div>
           <div class="stat-card"><div class="stat-icon ok">↑</div><div class="stat-info"><small>ديون لي (عند الناس)</small><b style="color:#10b981">${fmt(owed)}</b></div></div>
         </div>
-
         <div class="dist-card" style="border-color:rgba(245,158,11,0.35);background:rgba(245,158,11,0.06);text-align:center">
           <small style="color:var(--muted);font-weight:700;display:block;margin-bottom:4px">الإجمالي الكلي لكل اللي عليك (أقساط + جمعيات + ديون)</small>
           <b style="font-size:1.35rem;color:#f59e0b">${fmt(grandTotalRem)}</b>
         </div>
-
         <div class="section-title"><span>تفصيل المتبقي في كل جمعية وقسط</span></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th style="text-align:right">البند</th><th>المدفوع / الباقي</th><th>المبلغ المتبقي</th></tr></thead>
-            <tbody>${detailRows}</tbody>
-          </table>
-        </div>`;
+        <div class="table-wrap"><table><thead><tr><th style="text-align:right">البند</th><th>المدفوع / الباقي</th><th>المبلغ المتبقي</th></tr></thead><tbody>${detailRows}</tbody></table></div>`;
     } else if (curTab === 'all') {
       const allRaw = [];
       data.gam.forEach(x => allRaw.push({ ...x, _list: 'gam' }));
@@ -1897,7 +1967,6 @@
           </td>
         </tr>`;
       });
-
       debtArr.forEach(x => {
         const remD = Math.max(0, Number(x.amt || 0) - Number(x.paidAmt || 0));
         const ct = getContact(x.contactId);
@@ -1905,51 +1974,24 @@
         rows += `<tr class="${x.done ? 'paid-row' : ''}">
           <td style="text-align:right"><span class="badge ${x.type==='owe'?'bad':'ok'}" style="margin-left:4px">${x.type==='owe'?'دين عليّ':'دين لي'}</span><b>${x.name}</b>${x.note?`<br><small style="color:var(--muted)">📝 ${x.note}</small>`:''}</td>
           <td><b>${fmt(remD)}</b>${Number(x.paidAmt||0)>0 && !x.done ? `<br><small style="color:var(--muted)">من ${fmt(x.amt)}</small>` : ''}</td>
-          <td>
-            <div style="display:flex;flex-direction:column;gap:4px;align-items:center">
-              ${!x.done ? `<button class="mini-btn mini-pri" onclick="payDebtPartial(${x.id})">دفع جزء</button>` : ''}
-              <button class="mini-btn ${x.done?'mini-ok':''}" style="${x.done?'':'background:var(--surface-2);color:var(--text)'}" onclick="toggleDebt(${x.id})">${x.done?'✓ مسدد':'سداد الكل'}</button>
-            </div>
-          </td>
-          <td>
-            <div style="display:flex;flex-direction:column;gap:4px;align-items:center">
-              <button class="mini-btn mini-wa" onclick="openWhatsApp('${ct?ct.phone:''}', '${waMsg}')">واتساب</button>
-              <button class="mini-btn mini-del" onclick="delItem('debt', ${x.id})">حذف</button>
-            </div>
-          </td>
+          <td><div style="display:flex;flex-direction:column;gap:4px;align-items:center">${!x.done ? `<button class="mini-btn mini-pri" onclick="payDebtPartial(${x.id})">دفع جزء</button>` : ''}<button class="mini-btn ${x.done?'mini-ok':''}" style="${x.done?'':'background:var(--surface-2);color:var(--text)'}" onclick="toggleDebt(${x.id})">${x.done?'✓ مسدد':'سداد الكل'}</button></div></td>
+          <td><div style="display:flex;flex-direction:column;gap:4px;align-items:center"><button class="mini-btn mini-wa" onclick="openWhatsApp('${ct?ct.phone:''}', '${waMsg}')">واتساب</button><button class="mini-btn mini-del" onclick="delItem('debt', ${x.id})">حذف</button></div></td>
         </tr>`;
       });
 
       c.innerHTML = `
         <div class="section-title">إضافة (جمعية / قسط / دين)</div>
         <div class="form-card">
-          <div class="grid-2">
-            <select id="f_kind" onchange="toggleKindFields()">
-              <option value="gam">🤝 جمعية</option>
-              <option value="inst">💳 قسط</option>
-              <option value="debt_owe">⚖️ دين عليّ</option>
-              <option value="debt_owed">💚 دين لي</option>
-            </select>
-            <input id="f_name" placeholder="الاسم">
-          </div>
-          <div class="grid-2">
-            <input id="f_amt" type="number" placeholder="المبلغ">
-            <div id="dayWrap"><input id="f_day" type="number" placeholder="يوم الدفع"></div>
-          </div>
-          <div id="scheduleWrap" class="grid-2">
-            <div><label class="field-lbl">عدد الشهور</label><input id="f_months" type="number" placeholder="مثلاً 10"></div>
-            <div><label class="field-lbl">أول شهر للدفع</label><input id="f_start" type="month" value="${mk}"></div>
-          </div>
+          <div class="grid-2"><select id="f_kind" onchange="toggleKindFields()"><option value="gam">🤝 جمعية</option><option value="inst">💳 قسط</option><option value="debt_owe">⚖️ دين عليّ</option><option value="debt_owed">💚 دين لي</option></select><input id="f_name" placeholder="الاسم"></div>
+          <div class="grid-2"><input id="f_amt" type="number" placeholder="المبلغ"><div id="dayWrap"><input id="f_day" type="number" placeholder="يوم الدفع"></div></div>
+          <div id="scheduleWrap" class="grid-2"><div><label class="field-lbl">عدد الشهور</label><input id="f_months" type="number" placeholder="مثلاً 10"></div><div><label class="field-lbl">أول شهر للدفع</label><input id="f_start" type="month" value="${mk}"></div></div>
           <div id="payoutWrap"><label class="field-lbl">شهر القبض للجمعية (اختياري)</label><input id="f_payout" type="month"></div>
           <select id="f_contact">${contactOptionsHtml()}</select>
           <input id="f_note" placeholder="ملاحظة / رقم إنستاباي أو محفظة (اختياري)">
           <button class="btn-add" onclick="addCombinedItem()">+ إضافة</button>
         </div>
         <div class="section-title"><span>التزاماتي والديون (${arr.length + debtArr.length})</span></div>
-        <div class="view-toggle">
-          <button class="f-btn ${viewMode==='table'?'active':''}" onclick="setViewMode('table')">📋 عرض الجدول</button>
-          <button class="f-btn ${viewMode==='cal'?'active':''}" onclick="setViewMode('cal')">📅 عرض التقويم</button>
-        </div>
+        <div class="view-toggle"><button class="f-btn ${viewMode==='table'?'active':''}" onclick="setViewMode('table')">📋 عرض الجدول</button><button class="f-btn ${viewMode==='cal'?'active':''}" onclick="setViewMode('cal')">📅 عرض التقويم</button></div>
         <div class="filter-row">
           <button class="f-btn ${typeFilter==='all'?'active':''}" onclick="setTypeFilter('all')">الكل</button>
           <button class="f-btn ${typeFilter==='gam'?'active':''}" onclick="setTypeFilter('gam')">جمعيات</button>
@@ -1957,14 +1999,7 @@
           <button class="f-btn ${typeFilter==='debt'?'active':''}" onclick="setTypeFilter('debt')">ديون (${data.debt.length})</button>
           <button class="f-btn ${typeFilter==='archive'?'active':''}" onclick="setTypeFilter('archive')">أرشيف (${archCount})</button>
         </div>
-        <div class="toolbar-row">
-          ${searchHtml}
-          <select class="sort-select" onchange="setSortMode(this.value)">
-            <option value="day" ${sortMode==='day'?'selected':''}>ترتيب: باليوم</option>
-            <option value="high" ${sortMode==='high'?'selected':''}>الأكبر مبلغاً</option>
-            <option value="low" ${sortMode==='low'?'selected':''}>الأصغر مبلغاً</option>
-          </select>
-        </div>
+        <div class="toolbar-row">${searchHtml}<select class="sort-select" onchange="setSortMode(this.value)"><option value="day" ${sortMode==='day'?'selected':''}>ترتيب: باليوم</option><option value="high" ${sortMode==='high'?'selected':''}>الأكبر مبلغاً</option><option value="low" ${sortMode==='low'?'selected':''}>الأصغر مبلغاً</option></select></div>
         ${viewMode === 'cal' ? buildCalendarHtml(arr, mk) : `<div class="table-wrap"><table><thead><tr><th style="text-align:right">البند</th><th>المبلغ</th><th>اليوم / الحالة</th><th>إجراء</th></tr></thead><tbody>${rows}</tbody></table></div>`}`;
     } else if (curTab === 'other') {
       let tot = 0, got = 0;
@@ -1979,56 +2014,21 @@
           <td style="text-align:right"><b>${x.name}</b><br><small style="color:var(--muted)">${x.seller}</small></td>
           <td><b style="color:#f59e0b">${fmt(x.amt)}</b></td>
           <td onclick="event.stopPropagation()"><button class="mini-btn ${isG?'mini-ok':''}" style="${isG?'':'background:var(--surface-2);color:var(--text)'}" onclick="quickPay('other', ${x.id})">${isG?'✓ محصل':'تحصيل'}</button></td>
-          <td onclick="event.stopPropagation()">
-            <div style="display:flex;flex-direction:column;gap:4px;align-items:center">
-              <button class="mini-btn mini-wa" onclick="openWhatsApp('${ct?ct.phone:''}', '${waMsg}')">واتساب</button>
-              <button class="mini-btn" style="background:${isS?'var(--warn-bg)':'var(--surface-2)'};color:${isS?'#f59e0b':'var(--text)'}" onclick="toggleOtherSent(${x.id})">${isS?'✓ مورد':'توريد'}</button>
-            </div>
-          </td>
+          <td onclick="event.stopPropagation()"><div style="display:flex;flex-direction:column;gap:4px;align-items:center"><button class="mini-btn mini-wa" onclick="openWhatsApp('${ct?ct.phone:''}', '${waMsg}')">واتساب</button><button class="mini-btn" style="background:${isS?'var(--warn-bg)':'var(--surface-2)'};color:${isS?'#f59e0b':'var(--text)'}" onclick="toggleOtherSent(${x.id})">${isS?'✓ مورد':'توريد'}</button></div></td>
         </tr>`;
       });
       c.innerHTML = `
         <div class="note">هذا القسم معزول تماماً عن أموالك وديونك</div>
-        <div class="stats-row">
-          <div class="stat-card"><div class="stat-icon warn">📥</div><div class="stat-info"><small>مطلوب</small><b>${fmt(tot)}</b></div></div>
-          <div class="stat-card"><div class="stat-icon ok">✓</div><div class="stat-info"><small>محصل</small><b style="color:#10b981">${fmt(got)}</b></div></div>
-        </div>
-        <div class="form-card">
-          <input id="f_name" placeholder="اسم الشخص">
-          <div class="grid-2"><input id="f_seller" placeholder="البائع"><input id="f_item" placeholder="السلعة"></div>
-          <div class="grid-2"><input id="f_amt" type="number" placeholder="المبلغ"><input id="f_day" type="number" placeholder="يوم الدفع"></div>
-          <div class="grid-2">
-            <div><label class="field-lbl">عدد الشهور</label><input id="f_months" type="number" value="12"></div>
-            <div><label class="field-lbl">أول شهر للدفع</label><input id="f_start" type="month" value="${mk}"></div>
-          </div>
-          <select id="f_contact">${contactOptionsHtml()}</select>
-          <input id="f_note" placeholder="ملاحظة / رقم محفظة (اختياري)">
-          <button class="btn-add warn" onclick="addItem('other')">+ إضافة للغير</button>
-        </div>
-        <div class="section-title">جدول أقساط الغير (${arr.length})</div>
-        <div style="margin-bottom:8px">${searchHtml}</div>
-        <div class="table-wrap"><table><thead><tr><th style="text-align:right">الشخص</th><th>المبلغ</th><th>التحصيل</th><th>إجراء</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        <div class="stats-row"><div class="stat-card"><div class="stat-icon warn">📥</div><div class="stat-info"><small>مطلوب</small><b>${fmt(tot)}</b></div></div><div class="stat-card"><div class="stat-icon ok">✓</div><div class="stat-info"><small>محصل</small><b style="color:#10b981">${fmt(got)}</b></div></div></div>
+        <div class="form-card"><input id="f_name" placeholder="اسم الشخص"><div class="grid-2"><input id="f_seller" placeholder="البائع"><input id="f_item" placeholder="السلعة"></div><div class="grid-2"><input id="f_amt" type="number" placeholder="المبلغ"><input id="f_day" type="number" placeholder="يوم الدفع"></div><div class="grid-2"><div><label class="field-lbl">عدد الشهور</label><input id="f_months" type="number" value="12"></div><div><label class="field-lbl">أول شهر للدفع</label><input id="f_start" type="month" value="${mk}"></div></div><select id="f_contact">${contactOptionsHtml()}</select><input id="f_note" placeholder="ملاحظة / رقم محفظة (اختياري)"><button class="btn-add warn" onclick="addItem('other')">+ إضافة للغير</button></div>
+        <div class="section-title">جدول أقساط الغير (${arr.length})</div><div style="margin-bottom:8px">${searchHtml}</div><div class="table-wrap"><table><thead><tr><th style="text-align:right">الشخص</th><th>المبلغ</th><th>التحصيل</th><th>إجراء</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     } else if (curTab === 'contacts') {
       const arr = data.contacts.filter(matchSearch);
       let rows = arr.length ? '' : `<tr><td colspan="2" class="empty">لا توجد أسماء مطابقة</td></tr>`;
       arr.forEach(ct => {
-        rows += `<tr class="click-row" onclick="openPersonSummary(${ct.id})">
-          <td style="text-align:right"><b>${ct.name}</b>${ct.phone?`<br><small style="color:var(--muted)">📱 ${ct.phone}</small>`:''} <small style="color:var(--muted)">(اضغط لكشف الحساب)</small></td>
-          <td style="width:70px" onclick="event.stopPropagation()"><button class="mini-btn mini-del" onclick="delItem('contacts', ${ct.id})">حذف</button></td>
-        </tr>`;
+        rows += `<tr class="click-row" onclick="openPersonSummary(${ct.id})"><td style="text-align:right"><b>${ct.name}</b>${ct.phone?`<br><small style="color:var(--muted)">📱 ${ct.phone}</small>`:''} <small style="color:var(--muted)">(اضغط لكشف الحساب)</small></td><td style="width:70px" onclick="event.stopPropagation()"><button class="mini-btn mini-del" onclick="delItem('contacts', ${ct.id})">حذف</button></td></tr>`;
       });
-      c.innerHTML = `
-        <div class="section-title">إضافة اسم ثابت</div>
-        <div class="form-card">
-          <div class="grid-2">
-            <input id="c_name" placeholder="الاسم (مثال: أم علي)">
-            <input id="c_phone" type="tel" placeholder="رقم واتساب (اختياري)">
-          </div>
-          <button class="btn-add" onclick="addContact()">+ حفظ الاسم</button>
-        </div>
-        <div class="section-title">جدول الأسماء المحفوظة (${arr.length})</div>
-        <div style="margin-bottom:8px">${searchHtml}</div>
-        <div class="table-wrap"><table><thead><tr><th style="text-align:right">الاسم</th><th>إجراء</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      c.innerHTML = `<div class="section-title">إضافة اسم ثابت</div><div class="form-card"><div class="grid-2"><input id="c_name" placeholder="الاسم (مثال: أم علي)"><input id="c_phone" type="tel" placeholder="رقم واتساب (اختياري)"></div><button class="btn-add" onclick="addContact()">+ حفظ الاسم</button></div><div class="section-title">جدول الأسماء المحفوظة (${arr.length})</div><div style="margin-bottom:8px">${searchHtml}</div><div class="table-wrap"><table><thead><tr><th style="text-align:right">الاسم</th><th>إجراء</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }
   }
 
@@ -2051,24 +2051,17 @@
     e.preventDefault();
     sel.blur();
     activeSelectEl = sel;
-
     const listEl = document.getElementById('cpList');
     const titleEl = document.getElementById('cpTitle');
-    const lbl = sel.previousElementSibling && sel.previousElementSibling.tagName === 'LABEL'
-      ? sel.previousElementSibling.textContent : 'اختر من القائمة';
+    const lbl = sel.previousElementSibling && sel.previousElementSibling.tagName === 'LABEL' ? sel.previousElementSibling.textContent : 'اختر من القائمة';
     titleEl.textContent = '✨ ' + lbl;
-
     listEl.innerHTML = Array.from(sel.options).map((opt, idx) => {
       const isSel = idx === sel.selectedIndex;
       const gCls = getGlowClass(opt.text);
-      return `<div class="cp-item ${gCls} ${isSel ? 'selected' : ''}" onclick="pickCustomOption(${idx})">
-        <span>${opt.text}</span>
-        <span class="cp-dot">${isSel ? '✓' : ''}</span>
-      </div>`;
+      return `<div class="cp-item ${gCls} ${isSel ? 'selected' : ''}" onclick="pickCustomOption(${idx})"><span>${opt.text}</span><span class="cp-dot">${isSel ? '✓' : ''}</span></div>`;
     }).join('');
     document.getElementById('cpBackdrop').classList.add('show');
   }, true);
-
   function pickCustomOption(idx) {
     if (!activeSelectEl) return;
     activeSelectEl.selectedIndex = idx;
@@ -2078,70 +2071,29 @@
 
   let activeMonthInput = null;
   let mpYear = new Date().getFullYear();
-
   function openCustomMonthPicker(inp) {
     activeMonthInput = inp;
     const val = inp.value;
     let selY = new Date().getFullYear(), selM = new Date().getMonth() + 1;
-    if (val && /^\d{4}-\d{2}$/.test(val)) {
-      selY = Number(val.split('-')[0]);
-      selM = Number(val.split('-')[1]);
-    }
+    if (val && /^\d{4}-\d{2}$/.test(val)) { selY = Number(val.split('-')[0]); selM = Number(val.split('-')[1]); }
     mpYear = selY;
-
-    const lbl = inp.previousElementSibling && inp.previousElementSibling.tagName === 'LABEL'
-      ? inp.previousElementSibling.textContent : 'تعيين الشهر';
+    const lbl = inp.previousElementSibling && inp.previousElementSibling.tagName === 'LABEL' ? inp.previousElementSibling.textContent : 'تعيين الشهر';
     document.getElementById('cpTitle').textContent = '📅 ' + lbl;
     renderCustomMonthGrid(selY, selM);
     document.getElementById('cpBackdrop').classList.add('show');
   }
-
   function renderCustomMonthGrid(selY, selM) {
     const listEl = document.getElementById('cpList');
-    const cells = monthsAr.map((mName, i) => {
-      const mNum = i + 1;
-      const isSel = (mpYear === selY && mNum === selM);
-      return `<div class="mp-cell ${isSel ? 'selected' : ''}" onclick="pickCustomMonth(${mpYear}, ${mNum})">${mName}</div>`;
-    }).join('');
-
-    listEl.innerHTML = `
-      <div class="mp-year-row">
-        <button type="button" onclick="shiftMpYear(-1, ${selY}, ${selM})">▶</button>
-        <span>${mpYear}</span>
-        <button type="button" onclick="shiftMpYear(1, ${selY}, ${selM})">◀</button>
-      </div>
-      <div class="mp-grid">${cells}</div>
-      <div class="grid-2" style="margin-top:4px">
-        <button type="button" class="btn-add" style="margin:0;background:var(--bad-bg);color:#fb7185" onclick="clearCustomMonth()">مسح</button>
-        <button type="button" class="btn-add" style="margin:0;background:var(--surface-2);color:var(--text)" onclick="closeCustomPicker()">إلغاء</button>
-      </div>`;
+    const cells = monthsAr.map((mName, i) => `<div class="mp-cell ${(mpYear === selY && i + 1 === selM) ? 'selected' : ''}" onclick="pickCustomMonth(${mpYear}, ${i + 1})">${mName}</div>`).join('');
+    listEl.innerHTML = `<div class="mp-year-row"><button type="button" onclick="shiftMpYear(-1, ${selY}, ${selM})">▶</button><span>${mpYear}</span><button type="button" onclick="shiftMpYear(1, ${selY}, ${selM})">◀</button></div><div class="mp-grid">${cells}</div><div class="grid-2" style="margin-top:4px"><button type="button" class="btn-add" style="margin:0;background:var(--bad-bg);color:#fb7185" onclick="clearCustomMonth()">مسح</button><button type="button" class="btn-add" style="margin:0;background:var(--surface-2);color:var(--text)" onclick="closeCustomPicker()">إلغاء</button></div>`;
   }
-
-  function shiftMpYear(delta, selY, selM) {
-    mpYear += delta;
-    renderCustomMonthGrid(selY, selM);
-  }
-
-  function pickCustomMonth(y, m) {
-    if (!activeMonthInput) return;
-    activeMonthInput.value = y + '-' + String(m).padStart(2, '0');
-    activeMonthInput.dispatchEvent(new Event('change', { bubbles: true }));
-    closeCustomPicker();
-  }
-
-  function clearCustomMonth() {
-    if (!activeMonthInput) return;
-    activeMonthInput.value = '';
-    activeMonthInput.dispatchEvent(new Event('change', { bubbles: true }));
-    closeCustomPicker();
-  }
-
+  function shiftMpYear(delta, selY, selM) { mpYear += delta; renderCustomMonthGrid(selY, selM); }
+  function pickCustomMonth(y, m) { if (!activeMonthInput) return; activeMonthInput.value = y + '-' + String(m).padStart(2, '0'); activeMonthInput.dispatchEvent(new Event('change', { bubbles: true })); closeCustomPicker(); }
+  function clearCustomMonth() { if (!activeMonthInput) return; activeMonthInput.value = ''; activeMonthInput.dispatchEvent(new Event('change', { bubbles: true })); closeCustomPicker(); }
   document.addEventListener('click', function(e) {
     const inp = e.target.closest('input[type="month"]');
     if (!inp) return;
-    e.preventDefault();
-    inp.blur();
-    openCustomMonthPicker(inp);
+    e.preventDefault(); inp.blur(); openCustomMonthPicker(inp);
   }, true);
 
   render();
