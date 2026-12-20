@@ -165,6 +165,29 @@
     .lock-box h2 { font-size: 1.1rem; margin-bottom: 6px; }
     .lock-box p { font-size: 0.72rem; color: var(--muted); margin-bottom: 14px; }
     .pin-input { text-align: center; font-size: 1.4rem; letter-spacing: 8px; padding: 12px; }
+
+    /* التقويم البصري */
+    .view-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .cal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 10px; margin-bottom: 12px; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.62rem; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-day {
+      aspect-ratio: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer; position: relative; gap: 3px;
+    }
+    .cal-day.empty-day { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.today { border-color: var(--pri); box-shadow: 0 0 0 1px var(--pri); }
+    .cal-day.selected { background: rgba(99,102,241,0.18); border-color: #818cf8; }
+    .cal-dots { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; }
+    .cal-dot.ok { background: #10b981; }
+    .cal-dot.bad { background: #f43f5e; }
+    .cal-dot.warn { background: #f59e0b; }
+    .cal-dot.payout { background: #eab308; box-shadow: 0 0 4px #eab308; }
+    .cal-legend { display: flex; justify-content: space-around; font-size: 0.6rem; color: var(--muted); margin-top: 8px; flex-wrap: wrap; gap: 6px; }
+    .cal-legend span { display: flex; align-items: center; gap: 3px; }
+    .cal-day-detail { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -393,6 +416,8 @@
   let curTab = 'all';
   let typeFilter = 'all'; // 'all' | 'gam' | 'inst' | 'archive'
   let sortMode = 'day'; // 'day' | 'high' | 'low'
+  let viewMode = 'table'; // 'table' | 'cal'
+  let selectedCalDay = new Date().getDate();
   let curDate = new Date(); curDate.setDate(1);
   let activeModal = null;
   let editMode = false;
@@ -449,6 +474,66 @@
 
   function setTypeFilter(f) { typeFilter = f; render(); }
   function setSortMode(m) { sortMode = m; render(); }
+  function setViewMode(m) { viewMode = m; render(); }
+  function selectCalDay(d) { selectedCalDay = d; render(); }
+
+  function buildCalendarHtml(arr, mk) {
+    const year = curDate.getFullYear(), month = curDate.getMonth();
+    const firstDay = new Date(year, month, 1).getDay(); // 0 = الأحد
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const today = new Date();
+    const isThisMonth = (today.getFullYear() === year && today.getMonth() === month);
+    const td = today.getDate();
+
+    const dayMap = {};
+    arr.forEach(x => {
+      if (!isActiveInMonth(x, mk)) return;
+      const d = Math.min(daysInMonth, Math.max(1, Number(x.day) || 1));
+      if (!dayMap[d]) dayMap[d] = [];
+      dayMap[d].push(x);
+    });
+
+    const weekNames = ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+    let html = `<div class="cal-box"><div class="cal-weekdays">${weekNames.map(w => `<div>${w}</div>`).join('')}</div><div class="cal-grid">`;
+    for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty-day"></div>`;
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const items = dayMap[d] || [];
+      const dots = items.map(x => {
+        if (x._list === 'gam' && x.payoutMonth === mk && d === (Number(x.day)||1)) return `<span class="cal-dot payout"></span>`;
+        if (x.paid && x.paid[mk]) return `<span class="cal-dot ok"></span>`;
+        if (isThisMonth && d < td) return `<span class="cal-dot bad"></span>`;
+        return `<span class="cal-dot warn"></span>`;
+      }).join('');
+      const cls = `cal-day ${(isThisMonth && d === td) ? 'today' : ''} ${selectedCalDay === d ? 'selected' : ''}`;
+      html += `<div class="${cls}" onclick="selectCalDay(${d})"><span>${d}</span><div class="cal-dots">${dots}</div></div>`;
+    }
+
+    html += `</div>
+      <div class="cal-legend">
+        <span><i class="cal-dot ok"></i>مدفوع</span>
+        <span><i class="cal-dot warn"></i>قادم</span>
+        <span><i class="cal-dot bad"></i>متأخر</span>
+        <span><i class="cal-dot payout"></i>قبض جمعية</span>
+      </div>`;
+
+    const selItems = dayMap[selectedCalDay] || [];
+    html += `<div class="cal-day-detail"><b style="font-size:0.72rem;display:block;margin-bottom:6px">التزامات يوم ${selectedCalDay} ${monthsAr[month]}:</b>`;
+    if (!selItems.length) {
+      html += `<div style="font-size:0.68rem;color:var(--muted)">لا توجد التزامات مسجلة في هذا اليوم ✓</div>`;
+    } else {
+      selItems.forEach(x => {
+        const isP = x.paid && x.paid[mk];
+        html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--border);font-size:0.7rem" onclick="openModal('${x._list}', ${x.id})">
+          <span><b>${x.name}</b> <small style="color:var(--muted)">(${fmt(x.amt)})</small></span>
+          <button class="mini-btn ${isP?'mini-ok':''}" style="${isP?'':'background:var(--surface-2);color:var(--text)'}" onclick="event.stopPropagation();quickPay('${x._list}', ${x.id})">${isP?'✓ مدفوع':'سداد'}</button>
+        </div>`;
+      });
+    }
+    html += `</div></div>`;
+    return html;
+  }
+
   function togglePayoutField() {
     const sel = document.getElementById('f_kind');
     const wrap = document.getElementById('payoutWrap');
@@ -1034,7 +1119,11 @@
           <input id="f_note" placeholder="ملاحظة / رقم إنستاباي أو محفظة (اختياري)">
           <button class="btn-add" onclick="addCombinedItem()">+ إضافة</button>
         </div>
-        <div class="section-title"><span>جدول التزاماتي (${arr.length})</span></div>
+        <div class="section-title"><span>التزاماتي (${arr.length})</span></div>
+        <div class="view-toggle">
+          <button class="f-btn ${viewMode==='table'?'active':''}" onclick="setViewMode('table')">📋 عرض الجدول</button>
+          <button class="f-btn ${viewMode==='cal'?'active':''}" onclick="setViewMode('cal')">📅 عرض التقويم</button>
+        </div>
         <div class="filter-row">
           <button class="f-btn ${typeFilter==='all'?'active':''}" onclick="setTypeFilter('all')">الكل (${activeCount})</button>
           <button class="f-btn ${typeFilter==='gam'?'active':''}" onclick="setTypeFilter('gam')">جمعيات</button>
@@ -1049,7 +1138,7 @@
             <option value="low" ${sortMode==='low'?'selected':''}>الأصغر مبلغاً</option>
           </select>
         </div>
-        <div class="table-wrap"><table><thead><tr><th style="text-align:right">البند</th><th>القسط</th><th>اليوم</th><th>سداد سريع</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        ${viewMode === 'cal' ? buildCalendarHtml(arr, mk) : `<div class="table-wrap"><table><thead><tr><th style="text-align:right">البند</th><th>القسط</th><th>اليوم</th><th>سداد سريع</th></tr></thead><tbody>${rows}</tbody></table></div>`}`;
     } else if (curTab === 'debt') {
       const arr = data.debt.filter(matchSearch);
       let rows = arr.length ? '' : `<tr><td colspan="4" class="empty">لا توجد ديون مطابقة</td></tr>`;
