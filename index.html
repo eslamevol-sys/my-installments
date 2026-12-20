@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #070b14; --surface: #0f172a; --surface-2: #1a243a;
@@ -74,14 +75,7 @@
     }
 
     .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .wallets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 7px; margin-bottom: 10px; }
     .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 11px; display: flex; align-items: center; gap: 8px; }
-    .wallet-tile {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 9px 8px;
-      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; cursor: pointer;
-    }
-    .wallet-tile small { color: var(--muted); font-size: 0.64rem; font-weight: 700; }
-    .wallet-tile b { font-size: 0.82rem; font-weight: 800; }
     .stat-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-weight: bold; flex-shrink: 0; font-size: 0.85rem; }
     .stat-icon.bad { background: var(--bad-bg); color: var(--bad); }
     .stat-icon.ok { background: var(--ok-bg); color: var(--ok); }
@@ -191,6 +185,65 @@
     .t-pill.active.inc { background: rgba(16,185,129,0.2); border-color: #10b981; color: #34d399; }
     .t-pill.active.trf { background: rgba(56,189,248,0.2); border-color: #38bdf8; color: #38bdf8; }
 
+    /* شاشة الاختيار العصرية المضيئة (بديل القائمة البيضاء للأندرويد) */
+    .custom-picker-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      z-index: 9999; display: none; align-items: flex-end; justify-content: center;
+      animation: fadeIn 0.2s ease;
+    }
+    .custom-picker-backdrop.show { display: flex; }
+    .custom-picker-sheet {
+      width: 100%; max-width: 540px;
+      background: linear-gradient(160deg, #161f38 0%, #0b1120 100%);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      border-bottom: none; border-radius: 26px 26px 0 0;
+      padding: 14px 16px 28px;
+      box-shadow: 0 -10px 45px rgba(99, 102, 241, 0.28);
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .custom-picker-sheet::before {
+      content: ''; display: block; width: 44px; height: 4px;
+      background: rgba(129, 140, 248, 0.55); border-radius: 99px;
+      margin: 0 auto 12px;
+    }
+    .cp-title {
+      font-family: 'Cairo', sans-serif !important;
+      font-size: 0.98rem; font-weight: 800; color: #e0e7ff;
+      text-align: center; margin-bottom: 12px;
+      text-shadow: 0 0 12px rgba(129, 140, 248, 0.45);
+    }
+    .cp-list { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto; }
+    .cp-item {
+      font-family: 'Cairo', sans-serif !important;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 15px; border-radius: 15px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #f8fafc; font-size: 0.96rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .cp-item:active { transform: scale(0.98); }
+    .cp-item.selected {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(16, 185, 129, 0.14));
+      border-color: #818cf8;
+      box-shadow: 0 0 16px rgba(99, 102, 241, 0.35), inset 0 0 10px rgba(129, 140, 248, 0.15);
+      color: #fff;
+    }
+    .cp-item.glow-warn.selected { border-color: #f59e0b; box-shadow: 0 0 16px rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.16); }
+    .cp-item.glow-bad.selected  { border-color: #f43f5e; box-shadow: 0 0 16px rgba(244, 63, 94, 0.35);  background: rgba(244, 63, 94, 0.16); }
+    .cp-item.glow-ok.selected   { border-color: #10b981; box-shadow: 0 0 16px rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.16); }
+    .cp-item.glow-info.selected { border-color: #38bdf8; box-shadow: 0 0 16px rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.16); }
+    .cp-dot {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid rgba(148, 163, 184, 0.5);
+      display: grid; place-items: center; font-size: 0.72rem;
+    }
+    .cp-item.selected .cp-dot {
+      border-color: #fff; background: #6366f1; color: #fff;
+      box-shadow: 0 0 10px rgba(129, 140, 248, 0.8);
+    }
+
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .modal-head h2 { font-size: 0.92rem; font-weight: 800; }
     .close-btn { background: var(--surface-2); color: var(--text); border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; flex-shrink: 0; }
@@ -208,12 +261,6 @@
     .cat-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .cat-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); padding: 5px 9px; border-radius: 99px; font-size: 0.68rem; font-weight: 700; }
     .cat-chip button { background: none; border: none; color: #f43f5e; font-weight: 800; cursor: pointer; font-size: 0.72rem; }
-
-    .acc-manage-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; margin-top: 6px; font-size: 0.74rem;
-    }
 
     .undo-bar {
       position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
@@ -320,6 +367,13 @@
     </div>
   </div>
 
+  <div class="custom-picker-backdrop" id="cpBackdrop" onclick="if(event.target===this) closeCustomPicker()">
+    <div class="custom-picker-sheet">
+      <div class="cp-title" id="cpTitle">اختر</div>
+      <div class="cp-list" id="cpList"></div>
+    </div>
+  </div>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -356,7 +410,6 @@
         other: payload.other || [],
         contacts: payload.contacts || [],
         wallets: payload.wallets || { cash: 0, bank: 0, mobile: 0 },
-        accounts: payload.accounts || window.DEFAULT_ACCOUNTS,
         tx: payload.tx || [],
         cats: payload.cats || window.DEFAULT_CATS,
         updatedAt: Date.now()
@@ -398,16 +451,9 @@
     exp: ['أكل وشرب', 'مواصلات', 'فواتير وشحن', 'شخصي ومشتريات', 'صحة وعلاج', 'أخرى'],
     inc: ['مرتب / شغل', 'قبض جمعية', 'شغل إضافي', 'أخرى']
   };
-  window.DEFAULT_ACCOUNTS = [
-    { key: 'cash', name: 'كاش', icon: '💵' },
-    { key: 'bank', name: 'إنستاباي / بنك', icon: '🏦' },
-    { key: 'mobile', name: 'محفظة هاتف', icon: '📱' }
-  ];
-
   let data = {
     gam: [], inst: [], debt: [], other: [], contacts: [],
     wallets: { cash: 0, bank: 0, mobile: 0 },
-    accounts: JSON.parse(JSON.stringify(window.DEFAULT_ACCOUNTS)),
     tx: [],
     cats: JSON.parse(JSON.stringify(window.DEFAULT_CATS))
   };
@@ -419,29 +465,9 @@
     data.other = Array.isArray(raw.other) ? raw.other : [];
     data.contacts = Array.isArray(raw.contacts) ? raw.contacts : [];
     data.wallets = raw.wallets || { cash: 0, bank: 0, mobile: 0 };
-    data.accounts = (Array.isArray(raw.accounts) && raw.accounts.length) ? raw.accounts : JSON.parse(JSON.stringify(window.DEFAULT_ACCOUNTS));
     data.tx = Array.isArray(raw.tx) ? raw.tx : [];
     if (raw.cats && Array.isArray(raw.cats.exp) && Array.isArray(raw.cats.inc)) data.cats = raw.cats;
   } catch (e) {}
-
-  function ensureAccounts() {
-    if (!Array.isArray(data.accounts) || !data.accounts.length) {
-      data.accounts = JSON.parse(JSON.stringify(window.DEFAULT_ACCOUNTS));
-    }
-    if (!data.wallets || typeof data.wallets !== 'object') data.wallets = {};
-    data.accounts.forEach(a => {
-      if (data.wallets[a.key] === undefined) data.wallets[a.key] = 0;
-    });
-  }
-  function getAccName(key) {
-    ensureAccounts();
-    const f = data.accounts.find(a => a.key === key);
-    return f ? f.name : key;
-  }
-  function getAccOptionsHtml(sel) {
-    ensureAccounts();
-    return data.accounts.map(a => `<option value="${a.key}" ${sel===a.key?'selected':''}>${a.icon || '💳'} ${a.name}</option>`).join('');
-  }
 
   let undoSnapshot = null;
   let undoTimer = null;
@@ -516,14 +542,12 @@
     data.other = Array.isArray(remote.other) ? remote.other : [];
     data.contacts = Array.isArray(remote.contacts) ? remote.contacts : [];
     data.wallets = remote.wallets || { cash: 0, bank: 0, mobile: 0 };
-    data.accounts = (Array.isArray(remote.accounts) && remote.accounts.length) ? remote.accounts : JSON.parse(JSON.stringify(window.DEFAULT_ACCOUNTS));
     data.tx = Array.isArray(remote.tx) ? remote.tx : [];
     if (remote.cats && Array.isArray(remote.cats.exp) && Array.isArray(remote.cats.inc)) data.cats = remote.cats;
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
     render();
     if (activeModal && activeModal.type === 'item') renderModal();
     if (activeModal && activeModal.type === 'cats') openCatsModal();
-    if (activeModal && activeModal.type === 'accs') openAccountsModal();
     checkAndPushNotif();
   };
 
@@ -626,81 +650,6 @@
     render();
   }
 
-  /* إدارة الحسابات والمحافظ */
-  function openAccountsModal() {
-    ensureAccounts();
-    activeModal = { type: 'accs' };
-    document.getElementById('detailModal').classList.add('show');
-    document.getElementById('mTitle').textContent = '⚙️ إدارة الحسابات والمحافظ';
-
-    const listHtml = data.accounts.map((a, i) => `
-      <div class="acc-manage-row">
-        <div><b>${a.icon || '💳'} ${a.name}</b><br><small style="color:var(--muted)">الرصيد: ${fmt(data.wallets[a.key] || 0)}</small></div>
-        <div style="display:flex;gap:4px">
-          <button class="mini-btn mini-pri" onclick="editAccountBal('${a.key}')">رصيد</button>
-          <button class="mini-btn mini-del" onclick="delAccount(${i})">حذف</button>
-        </div>
-      </div>`).join('');
-
-    document.getElementById('mBody').innerHTML = `
-      <div class="pay-box" style="background:rgba(255,255,255,0.03)">
-        <b style="font-size:0.78rem">➕ إضافة حساب / فيزا / محفظة جديدة</b>
-        <div class="grid-2">
-          <div>
-            <label class="field-lbl">الاسم</label>
-            <input id="new_acc_name" placeholder="مثال: فيزا CIB أو فودافون كاش">
-          </div>
-          <div>
-            <label class="field-lbl">النوع (أيقونة)</label>
-            <select id="new_acc_icon">
-              <option value="💳">💳 فيزا / كارت</option>
-              <option value="🏦">🏦 حساب بنكي / إنستاباي</option>
-              <option value="📱">📱 محفظة هاتف</option>
-              <option value="💵">💵 كاش</option>
-              <option value="🪙">🪙 ادخار / حصالة</option>
-            </select>
-          </div>
-        </div>
-        <label class="field-lbl">الرصيد الحالي</label>
-        <input id="new_acc_bal" type="number" placeholder="0">
-        <button class="btn-add ok" onclick="addAccount()">+ حفظ الحساب الجديد</button>
-      </div>
-      <div class="pay-box" style="background:rgba(255,255,255,0.03)">
-        <b style="font-size:0.76rem">الحسابات الحالية (${data.accounts.length})</b>
-        ${listHtml}
-      </div>`;
-  }
-
-  function addAccount() {
-    ensureAccounts();
-    const nm = document.getElementById('new_acc_name').value.trim();
-    const icon = document.getElementById('new_acc_icon').value;
-    const bal = Number(document.getElementById('new_acc_bal').value) || 0;
-    if (!nm) return alert('اكتب اسم الحساب أو المحفظة');
-    const key = 'acc_' + Date.now();
-    data.accounts.push({ key, name: nm, icon });
-    data.wallets[key] = bal;
-    save();
-    openAccountsModal();
-  }
-
-  function editAccountBal(key) {
-    setWalletBalance(key);
-    openAccountsModal();
-  }
-
-  function delAccount(idx) {
-    ensureAccounts();
-    if (data.accounts.length <= 1) return alert('لازم يكون في حساب واحد على الأقل.');
-    const acc = data.accounts[idx];
-    if (!confirm('حذف الحساب "' + acc.name + '"؟ (الفلوس اللي فيه هتتشال من الإجمالي)')) return;
-    pushUndo('تم حذف حساب: ' + acc.name);
-    delete data.wallets[acc.key];
-    data.accounts.splice(idx, 1);
-    save();
-    openAccountsModal();
-  }
-
   function openCatsModal() {
     activeModal = { type: 'cats' };
     document.getElementById('detailModal').classList.add('show');
@@ -712,7 +661,7 @@
     `).join('');
 
     document.getElementById('mBody').innerHTML = `
-      <div class="pay-box" style="background:rgba(255,255,255,0.03)">
+      <div class="pay-box">
         <b style="font-size:0.78rem">إضافة بند جديد</b>
         <div class="grid-2">
           <select id="new_cat_type">
@@ -723,11 +672,11 @@
         </div>
         <button class="btn-add" onclick="addCat()">+ إضافة البند</button>
       </div>
-      <div class="pay-box" style="background:rgba(255,255,255,0.03)">
+      <div class="pay-box">
         <b style="font-size:0.76rem;color:#f43f5e">🔴 بنود المصروف (${expList.length})</b>
         <div class="cat-list">${makeChips('exp', expList)}</div>
       </div>
-      <div class="pay-box" style="background:rgba(255,255,255,0.03)">
+      <div class="pay-box">
         <b style="font-size:0.76rem;color:#10b981">🟢 بنود الدخل (${incList.length})</b>
         <div class="cat-list">${makeChips('inc', incList)}</div>
       </div>
@@ -910,7 +859,6 @@
         data.other = Array.isArray(parsed.other) ? parsed.other : [];
         data.contacts = Array.isArray(parsed.contacts) ? parsed.contacts : [];
         data.wallets = parsed.wallets || { cash: 0, bank: 0, mobile: 0 };
-        data.accounts = (Array.isArray(parsed.accounts) && parsed.accounts.length) ? parsed.accounts : JSON.parse(JSON.stringify(window.DEFAULT_ACCOUNTS));
         data.tx = Array.isArray(parsed.tx) ? parsed.tx : [];
         if (parsed.cats && Array.isArray(parsed.cats.exp) && Array.isArray(parsed.cats.inc)) data.cats = parsed.cats;
         save();
@@ -1026,20 +974,21 @@
     save();
   }
   function setWalletBalance(key) {
-    ensureAccounts();
-    const cur = Number(data.wallets[key] || 0);
-    const val = prompt('اكتب الرصيد الحالي في ' + getAccName(key) + ':', cur);
+    const names = { cash: 'الكاش', bank: 'إنستاباي / البنك', mobile: 'محفظة الهاتف' };
+    const cur = Number((data.wallets && data.wallets[key]) || 0);
+    const val = prompt('اكتب الرصيد الحالي في ' + names[key] + ':', cur);
     if (val === null) return;
+    if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
     data.wallets[key] = Number(val) || 0;
     save();
   }
   function addTx() {
-    ensureAccounts();
     const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
     const type = g('tx_type');
     const amt = Number(g('tx_amt'));
     const note = g('tx_note');
     if (!amt || amt <= 0) return alert('اكتب مبلغ صحيح');
+    if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
     if (!Array.isArray(data.tx)) data.tx = [];
 
     if (type === 'trf') {
@@ -1065,10 +1014,10 @@
     save();
   }
   function delTx(id) {
-    ensureAccounts();
     const it = (data.tx || []).find(x => x.id === id);
     if (!it) return;
     pushUndo('تم حذف حركة: ' + it.cat);
+    if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
     if (it.type === 'trf') {
       data.wallets[it.acc] = Number(data.wallets[it.acc] || 0) + Number(it.amt || 0);
       data.wallets[it.toAcc] = Number(data.wallets[it.toAcc] || 0) - Number(it.amt || 0);
@@ -1094,7 +1043,6 @@
   }
 
   function openEditTx(id) {
-    ensureAccounts();
     const it = (data.tx || []).find(x => x.id === id);
     if (!it) return;
     editTxTypeCur = it.type || 'exp';
@@ -1104,6 +1052,10 @@
 
     const expOpts = ((data.cats && data.cats.exp) || []).map(c => `<option value="${c}" ${it.cat===c?'selected':''}>${c}</option>`).join('');
     const incOpts = ((data.cats && data.cats.inc) || []).map(c => `<option value="${c}" ${it.cat===c?'selected':''}>${c}</option>`).join('');
+    const accOpts = sel => `
+      <option value="cash" ${sel==='cash'?'selected':''}>💵 كاش</option>
+      <option value="bank" ${sel==='bank'?'selected':''}>🏦 إنستاباي / بنك</option>
+      <option value="mobile" ${sel==='mobile'?'selected':''}>📱 محفظة هاتف</option>`;
 
     document.getElementById('mBody').innerHTML = `
       <input type="hidden" id="etx_type" value="${editTxTypeCur}">
@@ -1124,17 +1076,17 @@
           </div>
           <div>
             <label class="field-lbl">الحساب</label>
-            <select id="etx_acc">${getAccOptionsHtml(it.acc)}</select>
+            <select id="etx_acc">${accOpts(it.acc)}</select>
           </div>
         </div>
         <div id="etx_trf_wrap" style="display:${editTxTypeCur==='trf'?'grid':'none'}" class="grid-2">
           <div>
             <label class="field-lbl">من حساب</label>
-            <select id="etx_from">${getAccOptionsHtml(it.acc)}</select>
+            <select id="etx_from">${accOpts(it.acc)}</select>
           </div>
           <div>
             <label class="field-lbl">إلى حساب</label>
-            <select id="etx_to">${getAccOptionsHtml(it.toAcc || (data.accounts[0] && data.accounts[0].key))}</select>
+            <select id="etx_to">${accOpts(it.toAcc || 'cash')}</select>
           </div>
         </div>
         <div class="grid-2">
@@ -1152,7 +1104,6 @@
   }
 
   function saveTxEdit(id) {
-    ensureAccounts();
     const idx = (data.tx || []).findIndex(x => x.id === id);
     if (idx === -1) return;
     const old = data.tx[idx];
@@ -1161,6 +1112,8 @@
     const date = document.getElementById('etx_date').value || old.date;
     const note = document.getElementById('etx_note').value.trim();
     if (!amt || amt <= 0) return alert('اكتب مبلغ صحيح');
+
+    if (!data.wallets) data.wallets = { cash: 0, bank: 0, mobile: 0 };
 
     if (old.type === 'trf') {
       data.wallets[old.acc] = Number(data.wallets[old.acc] || 0) + Number(old.amt || 0);
@@ -1443,7 +1396,6 @@
   }
 
   function render() {
-    ensureAccounts();
     document.getElementById('monthLabel').textContent = monthsAr[curDate.getMonth()] + ' ' + curDate.getFullYear();
     const mk = mKey();
     const prevMk = addMonthsToKey(mk, -1);
@@ -1526,7 +1478,8 @@
     const searchHtml = `<input id="searchBox" class="search-input" placeholder="🔍 بحث سريع بالاسم أو الملاحظة..." value="${searchQuery}" oninput="onSearchInput(this.value)">`;
 
     if (curTab === 'wallet') {
-      const totalLiquid = data.accounts.reduce((sum, a) => sum + Number(data.wallets[a.key] || 0), 0);
+      const w = data.wallets || { cash: 0, bank: 0, mobile: 0 };
+      const totalLiquid = Number(w.cash || 0) + Number(w.bank || 0) + Number(w.mobile || 0);
       const netAfterDue = totalLiquid - rem;
       const monthTxAll = (data.tx || []).filter(t => t.month === mk);
       let mExp = 0, mInc = 0;
@@ -1540,12 +1493,7 @@
         }
       });
 
-      const walletTilesHtml = data.accounts.map(a => `
-        <div class="wallet-tile" onclick="setWalletBalance('${a.key}')">
-          <small>${a.icon || '💳'} ${a.name}</small>
-          <b>${fmt(data.wallets[a.key] || 0)}</b>
-        </div>`).join('');
-
+      const accLabel = { cash: 'كاش', bank: 'إنستاباي/بنك', mobile: 'محفظة' };
       const catListSorted = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       let distHtml = '';
       if (catListSorted.length > 0) {
@@ -1571,7 +1519,7 @@
       filteredTx.forEach(t => {
         if (t.type === 'trf') {
           rows += `<tr>
-            <td style="text-align:right"><span class="badge info">تحويل</span> <b>${getAccName(t.acc)} ← ${getAccName(t.toAcc)}</b>${t.note ? `<br><small style="color:var(--muted)">${t.note}</small>` : ''}</td>
+            <td style="text-align:right"><span class="badge info">تحويل</span> <b>${accLabel[t.acc] || t.acc} ← ${accLabel[t.toAcc] || t.toAcc}</b>${t.note ? `<br><small style="color:var(--muted)">${t.note}</small>` : ''}</td>
             <td><b style="color:#38bdf8">${fmt(t.amt)}</b></td>
             <td><small style="color:var(--muted)">${t.date}</small></td>
             <td>
@@ -1585,7 +1533,7 @@
           rows += `<tr>
             <td style="text-align:right"><b>${t.cat}</b>${t.note ? `<br><small style="color:var(--muted)">${t.note}</small>` : ''}</td>
             <td><b style="color:${t.type==='exp'?'#f43f5e':'#10b981'}">${t.type==='exp'?'-':'+'}${fmt(t.amt)}</b></td>
-            <td><small>${getAccName(t.acc)}</small><br><small style="color:var(--muted)">${t.date}</small></td>
+            <td><small>${accLabel[t.acc] || t.acc}</small><br><small style="color:var(--muted)">${t.date}</small></td>
             <td>
               <div style="display:flex;gap:4px;justify-content:center">
                 <button class="mini-btn mini-pri" onclick="openEditTx(${t.id})">✏️</button>
@@ -1599,22 +1547,39 @@
       const catOptions = ((data.cats && data.cats[curTxType === 'inc' ? 'inc' : 'exp']) || []).map(nm => `<option value="${nm}">${nm}</option>`).join('');
       const txFieldsHtml = curTxType === 'trf' ? `
         <div class="grid-2">
-          <div><label class="field-lbl">من حساب</label><select id="tx_from">${getAccOptionsHtml(data.accounts[1] ? data.accounts[1].key : data.accounts[0].key)}</select></div>
-          <div><label class="field-lbl">إلى حساب</label><select id="tx_to">${getAccOptionsHtml(data.accounts[0].key)}</select></div>
+          <div><label class="field-lbl">من حساب</label>
+            <select id="tx_from">
+              <option value="cash">💵 كاش</option>
+              <option value="bank" selected>🏦 إنستاباي / بنك</option>
+              <option value="mobile">📱 محفظة هاتف</option>
+            </select>
+          </div>
+          <div><label class="field-lbl">إلى حساب</label>
+            <select id="tx_to">
+              <option value="cash" selected>💵 كاش</option>
+              <option value="bank">🏦 إنستاباي / بنك</option>
+              <option value="mobile">📱 محفظة هاتف</option>
+            </select>
+          </div>
         </div>` : `
         <div class="grid-2">
           <select id="tx_cat">${catOptions}</select>
-          <select id="tx_acc">${getAccOptionsHtml()}</select>
+          <select id="tx_acc">
+            <option value="cash">💵 كاش</option>
+            <option value="bank">🏦 إنستاباي / بنك</option>
+            <option value="mobile">📱 محفظة هاتف</option>
+          </select>
         </div>`;
 
       c.innerHTML = `
-        <div class="section-title">
-          <span>💰 فلوسي وحساباتي (${data.accounts.length})</span>
-          <button class="mini-btn mini-pri" onclick="openAccountsModal()">⚙️ تعديل الحسابات</button>
+        <div class="section-title"><span>💰 فلوسي الموجودة الآن</span><small style="color:var(--muted)">اضغط للتعديل</small></div>
+        <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+          <div class="stat-card" style="cursor:pointer;flex-direction:column;text-align:center;gap:3px" onclick="setWalletBalance('cash')"><small>💵 كاش</small><b>${fmt(w.cash)}</b></div>
+          <div class="stat-card" style="cursor:pointer;flex-direction:column;text-align:center;gap:3px" onclick="setWalletBalance('bank')"><small>🏦 إنستاباي</small><b>${fmt(w.bank)}</b></div>
+          <div class="stat-card" style="cursor:pointer;flex-direction:column;text-align:center;gap:3px" onclick="setWalletBalance('mobile')"><small>📱 محفظة</small><b>${fmt(w.mobile)}</b></div>
         </div>
-        <div class="wallets-grid">${walletTilesHtml}</div>
         <div class="stats-row">
-          <div class="stat-card"><div class="stat-icon ok">∑</div><div class="stat-info"><small>إجمالي كل اللي معايا</small><b>${fmt(totalLiquid)}</b></div></div>
+          <div class="stat-card"><div class="stat-icon ok">∑</div><div class="stat-info"><small>إجمالي السيولة</small><b>${fmt(totalLiquid)}</b></div></div>
           <div class="stat-card"><div class="stat-icon ${netAfterDue>=0?'ok':'bad'}">⚖</div><div class="stat-info"><small>الصافي بعد الأقساط</small><b style="color:${netAfterDue>=0?'#10b981':'#f43f5e'}">${fmt(netAfterDue)}</b></div></div>
         </div>
         <div class="section-title">
@@ -1815,6 +1780,50 @@
         <div style="margin-bottom:8px">${searchHtml}</div>
         <div class="table-wrap"><table><thead><tr><th style="text-align:right">الاسم</th><th>إجراء</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }
+  }
+
+  // تحويل أي <select> تلقائياً إلى شاشة اختيار عصرية مضيئة (بديل القائمة البيضاء للأندرويد)
+  let activeSelectEl = null;
+  function closeCustomPicker() {
+    document.getElementById('cpBackdrop').classList.remove('show');
+    activeSelectEl = null;
+  }
+  function getGlowClass(txt) {
+    if (txt.includes('جمعية') || txt.includes('محفظة')) return 'glow-warn';
+    if (txt.includes('عليّ') || txt.includes('مصروف')) return 'glow-bad';
+    if (txt.includes('لي') || txt.includes('دخل')) return 'glow-ok';
+    if (txt.includes('تحويل') || txt.includes('إنستاباي')) return 'glow-info';
+    return '';
+  }
+  document.addEventListener('mousedown', function(e) {
+    const sel = e.target.closest('select');
+    if (!sel) return;
+    e.preventDefault();
+    sel.blur();
+    activeSelectEl = sel;
+
+    const listEl = document.getElementById('cpList');
+    const titleEl = document.getElementById('cpTitle');
+    const lbl = sel.previousElementSibling && sel.previousElementSibling.tagName === 'LABEL'
+      ? sel.previousElementSibling.textContent : 'اختر من القائمة';
+    titleEl.textContent = '✨ ' + lbl;
+
+    listEl.innerHTML = Array.from(sel.options).map((opt, idx) => {
+      const isSel = idx === sel.selectedIndex;
+      const gCls = getGlowClass(opt.text);
+      return `<div class="cp-item ${gCls} ${isSel ? 'selected' : ''}" onclick="pickCustomOption(${idx})">
+        <span>${opt.text}</span>
+        <span class="cp-dot">${isSel ? '✓' : ''}</span>
+      </div>`;
+    }).join('');
+    document.getElementById('cpBackdrop').classList.add('show');
+  }, true);
+
+  function pickCustomOption(idx) {
+    if (!activeSelectEl) return;
+    activeSelectEl.selectedIndex = idx;
+    activeSelectEl.dispatchEvent(new Event('change', { bubbles: true }));
+    closeCustomPicker();
   }
 
   render();
