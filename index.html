@@ -61,10 +61,28 @@
     }
     .month-pill button:active { transform: scale(0.92); background: var(--pri); color: #fff; }
     .month-pill span {
-      font-size: 0.82rem; font-weight: 700; min-width: 84px; text-align: center; line-height: 1.2;
+      font-size: 0.82rem; font-weight: 700; min-width: 84px; text-align: center; line-height: 1.2; color: var(--text);
     }
     .month-pill.compact button { width: 27px; height: 27px; font-size: 1.08rem; }
-    .month-pill.compact span { min-width: 78px; font-size: 0.78rem; }
+    .month-pill.compact span { min-width: 96px; font-size: 0.8rem; }
+
+    /* إصلاح وضوح كبسولة الشهر داخل الصندوق في الوضعين الليلي والنهاري */
+    .today-spend-card .month-pill,
+    body.light .today-spend-card .month-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .today-spend-card .month-pill button,
+    body.light .today-spend-card .month-pill button {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+    .today-spend-card .month-pill span,
+    body.light .today-spend-card .month-pill span {
+      color: #fff !important;
+      font-family: 'Cairo', sans-serif !important;
+      font-weight: 800;
+    }
 
     .hero {
       background: linear-gradient(135deg, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
