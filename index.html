@@ -34,34 +34,35 @@
     body {
       background: var(--bg);
       color: var(--text); max-width: 540px; margin: 0 auto; padding: 12px 12px 110px; min-height: 100vh;
+      font-size: 16px;
       transition: background 0.25s, color 0.25s;
     }
     .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
-    .app-title h1 { font-size: 1.18rem; font-weight: 700; }
-    .app-title p { font-size: 0.72rem; color: var(--muted); }
+    .app-title h1 { font-size: 1.26rem; font-weight: 700; }
+    .app-title p { font-size: 0.78rem; color: var(--muted); }
     .top-tools { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .icon-btn {
       background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      width: 31px; height: 31px; border-radius: 10px; font-size: 0.85rem; cursor: pointer;
+      width: 32px; height: 32px; border-radius: 10px; font-size: 0.88rem; cursor: pointer;
       display: grid; place-items: center;
     }
     .month-pill { display: flex; align-items: center; gap: 4px; background: var(--surface); border: 1px solid var(--border); padding: 3px 5px; border-radius: 99px; }
-    .month-pill button { background: var(--surface-2); color: var(--text); border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.7rem; }
-    .month-pill span { font-size: 0.8rem; font-weight: 700; min-width: 74px; text-align: center; }
+    .month-pill button { background: var(--surface-2); color: var(--text); border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.72rem; }
+    .month-pill span { font-size: 0.86rem; font-weight: 700; min-width: 78px; text-align: center; }
 
     .hero {
       background: linear-gradient(135deg, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
       border: 1px solid rgba(129,140,248,0.35); border-radius: 20px; padding: 15px; margin-bottom: 10px; color: #fff;
     }
     .hero-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-    .hero-label { font-size: 0.8rem; color: #c7d2fe; }
-    .hero-val { font-family: 'Cairo', sans-serif !important; font-size: 1.65rem; font-weight: 800; color: #fff; }
-    .hero-badge { background: rgba(255,255,255,0.14); padding: 4px 10px; border-radius: 99px; font-size: 0.72rem; font-weight: 700; }
+    .hero-label { font-size: 0.86rem; color: #c7d2fe; }
+    .hero-val { font-family: 'Cairo', sans-serif !important; font-size: 1.75rem; font-weight: 800; color: #fff; }
+    .hero-badge { background: rgba(255,255,255,0.14); padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
     .progress-wrap { background: rgba(255,255,255,0.14); height: 7px; border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
     .progress-bar { background: linear-gradient(90deg, #34d399, #10b981); height: 100%; border-radius: 99px; }
-    .hero-stats { display: flex; justify-content: space-between; font-size: 0.78rem; color: #cbd5e1; margin-bottom: 7px; }
+    .hero-stats { display: flex; justify-content: space-between; font-size: 0.84rem; color: #cbd5e1; margin-bottom: 7px; }
     .hero-actions { display: flex; gap: 6px; }
-    .hero-btn { flex: 1; padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.1); color: #fff; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .hero-btn { flex: 1; padding: 7px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.1); color: #fff; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
 
     .today-spend-card {
       background: linear-gradient(135deg, #064e3b 0%, #0f172a 65%, #1e1b4b 100%);
@@ -70,86 +71,86 @@
       box-shadow: 0 12px 28px rgba(16, 185, 129, 0.14);
     }
     .tsc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .tsc-tag { font-family: 'Cairo', sans-serif !important; font-size: 0.76rem; font-weight: 800; color: #a7f3d0; }
-    .tsc-days { font-size: 0.72rem; background: rgba(255,255,255,0.12); padding: 3px 9px; border-radius: 99px; font-weight: 700; }
-    .tsc-main { font-family: 'Cairo', sans-serif !important; font-size: 2.05rem; font-weight: 800; line-height: 1.2; margin: 4px 0 8px; }
-    .tsc-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 0.76rem; color: #e2e8f0; flex-wrap: wrap; }
+    .tsc-tag { font-family: 'Cairo', sans-serif !important; font-size: 0.82rem; font-weight: 800; color: #a7f3d0; }
+    .tsc-days { font-size: 0.78rem; background: rgba(255,255,255,0.12); padding: 3px 9px; border-radius: 99px; font-weight: 700; }
+    .tsc-main { font-family: 'Cairo', sans-serif !important; font-size: 2.15rem; font-weight: 800; line-height: 1.2; margin: 4px 0 8px; }
+    .tsc-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; color: #e2e8f0; flex-wrap: wrap; }
     .tsc-sub span { background: rgba(255,255,255,0.08); padding: 4px 8px; border-radius: 9px; }
 
     .leave-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-    .leave-pill { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 6px 9px; font-size: 0.72rem; font-weight: 700; color: var(--muted); flex: 1; min-width: 82px; text-align: center; }
-    .leave-pill b { color: var(--text); font-family: 'Cairo', sans-serif !important; display: block; font-size: 0.88rem; }
+    .leave-pill { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 6px 9px; font-size: 0.78rem; font-weight: 700; color: var(--muted); flex: 1; min-width: 82px; text-align: center; }
+    .leave-pill b { color: var(--text); font-family: 'Cairo', sans-serif !important; display: block; font-size: 0.94rem; }
 
     .work-sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
     .month-stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 9px; cursor: pointer; transition: border-color 0.2s; }
     .month-stat-card.selected { border-color: #818cf8; box-shadow: 0 0 0 1px rgba(129,140,248,0.4); }
-    .msc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .msc-title { font-family: 'Cairo', sans-serif !important; font-size: 0.9rem; font-weight: 800; color: #e0e7ff; }
+    .msc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
+    .msc-title { font-family: 'Cairo', sans-serif !important; font-size: 0.94rem; font-weight: 800; color: #e0e7ff; }
     body.light .msc-title { color: #0f172a; }
-    .msc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; font-size: 0.76rem; }
+    .msc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; font-size: 0.82rem; }
     .msc-box { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; }
-    .msc-box small { color: var(--muted); display: block; font-size: 0.7rem; }
-    .msc-box b { font-family: 'Cairo', sans-serif !important; font-size: 0.88rem; }
+    .msc-box small { color: var(--muted); display: block; font-size: 0.74rem; }
+    .msc-box b { font-family: 'Cairo', sans-serif !important; font-size: 0.94rem; }
 
     .accounts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
     .acc-card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 11px 12px; cursor: pointer; }
     .acc-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
-    .acc-card small { color: var(--muted); font-size: 0.78rem; font-weight: 700; }
-    .acc-card b { font-family: 'Cairo', sans-serif !important; font-size: 0.98rem; font-weight: 800; display: block; }
-    .acc-edit-tag { font-size: 0.66rem; color: #818cf8; background: rgba(99,102,241,0.15); padding: 2px 6px; border-radius: 7px; font-weight: 700; }
+    .acc-card small { color: var(--muted); font-size: 0.84rem; font-weight: 700; }
+    .acc-card b { font-family: 'Cairo', sans-serif !important; font-size: 1.04rem; font-weight: 800; display: block; }
+    .acc-edit-tag { font-size: 0.72rem; color: #818cf8; background: rgba(99,102,241,0.15); padding: 2px 7px; border-radius: 7px; font-weight: 700; }
 
     .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 11px; display: flex; align-items: center; gap: 8px; }
-    .stat-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-weight: bold; flex-shrink: 0; font-size: 0.85rem; }
+    .stat-icon { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-weight: bold; flex-shrink: 0; font-size: 0.9rem; }
     .stat-icon.bad { background: var(--bad-bg); color: var(--bad); }
     .stat-icon.ok { background: var(--ok-bg); color: var(--ok); }
     .stat-icon.warn { background: var(--warn-bg); color: var(--warn); }
-    .stat-info small { color: var(--muted); font-size: 0.72rem; display: block; }
-    .stat-info b { font-family: 'Cairo', sans-serif !important; font-size: 0.88rem; font-weight: 800; }
+    .stat-info small { color: var(--muted); font-size: 0.78rem; display: block; }
+    .stat-info b { font-family: 'Cairo', sans-serif !important; font-size: 0.94rem; font-weight: 800; }
 
-    .section-title { font-size: 0.92rem; font-weight: 700; margin: 12px 2px 7px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .section-title { font-size: 0.98rem; font-weight: 700; margin: 12px 2px 7px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .form-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
-    .field-lbl { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 7px; margin-bottom: -2px; font-weight: 700; }
+    .field-lbl { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 7px; margin-bottom: -2px; font-weight: 700; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    input, select, textarea { width: 100%; padding: 9px 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.88rem; outline: none; }
+    input, select, textarea { width: 100%; padding: 9px 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.94rem; outline: none; }
     .search-input { margin-top: 0; background: var(--surface); }
     .toolbar-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 6px; margin-bottom: 8px; }
-    .sort-select { margin-top: 0; background: var(--surface); font-size: 0.8rem; padding: 8px; }
-    .btn-add { width: 100%; padding: 10px; margin-top: 8px; border: none; border-radius: 11px; background: var(--pri); color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
+    .sort-select { margin-top: 0; background: var(--surface); font-size: 0.86rem; padding: 8px; }
+    .btn-add { width: 100%; padding: 10px; margin-top: 8px; border: none; border-radius: 11px; background: var(--pri); color: #fff; font-weight: 700; font-size: 0.98rem; cursor: pointer; }
     .btn-add.warn { background: var(--warn); color: #070b14; }
     .btn-add.ok { background: var(--ok); color: #fff; }
 
     .filter-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px; }
     .filter-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; }
-    .f-btn { padding: 7px 3px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.7rem; font-weight: 700; cursor: pointer; }
+    .f-btn { padding: 7px 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.76rem; font-weight: 700; cursor: pointer; }
     .f-btn.active { background: var(--pri); color: #fff; border-color: var(--pri); }
 
     .dist-card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 11px 12px; margin-bottom: 12px; }
     .dist-row { margin-bottom: 8px; cursor: pointer; }
     .dist-row:last-child { margin-bottom: 0; }
-    .dist-head { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 3px; }
+    .dist-head { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 3px; }
     .dist-track { height: 7px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
     .dist-fill { height: 100%; background: linear-gradient(90deg, #f43f5e, #fb7185); border-radius: 99px; }
 
     .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; overflow-x: auto; margin-bottom: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: center; }
-    td { padding: 8px 6px; border-top: 1px solid var(--border); vertical-align: middle; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: center; }
+    td { padding: 9px 6px; border-top: 1px solid var(--border); vertical-align: middle; }
     tr.click-row { cursor: pointer; }
-    .badge { display: inline-block; padding: 3px 6px; border-radius: 8px; font-size: 0.68rem; font-weight: 700; white-space: nowrap; }
+    .badge { display: inline-block; padding: 3px 7px; border-radius: 8px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
     .badge.ok { background: var(--ok-bg); color: #10b981; }
     .badge.warn { background: var(--warn-bg); color: #f59e0b; }
     .badge.bad { background: var(--bad-bg); color: #f43f5e; }
     .badge.pri { background: rgba(99,102,241,0.18); color: #818cf8; }
-    .mini-btn { padding: 5px 8px; border-radius: 8px; border: none; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+    .mini-btn { padding: 5px 9px; border-radius: 8px; border: none; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .mini-del { background: var(--bad-bg); color: #f43f5e; }
     .mini-ok { background: var(--ok-bg); color: #10b981; }
     .mini-pri { background: rgba(99,102,241,0.18); color: #818cf8; }
-    .note { background: var(--warn-bg); border: 1px solid rgba(245,158,11,0.3); color: #f59e0b; padding: 8px; border-radius: 11px; font-size: 0.8rem; margin-bottom: 10px; text-align: center; font-weight: 700; }
-    .empty { text-align: center; color: var(--muted); padding: 18px; font-size: 0.86rem; }
+    .note { background: var(--warn-bg); border: 1px solid rgba(245,158,11,0.3); color: #f59e0b; padding: 8px; border-radius: 11px; font-size: 0.86rem; margin-bottom: 10px; text-align: center; font-weight: 700; }
+    .empty { text-align: center; color: var(--muted); padding: 18px; font-size: 0.92rem; }
 
     .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 540px; background: var(--glass); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(6, 1fr); padding: 8px 2px 13px; z-index: 100; }
-    .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.64rem; font-weight: 700; cursor: pointer; }
-    .nav-btn .ico { font-size: 1.05rem; }
+    .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
+    .nav-btn .ico { font-size: 1.08rem; }
     .nav-btn.active { color: #818cf8; }
     .nav-btn.other.active { color: var(--warn); }
 
@@ -158,10 +159,10 @@
     .modal { width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; background: linear-gradient(180deg, #131c31 0%, #0b1120 100%); border: 1px solid rgba(129, 140, 248, 0.35); border-bottom: none; border-radius: 26px 26px 0 0; padding: 12px 16px 28px; }
     .modal::before { content: ''; display: block; width: 42px; height: 4px; background: rgba(129, 140, 248, 0.5); border-radius: 99px; margin: 0 auto 12px; }
     .pro-amt-box { background: linear-gradient(135deg, rgba(99,102,241,0.14), rgba(16,185,129,0.08)); border: 1px solid rgba(129, 140, 248, 0.4); border-radius: 18px; padding: 12px; margin-bottom: 12px; text-align: center; }
-    .pro-amt-box label { font-family: 'Cairo', sans-serif !important; font-size: 0.76rem; color: #c7d2fe; font-weight: 700; display: block; margin-bottom: 4px; }
-    .pro-amt-box input { font-family: 'Cairo', sans-serif !important; background: transparent; border: none; margin: 0; padding: 2px 0; font-size: 2rem; font-weight: 800; text-align: center; color: #fff; }
+    .pro-amt-box label { font-family: 'Cairo', sans-serif !important; font-size: 0.82rem; color: #c7d2fe; font-weight: 700; display: block; margin-bottom: 4px; }
+    .pro-amt-box input { font-family: 'Cairo', sans-serif !important; background: transparent; border: none; margin: 0; padding: 2px 0; font-size: 2.05rem; font-weight: 800; text-align: center; color: #fff; }
     .type-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
-    .t-pill { padding: 9px 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .t-pill { padding: 9px 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-size: 0.86rem; font-weight: 700; cursor: pointer; }
     .t-pill.active.exp { background: rgba(244,63,94,0.2); border-color: #f43f5e; color: #fb7185; }
     .t-pill.active.inc { background: rgba(16,185,129,0.2); border-color: #10b981; color: #34d399; }
     .t-pill.active.trf { background: rgba(56,189,248,0.2); border-color: #38bdf8; color: #38bdf8; }
@@ -170,40 +171,40 @@
     .custom-picker-backdrop.show { display: flex; }
     .custom-picker-sheet { width: 100%; max-width: 540px; background: linear-gradient(160deg, #161f38 0%, #0b1120 100%); border: 1px solid rgba(129, 140, 248, 0.45); border-bottom: none; border-radius: 26px 26px 0 0; padding: 14px 16px 28px; }
     .custom-picker-sheet::before { content: ''; display: block; width: 44px; height: 4px; background: rgba(129, 140, 248, 0.55); border-radius: 99px; margin: 0 auto 12px; }
-    .cp-title { font-family: 'Cairo', sans-serif !important; font-size: 0.98rem; font-weight: 800; color: #e0e7ff; text-align: center; margin-bottom: 12px; }
+    .cp-title { font-family: 'Cairo', sans-serif !important; font-size: 1.02rem; font-weight: 800; color: #e0e7ff; text-align: center; margin-bottom: 12px; }
     .cp-list { display: flex; flex-direction: column; gap: 8px; max-height: 65vh; overflow-y: auto; }
-    .cp-item { font-family: 'Cairo', sans-serif !important; display: flex; align-items: center; justify-content: space-between; padding: 13px 15px; border-radius: 15px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09); color: #f8fafc; font-size: 0.96rem; font-weight: 700; cursor: pointer; }
+    .cp-item { font-family: 'Cairo', sans-serif !important; display: flex; align-items: center; justify-content: space-between; padding: 13px 15px; border-radius: 15px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09); color: #f8fafc; font-size: 1rem; font-weight: 700; cursor: pointer; }
     .cp-item.selected { background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(16, 185, 129, 0.14)); border-color: #818cf8; color: #fff; }
     .cp-item.glow-warn.selected { border-color: #f59e0b; background: rgba(245, 158, 11, 0.16); }
     .cp-item.glow-bad.selected  { border-color: #f43f5e; background: rgba(244, 63, 94, 0.16); }
     .cp-item.glow-ok.selected   { border-color: #10b981; background: rgba(16, 185, 129, 0.16); }
     .cp-item.glow-info.selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.16); }
-    .cp-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(148, 163, 184, 0.5); display: grid; place-items: center; font-size: 0.72rem; }
+    .cp-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(148, 163, 184, 0.5); display: grid; place-items: center; font-size: 0.76rem; }
     .cp-item.selected .cp-dot { border-color: #fff; background: #6366f1; color: #fff; }
 
     .mp-year-row { display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(129, 140, 248, 0.35); border-radius: 16px; padding: 8px 12px; margin-bottom: 12px; }
     .mp-year-row button { background: rgba(99, 102, 241, 0.25); border: 1px solid rgba(129, 140, 248, 0.45); color: #e0e7ff; width: 34px; height: 34px; border-radius: 10px; font-size: 0.9rem; cursor: pointer; }
-    .mp-year-row span { font-family: 'Cairo', sans-serif !important; font-size: 1.1rem; font-weight: 800; color: #fff; }
+    .mp-year-row span { font-family: 'Cairo', sans-serif !important; font-size: 1.12rem; font-weight: 800; color: #fff; }
     .mp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .mp-cell { font-family: 'Cairo', sans-serif !important; padding: 12px 6px; border-radius: 14px; text-align: center; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09); color: #e2e8f0; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+    .mp-cell { font-family: 'Cairo', sans-serif !important; padding: 12px 6px; border-radius: 14px; text-align: center; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09); color: #e2e8f0; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
     .mp-cell.selected { background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(16, 185, 129, 0.2)); border-color: #818cf8; color: #fff; }
 
-    .toast-bar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #f8fafc; border: 1px solid rgba(129,140,248,0.5); padding: 10px 18px; border-radius: 99px; font-size: 0.82rem; font-weight: 700; z-index: 10000; display: none; font-family: 'Cairo', sans-serif !important; }
+    .toast-bar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #f8fafc; border: 1px solid rgba(129,140,248,0.5); padding: 10px 18px; border-radius: 99px; font-size: 0.88rem; font-weight: 700; z-index: 10000; display: none; font-family: 'Cairo', sans-serif !important; }
     .toast-bar.show { display: block; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-    .modal-head h2 { font-family: 'Cairo', sans-serif !important; font-size: 0.98rem; font-weight: 800; }
+    .modal-head h2 { font-family: 'Cairo', sans-serif !important; font-size: 1.04rem; font-weight: 800; }
     .close-btn { background: var(--surface-2); color: var(--text); border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; flex-shrink: 0; }
     .pay-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 11px; margin-bottom: 10px; }
     .method-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }
-    .m-btn { padding: 7px 4px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .m-btn { padding: 7px 4px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
     .m-btn.active { background: var(--pri); color: #fff; border-color: var(--pri); }
-    .sync-status { font-size: 0.72rem; font-weight: 700; }
+    .sync-status { font-size: 0.78rem; font-weight: 700; }
     .cat-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .cat-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); padding: 5px 9px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
-    .cat-chip button { background: none; border: none; color: #f43f5e; font-weight: 800; cursor: pointer; font-size: 0.8rem; }
-    .undo-bar { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 516px; background: #1e293b; color: #fff; border: 1px solid rgba(129,140,248,0.5); border-radius: 12px; padding: 10px 14px; display: none; align-items: center; justify-content: space-between; z-index: 250; font-size: 0.8rem; font-weight: 700; }
+    .cat-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); padding: 5px 9px; border-radius: 99px; font-size: 0.84rem; font-weight: 700; }
+    .cat-chip button { background: none; border: none; color: #f43f5e; font-weight: 800; cursor: pointer; font-size: 0.86rem; }
+    .undo-bar { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 516px; background: #1e293b; color: #fff; border: 1px solid rgba(129,140,248,0.5); border-radius: 12px; padding: 10px 14px; display: none; align-items: center; justify-content: space-between; z-index: 250; font-size: 0.86rem; font-weight: 700; }
     .undo-bar.show { display: flex; }
-    .undo-bar button { background: #6366f1; color: #fff; border: none; padding: 5px 12px; border-radius: 8px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
+    .undo-bar button { background: #6366f1; color: #fff; border: none; padding: 5px 12px; border-radius: 8px; font-weight: 800; font-size: 0.84rem; cursor: pointer; }
     .lock-screen { position: fixed; inset: 0; background: var(--bg); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
     .lock-screen.show { display: flex; }
     .lock-box { width: 100%; max-width: 300px; text-align: center; }
@@ -211,7 +212,7 @@
     .view-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
     .cal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 10px; margin-bottom: 12px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-    .cal-day { aspect-ratio: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 700; cursor: pointer; gap: 3px; }
+    .cal-day { aspect-ratio: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.86rem; font-weight: 700; cursor: pointer; gap: 3px; }
     .cal-day.empty-day { background: transparent; border-color: transparent; cursor: default; }
     .cal-day.today { border-color: var(--pri); }
     .cal-day.selected { background: rgba(99,102,241,0.18); border-color: #818cf8; }
@@ -371,8 +372,10 @@
 
   let workViewMode = 'active';
   let selectedWorkCycle = null;
+  let walletViewMode = 'month'; // 'month' | 'archive'
   function setWorkView(v) { workViewMode = v; render(); }
   function selectWorkCycle(ck) { selectedWorkCycle = ck; workViewMode = 'active'; render(); }
+  function setWalletView(v) { walletViewMode = v; render(); }
 
   function workCycleKey(d) {
     d = d || new Date();
@@ -571,11 +574,7 @@
       const annualQuota = Number(w.annualQuota || 21);
       const annualLeft = Math.max(0, annualQuota - totalAnnualUsed);
       const expectedNet = Number(w.baseSalary || 0) + nightAmt - adv - ded;
-      const typeMap = {
-        present: '✅ حضور', weekly: '🗓️ إجازة أسبوعي', annual: '🌴 إجازة سنوي',
-        sick: '🏥 إجازة مرضي', absent: '❌ غياب', night: '🌙 بدل سهر',
-        advance: '💸 سلفة قصيرة', deduct: '✂️ خصم'
-      };
+      const typeMap = { present: '✅ حضور', weekly: '🗓️ إجازة أسبوعي', annual: '🌴 إجازة سنوي', sick: '🏥 إجازة مرضي', absent: '❌ غياب', night: '🌙 بدل سهر', advance: '💸 سلفة قصيرة', deduct: '✂️ خصم' };
 
       const subNavHtml = `
         <div class="work-sub-tabs">
@@ -588,83 +587,26 @@
       let bodyHtml = '';
       if (workViewMode === 'exits') {
         const groupedExits = {};
-        allExits.forEach(x => {
-          const em = exitMonthKey(x.date);
-          (groupedExits[em] = groupedExits[em] || []).push(x);
-        });
+        allExits.forEach(x => { const em = exitMonthKey(x.date); (groupedExits[em] = groupedExits[em] || []).push(x); });
         const exitMonths = Object.keys(groupedExits).sort().reverse();
         const exitRows = exitMonths.length ? exitMonths.map(em => {
-          const list = groupedExits[em];
-          const sum = list.reduce((s, x) => s + Number(x.amt || 0), 0);
-          return `
-            <div class="month-stat-card" style="${em===curCalMonth?'border-color:rgba(245,158,11,0.55)':''}">
-              <div class="msc-head">
-                <span class="msc-title">📤 خوارج ${mLabel(em)} (1 ← آخر الشهر)</span>
-                <span class="badge warn">${fmt(sum)}</span>
-              </div>
-              <div class="table-wrap" style="margin:0">
-                <table>
-                  <tbody>
-                    ${list.map(x => `
-                      <tr>
-                        <td style="text-align:right"><b>${fmt(x.amt)}</b>${x.note?`<br><small style="color:var(--muted)">${x.note}</small>`:''}</td>
-                        <td><small style="color:var(--muted)">${x.date}</small></td>
-                        <td><button class="mini-btn mini-del" onclick="delWorkExit(${x.id})">حذف</button></td>
-                      </tr>`).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>`;
+          const list = groupedExits[em], sum = list.reduce((s, x) => s + Number(x.amt || 0), 0);
+          return `<div class="month-stat-card" style="${em===curCalMonth?'border-color:rgba(245,158,11,0.55)':''}"><div class="msc-head"><span class="msc-title">📤 خوارج ${mLabel(em)} (1 ← آخر الشهر)</span><span class="badge warn">${fmt(sum)}</span></div><div class="table-wrap" style="margin:0"><table><tbody>${list.map(x => `<tr><td style="text-align:right"><b>${fmt(x.amt)}</b>${x.note?`<br><small style="color:var(--muted)">${x.note}</small>`:''}</td><td><small style="color:var(--muted)">${x.date}</small></td><td><button class="mini-btn mini-del" onclick="delWorkExit(${x.id})">حذف</button></td></tr>`).join('')}</tbody></table></div></div>`;
         }).join('') : `<div class="empty">لا توجد خوارج مسجلة بعد</div>`;
-
-        bodyHtml = `
-          <div class="form-card" style="border-color:rgba(245,158,11,0.35)">
-            <div class="section-title" style="margin-top:0"><span>📤 تسجيل خارج (1 ← آخر الشهر)</span><b style="color:#f59e0b">${fmt(curMonthExitsTotal)}</b></div>
-            <div class="grid-2">
-              <input id="wx_amt" type="number" inputmode="decimal" placeholder="المبلغ">
-              <input id="wx_date" type="date" value="${new Date().toISOString().slice(0,10)}">
-            </div>
-            <input id="wx_note" placeholder="ملاحظة / سبب الخارج (اختياري)">
-            <button class="btn-add warn" onclick="addWorkExit()">+ حفظ في الخوارج</button>
-          </div>
-          ${exitRows}`;
+        bodyHtml = `<div class="form-card" style="border-color:rgba(245,158,11,0.35)"><div class="section-title" style="margin-top:0"><span>📤 تسجيل خارج (1 ← آخر الشهر)</span><b style="color:#f59e0b">${fmt(curMonthExitsTotal)}</b></div><div class="grid-2"><input id="wx_amt" type="number" inputmode="decimal" placeholder="المبلغ"><input id="wx_date" type="date" value="${new Date().toISOString().slice(0,10)}"></div><input id="wx_note" placeholder="ملاحظة / سبب الخارج (اختياري)"><button class="btn-add warn" onclick="addWorkExit()">+ حفظ في الخوارج</button></div>${exitRows}`;
       } else if (workViewMode === 'months') {
         const grouped = {};
         allEntries.forEach(e => {
           const ck = getEntryCycle(e, curCycle);
           if (!grouped[ck]) grouped[ck] = { present: 0, weekly: 0, annual: 0, sick: 0, absent: 0, advAmt: 0, advCnt: 0, nightAmt: 0, dedAmt: 0, total: 0 };
-          const g = grouped[ck];
-          g.total++;
-          if (e.type === 'present') g.present++;
-          else if (e.type === 'weekly') g.weekly++;
-          else if (e.type === 'annual') g.annual++;
-          else if (e.type === 'sick') g.sick++;
-          else if (e.type === 'absent') g.absent++;
-          else if (e.type === 'advance') { g.advAmt += Number(e.amt || 0); g.advCnt++; }
-          else if (e.type === 'night') g.nightAmt += Number(e.amt || 0);
-          else if (e.type === 'deduct') g.dedAmt += Number(e.amt || 0);
+          const g = grouped[ck]; g.total++;
+          if (e.type === 'present') g.present++; else if (e.type === 'weekly') g.weekly++; else if (e.type === 'annual') g.annual++; else if (e.type === 'sick') g.sick++; else if (e.type === 'absent') g.absent++; else if (e.type === 'advance') { g.advAmt += Number(e.amt || 0); g.advCnt++; } else if (e.type === 'night') g.nightAmt += Number(e.amt || 0); else if (e.type === 'deduct') g.dedAmt += Number(e.amt || 0);
         });
         const cycleKeys = Object.keys(grouped).sort().reverse();
         bodyHtml = cycleKeys.length ? cycleKeys.map(ck => {
-          const g = grouped[ck];
-          const leavesSum = g.weekly + g.annual + g.sick;
-          const isCur = ck === curCycle;
-          const isSel = ck === activeCycleKey;
-          const exitsForMonth = allExits.filter(x => exitMonthKey(x.date) === ck);
-          const exitsSum = exitsForMonth.reduce((s, x) => s + Number(x.amt || 0), 0);
-          return `
-            <div class="month-stat-card ${isSel?'selected':''}" onclick="selectWorkCycle('${ck}')">
-              <div class="msc-head">
-                <span class="msc-title">📅 ${mLabel(ck)} ${isCur?'<span class="badge ok">الدورة الحالية</span>':''}</span>
-                <span class="badge pri">${g.total} حركة • عرض</span>
-              </div>
-              <div class="msc-grid">
-                <div class="msc-box"><small>حضور / غياب</small><b>${g.present} / ${g.absent}</b></div>
-                <div class="msc-box"><small>إجمالي الإجازات</small><b>${leavesSum} يوم</b></div>
-                <div class="msc-box"><small>أسبوعي / سنوي / مرضي</small><b>${g.weekly} / ${g.annual} / ${g.sick}</b></div>
-                <div class="msc-box"><small>سلف / خوارج الشهر</small><b style="color:#f43f5e">${fmt(g.advAmt)} / <span style="color:#f59e0b">${fmt(exitsSum)}</span></b></div>
-              </div>
-            </div>`;
+          const g = grouped[ck], leavesSum = g.weekly + g.annual + g.sick, isCur = ck === curCycle, isSel = ck === activeCycleKey;
+          const exitsSum = allExits.filter(x => exitMonthKey(x.date) === ck).reduce((s, x) => s + Number(x.amt || 0), 0);
+          return `<div class="month-stat-card ${isSel?'selected':''}" onclick="selectWorkCycle('${ck}')"><div class="msc-head"><span class="msc-title">📅 ${mLabel(ck)} ${isCur?'<span class="badge ok">الدورة الحالية</span>':''}</span><span class="badge pri">${g.total} حركة • عرض</span></div><div class="msc-grid"><div class="msc-box"><small>حضور / غياب</small><b>${g.present} / ${g.absent}</b></div><div class="msc-box"><small>إجمالي الإجازات</small><b>${leavesSum} يوم</b></div><div class="msc-box"><small>أسبوعي / سنوي / مرضي</small><b>${g.weekly} / ${g.annual} / ${g.sick}</b></div><div class="msc-box"><small>سلف / خوارج الشهر</small><b style="color:#f43f5e">${fmt(g.advAmt)} / <span style="color:#f59e0b">${fmt(exitsSum)}</span></b></div></div></div>`;
         }).join('') : `<div class="empty">لا توجد شهور مسجلة بعد</div>`;
       } else {
         const listSrc = workViewMode === 'archive' ? archivedEntries : cycleEntries;
@@ -721,18 +663,43 @@
     } else if (curTab === 'wallet') {
       const totalLiquid = getTotalLiquid(), netAfterDue = totalLiquid - rem;
       const daysInMonth = new Date(curDate.getFullYear(), curDate.getMonth() + 1, 0).getDate(), daysLeft = isThisMonth ? Math.max(1, daysInMonth - todayDay + 1) : daysInMonth;
-      const todayIso = new Date().toISOString().slice(0, 10), monthTxAll = (data.tx || []).filter(t => t.month === mk);
+      const todayIso = new Date().toISOString().slice(0, 10), allTx = Array.isArray(data.tx) ? data.tx : [];
+      const monthTxAll = allTx.filter(t => (t.month || (t.date || '').slice(0, 7)) === mk);
       let mExp = 0, mInc = 0, todayExp = 0; const catTotals = {};
       monthTxAll.forEach(t => { if (t.type === 'exp') { const a = Number(t.amt||0); mExp+=a; if(t.date===todayIso)todayExp+=a; catTotals[t.cat]=(catTotals[t.cat]||0)+a; } else if (t.type==='inc') mInc+=Number(t.amt||0); });
       const dailyBudget = totalLiquid > 0 ? Math.floor(totalLiquid / daysLeft) : 0, leftToday = isThisMonth ? (dailyBudget - todayExp) : dailyBudget;
       const accCardsHtml = (data.accounts || []).map(a => `<div class="acc-card" onclick="openAccountModal('${a.id}')"><div class="acc-card-top"><small>${a.icon} ${a.name}</small><span class="acc-edit-tag">تعديل</span></div><b>${fmt(a.balance)}</b></div>`).join('');
       const catListSorted = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);
       let distHtml = catListSorted.length ? `<div class="section-title"><span>📊 توزيع المصاريف</span></div><div class="dist-card">` + catListSorted.map(([n,v])=>{const p=mExp>0?Math.round((v/mExp)*100):0;return `<div class="dist-row" onclick="toggleTxCatFilter('${n}')"><div class="dist-head"><span><b>${n}</b></span><span><b>${fmt(v)}</b> (${p}%)</span></div><div class="dist-track"><div class="dist-fill" style="width:${p}%"></div></div></div>`;}).join('') + `</div>` : '';
-      const filteredTx = monthTxAll.filter(t => (txFilterType==='all'||t.type===txFilterType) && (!txFilterCat||t.cat===txFilterCat));
-      let rows = filteredTx.length ? '' : `<tr><td colspan="4" class="empty">لا توجد حركات</td></tr>`;
-      filteredTx.forEach(t => { const fromA = getAcc(t.acc); rows += `<tr><td style="text-align:right"><b>${t.type==='trf'?`تحويل ${fromA.name} ← ${getAcc(t.toAcc).name}`:t.cat}</b></td><td><b>${fmt(t.amt)}</b></td><td><small>${t.date}</small></td><td><div style="display:flex;gap:4px;justify-content:center"><button class="mini-btn mini-pri" onclick="openEditTx(${t.id})">✏️</button><button class="mini-btn mini-del" onclick="delTx(${t.id})">حذف</button></div></td></tr>`; });
+
       const fallbackTo = (data.accounts.find(a=>a.id!==data.accounts[0]?.id)||data.accounts[0]||{id:'cash'}).id;
-      c.innerHTML = `<div class="today-spend-card"><div class="tsc-head"><span class="tsc-tag">⚡ الحد المقترح للصرف النهاردة</span><span class="tsc-days">باقي ${daysLeft} يوم</span></div><div class="tsc-main">${fmt(Math.max(0,leftToday))}</div><div class="tsc-sub"><span>الحد: <b>${fmt(dailyBudget)}</b></span><span>اليوم: <b>${fmt(todayExp)}</b></span><span>السيولة: <b>${fmt(totalLiquid)}</b></span></div></div><div class="section-title"><span>💰 حساباتي (${data.accounts.length})</span><button class="mini-btn mini-ok" onclick="openAccountModal()">+ إضافة حساب</button></div><div class="accounts-grid">${accCardsHtml}</div><div class="stats-row"><div class="stat-card"><div class="stat-icon ok">∑</div><div class="stat-info"><small>إجمالي السيولة</small><b>${fmt(totalLiquid)}</b></div></div><div class="stat-card"><div class="stat-icon ${netAfterDue>=0?'ok':'bad'}">⚖</div><div class="stat-info"><small>إرشادي بعد الأقساط</small><b>${fmt(netAfterDue)}</b></div></div></div><div class="section-title"><span>تسجيل حركة</span><button class="mini-btn mini-pri" onclick="openCatsModal()">⚙️ البنود</button></div><div class="form-card"><div class="grid-2"><select id="tx_type" onchange="onTxTypeChange()"><option value="exp" ${curTxType==='exp'?'selected':''}>🔴 مصروف</option><option value="inc" ${curTxType==='inc'?'selected':''}>🟢 دخل</option><option value="trf" ${curTxType==='trf'?'selected':''}>🔄 تحويل</option></select><input id="tx_amt" type="number" placeholder="المبلغ"></div>${curTxType==='trf'?`<div class="grid-2"><select id="tx_from">${accountsOptionsHtml(data.accounts[0]?.id)}</select><select id="tx_to">${accountsOptionsHtml(fallbackTo)}</select></div>`:`<div class="grid-2"><select id="tx_cat">${(data.cats[curTxType==='inc'?'inc':'exp']||[]).map(n=>`<option value="${n}">${n}</option>`).join('')}</select><select id="tx_acc">${accountsOptionsHtml(data.accounts[0]?.id)}</select></div>`}<input id="tx_note" placeholder="ملاحظة"><button class="btn-add" onclick="addTx()">+ تسجيل</button></div>${distHtml}<div class="filter-row-4"><button class="f-btn ${txFilterType==='all'?'active':''}" onclick="setTxFilterType('all')">الكل</button><button class="f-btn ${txFilterType==='exp'?'active':''}" onclick="setTxFilterType('exp')">مصروف</button><button class="f-btn ${txFilterType==='inc'?'active':''}" onclick="setTxFilterType('inc')">دخل</button><button class="f-btn ${txFilterType==='trf'?'active':''}" onclick="setTxFilterType('trf')">تحويل</button></div><div class="table-wrap"><table><tbody>${rows}</tbody></table></div>`;
+      const formHtml = `<div class="section-title"><span>تسجيل حركة</span><button class="mini-btn mini-pri" onclick="openCatsModal()">⚙️ البنود</button></div><div class="form-card"><div class="grid-2"><select id="tx_type" onchange="onTxTypeChange()"><option value="exp" ${curTxType==='exp'?'selected':''}>🔴 مصروف</option><option value="inc" ${curTxType==='inc'?'selected':''}>🟢 دخل</option><option value="trf" ${curTxType==='trf'?'selected':''}>🔄 تحويل</option></select><input id="tx_amt" type="number" placeholder="المبلغ"></div>${curTxType==='trf'?`<div class="grid-2"><select id="tx_from">${accountsOptionsHtml(data.accounts[0]?.id)}</select><select id="tx_to">${accountsOptionsHtml(fallbackTo)}</select></div>`:`<div class="grid-2"><select id="tx_cat">${(data.cats[curTxType==='inc'?'inc':'exp']||[]).map(n=>`<option value="${n}">${n}</option>`).join('')}</select><select id="tx_acc">${accountsOptionsHtml(data.accounts[0]?.id)}</select></div>`}<input id="tx_note" placeholder="ملاحظة"><button class="btn-add" onclick="addTx()">+ تسجيل</button></div>`;
+
+      let walletListHtml = '';
+      if (walletViewMode === 'archive') {
+        const groupedTx = {};
+        allTx.forEach(t => {
+          const tm = t.month || (t.date || '').slice(0, 7) || 'غير محدد';
+          if (tm === mk) return;
+          (groupedTx[tm] = groupedTx[tm] || []).push(t);
+        });
+        const archiveMonths = Object.keys(groupedTx).sort().reverse();
+        walletListHtml = archiveMonths.length ? archiveMonths.map(tm => {
+          const list = groupedTx[tm];
+          let expSum = 0, incSum = 0;
+          list.forEach(t => { if (t.type === 'exp') expSum += Number(t.amt || 0); else if (t.type === 'inc') incSum += Number(t.amt || 0); });
+          return `<div class="month-stat-card" style="cursor:default"><div class="msc-head"><span class="msc-title">📦 حركات ${mLabel(tm)}</span><span class="badge bad">مصروف: ${fmt(expSum)}</span></div><div class="msc-grid" style="margin-bottom:8px"><div class="msc-box"><small>دخل الشهر</small><b style="color:#10b981">${fmt(incSum)}</b></div><div class="msc-box"><small>عدد الحركات</small><b>${list.length}</b></div></div><div class="table-wrap" style="margin:0"><table><tbody>${list.map(t => { const fromA = getAcc(t.acc); return `<tr><td style="text-align:right"><b>${t.type==='trf'?`تحويل ${fromA.name} ← ${getAcc(t.toAcc).name}`:t.cat}</b>${t.note?`<br><small style="color:var(--muted)">${t.note}</small>`:''}</td><td><b style="color:${t.type==='exp'?'#f43f5e':'#10b981'}">${t.type==='exp'?'-':'+'}${fmt(t.amt)}</b></td><td><small style="color:var(--muted)">${t.date}</small></td><td><div style="display:flex;gap:4px;justify-content:center"><button class="mini-btn mini-pri" onclick="openEditTx(${t.id})">✏️</button><button class="mini-btn mini-del" onclick="delTx(${t.id})">حذف</button></div></td></tr>`; }).join('')}</tbody></table></div></div>`;
+        }).join('') : `<div class="empty">لا توجد حركات في الشهور السابقة (مثل شهر 11)</div>`;
+      } else {
+        const filteredTx = monthTxAll.filter(t => (txFilterType==='all'||t.type===txFilterType) && (!txFilterCat||t.cat===txFilterCat));
+        let rows = filteredTx.length ? '' : `<tr><td colspan="4" class="empty">لا توجد حركات في ${mLabel(mk)}</td></tr>`;
+        filteredTx.forEach(t => { const fromA = getAcc(t.acc); rows += `<tr><td style="text-align:right"><b>${t.type==='trf'?`تحويل ${fromA.name} ← ${getAcc(t.toAcc).name}`:t.cat}</b>${t.note?`<br><small style="color:var(--muted)">${t.note}</small>`:''}</td><td><b style="color:${t.type==='exp'?'#f43f5e':'#10b981'}">${t.type==='exp'?'-':'+'}${fmt(t.amt)}</b></td><td><small style="color:var(--muted)">${t.date}</small></td><td><div style="display:flex;gap:4px;justify-content:center"><button class="mini-btn mini-pri" onclick="openEditTx(${t.id})">✏️</button><button class="mini-btn mini-del" onclick="delTx(${t.id})">حذف</button></div></td></tr>`; });
+        walletListHtml = `${distHtml}<div class="section-title"><span>حركات ${mLabel(mk)} (${filteredTx.length})</span><small style="color:var(--muted)">دخل: ${fmt(mInc)} | مصروف: ${fmt(mExp)}</small></div><div class="filter-row-4"><button class="f-btn ${txFilterType==='all'?'active':''}" onclick="setTxFilterType('all')">الكل</button><button class="f-btn ${txFilterType==='exp'?'active':''}" onclick="setTxFilterType('exp')">مصروف</button><button class="f-btn ${txFilterType==='inc'?'active':''}" onclick="setTxFilterType('inc')">دخل</button><button class="f-btn ${txFilterType==='trf'?'active':''}" onclick="setTxFilterType('trf')">تحويل</button></div><div class="table-wrap"><table><tbody>${rows}</tbody></table></div>`;
+      }
+
+      const otherMonthsCount = allTx.filter(t => (t.month || (t.date || '').slice(0, 7)) !== mk).length;
+
+      c.innerHTML = `<div class="today-spend-card"><div class="tsc-head"><span class="tsc-tag">⚡ الحد المقترح للصرف النهاردة</span><span class="tsc-days">باقي ${daysLeft} يوم</span></div><div class="tsc-main">${fmt(Math.max(0,leftToday))}</div><div class="tsc-sub"><span>الحد: <b>${fmt(dailyBudget)}</b></span><span>اليوم: <b>${fmt(todayExp)}</b></span><span>السيولة: <b>${fmt(totalLiquid)}</b></span></div></div><div class="section-title"><span>💰 حساباتي (${data.accounts.length})</span><button class="mini-btn mini-ok" onclick="openAccountModal()">+ إضافة حساب</button></div><div class="accounts-grid">${accCardsHtml}</div><div class="stats-row"><div class="stat-card"><div class="stat-icon ok">∑</div><div class="stat-info"><small>إجمالي السيولة</small><b>${fmt(totalLiquid)}</b></div></div><div class="stat-card"><div class="stat-icon ${netAfterDue>=0?'ok':'bad'}">⚖</div><div class="stat-info"><small>إرشادي بعد الأقساط</small><b>${fmt(netAfterDue)}</b></div></div></div>${formHtml}<div class="view-toggle"><button class="f-btn ${walletViewMode==='month'?'active':''}" onclick="setWalletView('month')">📋 شهر ${mLabel(mk)}</button><button class="f-btn ${walletViewMode==='archive'?'active':''}" onclick="setWalletView('archive')">📦 أرشيف الشهور (${otherMonthsCount})</button></div>${walletListHtml}`;
     } else if (curTab === 'stats') {
       const totalLiquid = getTotalLiquid(), monthTxAll = (data.tx||[]).filter(t=>t.month===mk);
       let mExp=0,mInc=0; monthTxAll.forEach(t=>{if(t.type==='exp')mExp+=Number(t.amt||0);else if(t.type==='inc')mInc+=Number(t.amt||0);});
