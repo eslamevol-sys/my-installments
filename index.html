@@ -77,7 +77,8 @@
     .leave-pill b { color: var(--text); font-family: 'Cairo', sans-serif !important; display: block; font-size: 0.82rem; }
 
     .work-sub-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
-    .month-stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 9px; }
+    .month-stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 9px; cursor: pointer; transition: border-color 0.2s; }
+    .month-stat-card.selected { border-color: #818cf8; box-shadow: 0 0 0 1px rgba(129,140,248,0.4); }
     .msc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .msc-title { font-family: 'Cairo', sans-serif !important; font-size: 0.88rem; font-weight: 800; color: #e0e7ff; }
     body.light .msc-title { color: #0f172a; }
@@ -232,7 +233,7 @@
   <div class="header">
     <div class="app-title">
       <h1>جمعياتي وأقساطي</h1>
-      <p id="syncStatus" class="sync-status" style="color:var(--muted)">دورة الشهر: 1 إلى آخر الشهر • جاري الاتصال بالسحابة...</p>
+      <p id="syncStatus" class="sync-status" style="color:var(--muted)">دورة الشهر: 21 إلى 20 • جاري الاتصال بالسحابة...</p>
     </div>
     <div class="top-tools">
       <button class="icon-btn" onclick="managePin()" id="pinBtn">🔒</button>
@@ -286,7 +287,7 @@
   const db = getFirestore(app);
   const docRef = doc(db, "apps", "my_installments_data");
   const statusEl = document.getElementById('syncStatus');
-  function setStatus(msg, color) { if (!statusEl) return; statusEl.textContent = "دورة الشهر: 1 إلى آخر الشهر • " + msg; statusEl.style.color = color || "var(--muted)"; }
+  function setStatus(msg, color) { if (!statusEl) return; statusEl.textContent = "دورة الشغل: 21 إلى 20 • " + msg; statusEl.style.color = color || "var(--muted)"; }
 
   window.cloudSave = async function(payload) {
     try {
@@ -357,7 +358,9 @@
   function toast(msg) { const el = document.getElementById('toastBar'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600); }
 
   let workViewMode = 'active';
+  let selectedWorkCycle = null;
   function setWorkView(v) { workViewMode = v; render(); }
+  function selectWorkCycle(ck) { selectedWorkCycle = ck; workViewMode = 'active'; render(); }
 
   function workCycleKey(d) {
     d = d || new Date();
@@ -370,6 +373,10 @@
     const [fy, fm] = fromKey.split('-').map(Number), [ty, tm] = toKey.split('-').map(Number);
     return (ty - fy) * 12 + (tm - fm);
   }
+  function normalizeWorkType(t) {
+    if (t === 'leave') return 'annual';
+    return t;
+  }
   function getEntryCycle(e, curCycle) {
     if (e.cycle && /^\d{4}-\d{2}$/.test(e.cycle)) return e.cycle;
     if (e.date) { const dt = new Date(e.date + 'T12:00:00'); if (!isNaN(dt)) return workCycleKey(dt); }
@@ -378,7 +385,7 @@
   function isWorkArchived(e, curCycle) { return cycleDiffMonths(getEntryCycle(e, curCycle), curCycle) >= 2; }
 
   const WORK_ATT_LEAVE_TYPES = ['present', 'weekly', 'annual', 'sick', 'absent'];
-  function isAttLeaveType(t) { return WORK_ATT_LEAVE_TYPES.includes(t); }
+  function isAttLeaveType(t) { return WORK_ATT_LEAVE_TYPES.includes(normalizeWorkType(t)); }
 
   function editWorkSettings() { openNumModal('💼 المرتب الأساسي الشهري', Number(data.work?.baseSalary || 0), (val) => { data.work.baseSalary = val; save(); toast('تم تحديث المرتب ✓'); }, 'اكتب المرتب الأساسي (جنيه)'); }
   function editNightRate() { openNumModal('🌙 قيمة بدل السهر لليلة', Number(data.work?.nightRate || 75), (val) => { data.work.nightRate = val; save(); toast('تم تحديث بدل السهر ✓'); }, 'قيمة بدل السهر (جنيه)'); }
@@ -386,7 +393,9 @@
 
   function addWorkEntry() {
     const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
-    const type = g('w_type'), date = g('w_date') || new Date().toISOString().slice(0, 10), note = g('w_note');
+    const type = normalizeWorkType(g('w_type'));
+    const date = g('w_date') || new Date().toISOString().slice(0, 10);
+    const note = g('w_note');
     let amt = Number(g('w_amt') || 0);
     if (type === 'night' && !amt) amt = Number(data.work?.nightRate || 75);
     if (!isAttLeaveType(type) && (!amt || amt <= 0)) return toast('اكتب مبلغ صحيح');
@@ -394,6 +403,7 @@
     const cycle = workCycleKey(isNaN(dt) ? new Date() : dt);
     const prevCount = (data.work.entries || []).filter(e => getEntryCycle(e, cycle) === cycle).length;
     data.work.entries.unshift({ id: Date.now(), type, amt: isAttLeaveType(type) ? 0 : amt, date, cycle, note });
+    selectedWorkCycle = cycle;
     save();
     toast(prevCount === 0 && dt.getDate() >= 21 ? `تم فتح دورة جديدة (${mLabel(cycle)}) ✓` : 'تم تسجيل حركة الشغل ✓');
   }
@@ -498,10 +508,11 @@
     if (curTab === 'work') {
       const curCycle = workCycleKey(new Date());
       const w = data.work || { baseSalary: 0, nightRate: 75, annualQuota: 21, entries: [] };
-      const allEntries = Array.isArray(w.entries) ? w.entries : [];
+      const allEntries = (Array.isArray(w.entries) ? w.entries : []).map(e => ({ ...e, type: normalizeWorkType(e.type) }));
       const archivedEntries = allEntries.filter(e => isWorkArchived(e, curCycle));
       const activeEntries = allEntries.filter(e => !isWorkArchived(e, curCycle));
-      const cycleEntries = activeEntries.filter(e => getEntryCycle(e, curCycle) === curCycle);
+      const activeCycleKey = selectedWorkCycle || curCycle;
+      const cycleEntries = activeEntries.filter(e => getEntryCycle(e, curCycle) === activeCycleKey);
 
       let nights = 0, nightAmt = 0, adv = 0, advCnt = 0, ded = 0;
       let cyclePresent = 0, cycleWeekly = 0, cycleAnnual = 0, cycleSick = 0, cycleAbsent = 0;
@@ -529,7 +540,7 @@
 
       const subNavHtml = `
         <div class="work-sub-tabs">
-          <button class="f-btn ${workViewMode==='active'?'active':''}" onclick="setWorkView('active')">📋 الدورة الحالية</button>
+          <button class="f-btn ${workViewMode==='active'?'active':''}" onclick="setWorkView('active')">📋 الدورة (${mLabel(activeCycleKey)})</button>
           <button class="f-btn ${workViewMode==='months'?'active':''}" onclick="setWorkView('months')">📅 إحصائيات الشهر</button>
           <button class="f-btn ${workViewMode==='archive'?'active':''}" onclick="setWorkView('archive')">📦 الأرشيف (${archivedEntries.length})</button>
         </div>`;
@@ -556,11 +567,12 @@
           const g = grouped[ck];
           const leavesSum = g.weekly + g.annual + g.sick;
           const isCur = ck === curCycle;
+          const isSel = ck === activeCycleKey;
           return `
-            <div class="month-stat-card" style="${isCur?'border-color:rgba(129,140,248,0.55)':''}">
+            <div class="month-stat-card ${isSel?'selected':''}" onclick="selectWorkCycle('${ck}')">
               <div class="msc-head">
                 <span class="msc-title">📅 ${mLabel(ck)} ${isCur?'<span class="badge ok">الدورة الحالية</span>':''}</span>
-                <span class="badge pri">${g.total} حركة</span>
+                <span class="badge pri">${g.total} حركة • عرض</span>
               </div>
               <div class="msc-grid">
                 <div class="msc-box"><small>حضور / غياب</small><b>${g.present} / ${g.absent}</b></div>
@@ -573,7 +585,7 @@
       } else {
         const listSrc = workViewMode === 'archive' ? archivedEntries : cycleEntries;
         const shownEntries = listSrc.filter(e => !searchQuery || [e.note, e.date, e.cycle].join(' ').toLowerCase().includes(searchQuery));
-        let rows = shownEntries.length ? '' : `<tr><td colspan="4" class="empty">${workViewMode==='archive' ? 'الأرشيف فاضي حالياً' : 'لا توجد حركات في الدورة الحالية'}</td></tr>`;
+        let rows = shownEntries.length ? '' : `<tr><td colspan="4" class="empty">${workViewMode==='archive' ? 'الأرشيف فاضي حالياً' : 'لا توجد حركات في هذه الدورة'}</td></tr>`;
         shownEntries.forEach(e => {
           const ec = getEntryCycle(e, curCycle);
           rows += `<tr><td style="text-align:right"><b>${typeMap[e.type] || e.type}</b> <small class="badge pri">${mLabel(ec)}</small>${e.note?`<br><small style="color:var(--muted)">${e.note}</small>`:''}</td><td><b>${isAttLeaveType(e.type) ? '-' : fmt(e.amt)}</b></td><td><small style="color:var(--muted)">${e.date}</small></td><td><button class="mini-btn mini-del" onclick="delWorkEntry(${e.id})">حذف</button></td></tr>`;
@@ -583,7 +595,7 @@
 
       c.innerHTML = `
         <div class="today-spend-card" style="background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 70%)">
-          <div class="tsc-head"><span class="tsc-tag">💼 صافي المرتب المتوقع (دورة 21 ← 20)</span><span class="tsc-days">${mLabel(curCycle)}</span></div>
+          <div class="tsc-head"><span class="tsc-tag">💼 صافي المرتب المتوقع (دورة 21 ← 20)</span><span class="tsc-days">${mLabel(activeCycleKey)}</span></div>
           <div class="tsc-main">${fmt(expectedNet)}</div>
           <div class="tsc-sub"><span>الأساسي: <b>${fmt(w.baseSalary)}</b></span><span>سهر: <b>${nights} (${fmt(nightAmt)})</b></span><span>باقي سنوي: <b>${annualLeft}/${annualQuota}</b></span></div>
         </div>
