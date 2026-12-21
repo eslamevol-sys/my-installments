@@ -76,7 +76,7 @@
     .leave-pill { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 6px 9px; font-size: 0.64rem; font-weight: 700; color: var(--muted); flex: 1; min-width: 82px; text-align: center; }
     .leave-pill b { color: var(--text); font-family: 'Cairo', sans-serif !important; display: block; font-size: 0.82rem; }
 
-    .work-sub-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
+    .work-sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
     .month-stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 9px; cursor: pointer; transition: border-color 0.2s; }
     .month-stat-card.selected { border-color: #818cf8; box-shadow: 0 0 0 1px rgba(129,140,248,0.4); }
     .msc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -117,12 +117,11 @@
 
     .filter-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px; }
     .filter-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; }
-    .f-btn { padding: 7px 3px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.61rem; font-weight: 700; cursor: pointer; }
+    .f-btn { padding: 7px 3px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.58rem; font-weight: 700; cursor: pointer; }
     .f-btn.active { background: var(--pri); color: #fff; border-color: var(--pri); }
 
     .dist-card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 11px 12px; margin-bottom: 12px; }
     .dist-row { margin-bottom: 8px; cursor: pointer; }
-    .dist-row:last-child { margin-bottom: 0; }
     .dist-head { display: flex; justify-content: space-between; font-size: 0.7rem; margin-bottom: 3px; }
     .dist-track { height: 7px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
     .dist-fill { height: 100%; background: linear-gradient(90deg, #f43f5e, #fb7185); border-radius: 99px; }
@@ -233,7 +232,7 @@
   <div class="header">
     <div class="app-title">
       <h1>جمعياتي وأقساطي</h1>
-      <p id="syncStatus" class="sync-status" style="color:var(--muted)">دورة الشهر: 21 إلى 20 • جاري الاتصال بالسحابة...</p>
+      <p id="syncStatus" class="sync-status" style="color:var(--muted)">دورة الشغل: 21 إلى 20 • جاري الاتصال بالسحابة...</p>
     </div>
     <div class="top-tools">
       <button class="icon-btn" onclick="managePin()" id="pinBtn">🔒</button>
@@ -297,7 +296,7 @@
         other: payload.other || [], contacts: payload.contacts || [], accounts: payload.accounts || [],
         wallets: payload.wallets || { cash: 0, bank: 0, mobile: 0 }, tx: payload.tx || [],
         cats: payload.cats || window.DEFAULT_CATS,
-        work: payload.work || { baseSalary: 0, nightRate: 75, annualQuota: 21, entries: [] },
+        work: payload.work || { baseSalary: 0, nightRate: 75, annualQuota: 21, entries: [], exits: [] },
         updatedAt: Date.now()
       });
       setStatus("محفوظ سحابياً ✓", "#10b981");
@@ -328,7 +327,7 @@
     accounts: JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
     wallets: { cash: 0, bank: 0, mobile: 0 },
     tx: [], cats: JSON.parse(JSON.stringify(window.DEFAULT_CATS)),
-    work: { baseSalary: 0, nightRate: 75, annualQuota: 21, entries: [] }
+    work: { baseSalary: 0, nightRate: 75, annualQuota: 21, entries: [], exits: [] }
   };
 
   function normalizeAccounts(raw) {
@@ -350,7 +349,15 @@
     data.accounts = normalizeAccounts(raw);
     data.tx = Array.isArray(raw.tx) ? raw.tx : [];
     if (raw.cats && Array.isArray(raw.cats.exp) && Array.isArray(raw.cats.inc)) data.cats = raw.cats;
-    if (raw.work && typeof raw.work === 'object') data.work = { baseSalary: Number(raw.work.baseSalary || 0), nightRate: Number(raw.work.nightRate || 75), annualQuota: Number(raw.work.annualQuota || 21), entries: Array.isArray(raw.work.entries) ? raw.work.entries : [] };
+    if (raw.work && typeof raw.work === 'object') {
+      data.work = {
+        baseSalary: Number(raw.work.baseSalary || 0),
+        nightRate: Number(raw.work.nightRate || 75),
+        annualQuota: Number(raw.work.annualQuota || 21),
+        entries: Array.isArray(raw.work.entries) ? raw.work.entries : [],
+        exits: Array.isArray(raw.work.exits) ? raw.work.exits : []
+      };
+    }
     syncWalletsMirror();
   } catch (e) {}
 
@@ -373,16 +380,36 @@
     const [fy, fm] = fromKey.split('-').map(Number), [ty, tm] = toKey.split('-').map(Number);
     return (ty - fy) * 12 + (tm - fm);
   }
-  function normalizeWorkType(t) {
-    if (t === 'leave') return 'annual';
-    return t;
-  }
+  function normalizeWorkType(t) { return t === 'leave' ? 'annual' : t; }
   function getEntryCycle(e, curCycle) {
     if (e.cycle && /^\d{4}-\d{2}$/.test(e.cycle)) return e.cycle;
     if (e.date) { const dt = new Date(e.date + 'T12:00:00'); if (!isNaN(dt)) return workCycleKey(dt); }
     return curCycle;
   }
   function isWorkArchived(e, curCycle) { return cycleDiffMonths(getEntryCycle(e, curCycle), curCycle) >= 2; }
+
+  // خوارج: دورة ميلادية عادية من يوم 1 لآخر الشهر (مثلاً 21 ديسمبر لآخر ديسمبر يُحسب في ديسمبر)
+  function exitMonthKey(dateStr) {
+    if (dateStr && /^\d{4}-\d{2}/.test(dateStr)) return dateStr.slice(0, 7);
+    return mKey(new Date());
+  }
+  function addWorkExit() {
+    const g = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
+    const amt = Number(g('wx_amt') || 0);
+    const date = g('wx_date') || new Date().toISOString().slice(0, 10);
+    const note = g('wx_note');
+    if (!amt || amt <= 0) return toast('اكتب مبلغ الخوارج');
+    if (!Array.isArray(data.work.exits)) data.work.exits = [];
+    const month = exitMonthKey(date);
+    data.work.exits.unshift({ id: Date.now(), amt, date, month, note });
+    save();
+    toast(`تم تسجيل خوارج ${mLabel(month)} ✓`);
+  }
+  function delWorkExit(id) {
+    pushUndo('تم حذف حركة خوارج');
+    data.work.exits = (data.work.exits || []).filter(x => x.id !== id);
+    save();
+  }
 
   const WORK_ATT_LEAVE_TYPES = ['present', 'weekly', 'annual', 'sick', 'absent'];
   function isAttLeaveType(t) { return WORK_ATT_LEAVE_TYPES.includes(normalizeWorkType(t)); }
@@ -430,8 +457,12 @@
   function managePin() { const cur = localStorage.getItem(PIN_KEY); activeModal = { type: 'pin' }; document.getElementById('detailModal').classList.add('show'); document.getElementById('mTitle').textContent = '🔒 قفل التطبيق'; document.getElementById('mBody').innerHTML = `<div class="pro-amt-box"><label>4 أرقام</label><input id="pin_new" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div><div class="grid-2"><button class="btn-add ok" style="margin:0" id="pin_save">✓ حفظ</button>${cur ? `<button class="btn-add" style="margin:0;background:var(--bad-bg);color:#f43f5e" id="pin_off">إلغاء القفل</button>` : `<button class="btn-add" style="margin:0;background:var(--surface-2);color:var(--text)" onclick="closeModal()">إغلاق</button>`}</div>`; document.getElementById('pin_save').onclick = () => { const val = document.getElementById('pin_new').value.trim(); if (/^\d{4}$/.test(val)) { localStorage.setItem(PIN_KEY, val); document.getElementById('pinBtn').style.borderColor = '#f59e0b'; closeModal(); toast('تم الحفظ ✓'); } else toast('4 أرقام فقط'); }; const offBtn = document.getElementById('pin_off'); if (offBtn) offBtn.onclick = () => { localStorage.removeItem(PIN_KEY); document.getElementById('pinBtn').style.borderColor = 'var(--border)'; closeModal(); toast('تم الإلغاء'); }; }
 
   window.getAppData = () => data;
-  window.hasLocalData = () => (data.gam.length + data.inst.length + data.debt.length + data.other.length + data.contacts.length + data.tx.length + (data.work?.entries?.length || 0)) > 0;
-  window.applyCloudData = (remote) => { data.gam = remote.gam || []; data.inst = remote.inst || []; data.debt = remote.debt || []; data.other = remote.other || []; data.contacts = remote.contacts || []; data.accounts = normalizeAccounts(remote); data.tx = remote.tx || []; if (remote.cats) data.cats = remote.cats; if (remote.work) data.work = { baseSalary: Number(remote.work.baseSalary || 0), nightRate: Number(remote.work.nightRate || 75), annualQuota: Number(remote.work.annualQuota || 21), entries: Array.isArray(remote.work.entries) ? remote.work.entries : [] }; syncWalletsMirror(); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} render(); };
+  window.hasLocalData = () => (data.gam.length + data.inst.length + data.debt.length + data.other.length + data.contacts.length + data.tx.length + (data.work?.entries?.length || 0) + (data.work?.exits?.length || 0)) > 0;
+  window.applyCloudData = (remote) => {
+    data.gam = remote.gam || []; data.inst = remote.inst || []; data.debt = remote.debt || []; data.other = remote.other || []; data.contacts = remote.contacts || []; data.accounts = normalizeAccounts(remote); data.tx = remote.tx || []; if (remote.cats) data.cats = remote.cats;
+    if (remote.work) data.work = { baseSalary: Number(remote.work.baseSalary || 0), nightRate: Number(remote.work.nightRate || 75), annualQuota: Number(remote.work.annualQuota || 21), entries: Array.isArray(remote.work.entries) ? remote.work.entries : [], exits: Array.isArray(remote.work.exits) ? remote.work.exits : [] };
+    syncWalletsMirror(); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} render();
+  };
   if (localStorage.getItem(THEME_KEY) === 'light') { document.body.classList.add('light'); document.getElementById('themeBtn').textContent = '🌙'; }
 
   let curTab = 'all', typeFilter = 'all', sortMode = 'day', viewMode = 'table', selectedCalDay = new Date().getDate(), curTxType = 'exp', txFilterType = 'all', txFilterCat = '';
@@ -507,12 +538,16 @@
 
     if (curTab === 'work') {
       const curCycle = workCycleKey(new Date());
-      const w = data.work || { baseSalary: 0, nightRate: 75, annualQuota: 21, entries: [] };
+      const curCalMonth = mKey(new Date());
+      const w = data.work || { baseSalary: 0, nightRate: 75, annualQuota: 21, entries: [], exits: [] };
       const allEntries = (Array.isArray(w.entries) ? w.entries : []).map(e => ({ ...e, type: normalizeWorkType(e.type) }));
+      const allExits = Array.isArray(w.exits) ? w.exits : [];
       const archivedEntries = allEntries.filter(e => isWorkArchived(e, curCycle));
       const activeEntries = allEntries.filter(e => !isWorkArchived(e, curCycle));
       const activeCycleKey = selectedWorkCycle || curCycle;
       const cycleEntries = activeEntries.filter(e => getEntryCycle(e, curCycle) === activeCycleKey);
+      const curMonthExits = allExits.filter(x => exitMonthKey(x.date) === curCalMonth);
+      const curMonthExitsTotal = curMonthExits.reduce((s, x) => s + Number(x.amt || 0), 0);
 
       let nights = 0, nightAmt = 0, adv = 0, advCnt = 0, ded = 0;
       let cyclePresent = 0, cycleWeekly = 0, cycleAnnual = 0, cycleSick = 0, cycleAbsent = 0;
@@ -540,13 +575,56 @@
 
       const subNavHtml = `
         <div class="work-sub-tabs">
-          <button class="f-btn ${workViewMode==='active'?'active':''}" onclick="setWorkView('active')">📋 الدورة (${mLabel(activeCycleKey)})</button>
-          <button class="f-btn ${workViewMode==='months'?'active':''}" onclick="setWorkView('months')">📅 إحصائيات الشهر</button>
-          <button class="f-btn ${workViewMode==='archive'?'active':''}" onclick="setWorkView('archive')">📦 الأرشيف (${archivedEntries.length})</button>
+          <button class="f-btn ${workViewMode==='active'?'active':''}" onclick="setWorkView('active')">📋 الدورة</button>
+          <button class="f-btn ${workViewMode==='exits'?'active':''}" onclick="setWorkView('exits')">📤 خوارج (${curMonthExits.length})</button>
+          <button class="f-btn ${workViewMode==='months'?'active':''}" onclick="setWorkView('months')">📅 الشهور</button>
+          <button class="f-btn ${workViewMode==='archive'?'active':''}" onclick="setWorkView('archive')">📦 أرشيف (${archivedEntries.length})</button>
         </div>`;
 
       let bodyHtml = '';
-      if (workViewMode === 'months') {
+      if (workViewMode === 'exits') {
+        const groupedExits = {};
+        allExits.forEach(x => {
+          const em = exitMonthKey(x.date);
+          (groupedExits[em] = groupedExits[em] || []).push(x);
+        });
+        const exitMonths = Object.keys(groupedExits).sort().reverse();
+        const exitRows = exitMonths.length ? exitMonths.map(em => {
+          const list = groupedExits[em];
+          const sum = list.reduce((s, x) => s + Number(x.amt || 0), 0);
+          return `
+            <div class="month-stat-card" style="${em===curCalMonth?'border-color:rgba(245,158,11,0.55)':''}">
+              <div class="msc-head">
+                <span class="msc-title">📤 خوارج ${mLabel(em)} (1 ← آخر الشهر)</span>
+                <span class="badge warn">${fmt(sum)}</span>
+              </div>
+              <div class="table-wrap" style="margin:0">
+                <table>
+                  <tbody>
+                    ${list.map(x => `
+                      <tr>
+                        <td style="text-align:right"><b>${fmt(x.amt)}</b>${x.note?`<br><small style="color:var(--muted)">${x.note}</small>`:''}</td>
+                        <td><small style="color:var(--muted)">${x.date}</small></td>
+                        <td><button class="mini-btn mini-del" onclick="delWorkExit(${x.id})">حذف</button></td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>`;
+        }).join('') : `<div class="empty">لا توجد خوارج مسجلة بعد</div>`;
+
+        bodyHtml = `
+          <div class="form-card" style="border-color:rgba(245,158,11,0.35)">
+            <div class="section-title" style="margin-top:0"><span>📤 تسجيل خارج (1 ← آخر الشهر)</span><b style="color:#f59e0b">${fmt(curMonthExitsTotal)}</b></div>
+            <div class="grid-2">
+              <input id="wx_amt" type="number" inputmode="decimal" placeholder="المبلغ">
+              <input id="wx_date" type="date" value="${new Date().toISOString().slice(0,10)}">
+            </div>
+            <input id="wx_note" placeholder="ملاحظة / سبب الخارج (اختياري)">
+            <button class="btn-add warn" onclick="addWorkExit()">+ حفظ في الخوارج</button>
+          </div>
+          ${exitRows}`;
+      } else if (workViewMode === 'months') {
         const grouped = {};
         allEntries.forEach(e => {
           const ck = getEntryCycle(e, curCycle);
@@ -568,6 +646,8 @@
           const leavesSum = g.weekly + g.annual + g.sick;
           const isCur = ck === curCycle;
           const isSel = ck === activeCycleKey;
+          const exitsForMonth = allExits.filter(x => exitMonthKey(x.date) === ck);
+          const exitsSum = exitsForMonth.reduce((s, x) => s + Number(x.amt || 0), 0);
           return `
             <div class="month-stat-card ${isSel?'selected':''}" onclick="selectWorkCycle('${ck}')">
               <div class="msc-head">
@@ -578,7 +658,7 @@
                 <div class="msc-box"><small>حضور / غياب</small><b>${g.present} / ${g.absent}</b></div>
                 <div class="msc-box"><small>إجمالي الإجازات</small><b>${leavesSum} يوم</b></div>
                 <div class="msc-box"><small>أسبوعي / سنوي / مرضي</small><b>${g.weekly} / ${g.annual} / ${g.sick}</b></div>
-                <div class="msc-box"><small>سلف قصيرة / خصم</small><b style="color:#f43f5e">${fmt(g.advAmt)} (${g.advCnt}) / ${fmt(g.dedAmt)}</b></div>
+                <div class="msc-box"><small>سلف / خوارج الشهر</small><b style="color:#f43f5e">${fmt(g.advAmt)} / <span style="color:#f59e0b">${fmt(exitsSum)}</span></b></div>
               </div>
             </div>`;
         }).join('') : `<div class="empty">لا توجد شهور مسجلة بعد</div>`;
@@ -597,7 +677,7 @@
         <div class="today-spend-card" style="background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 70%)">
           <div class="tsc-head"><span class="tsc-tag">💼 صافي المرتب المتوقع (دورة 21 ← 20)</span><span class="tsc-days">${mLabel(activeCycleKey)}</span></div>
           <div class="tsc-main">${fmt(expectedNet)}</div>
-          <div class="tsc-sub"><span>الأساسي: <b>${fmt(w.baseSalary)}</b></span><span>سهر: <b>${nights} (${fmt(nightAmt)})</b></span><span>باقي سنوي: <b>${annualLeft}/${annualQuota}</b></span></div>
+          <div class="tsc-sub"><span>الأساسي: <b>${fmt(w.baseSalary)}</b></span><span>سهر: <b>${nights} (${fmt(nightAmt)})</b></span><span>خوارج ${mLabel(curCalMonth)}: <b>${fmt(curMonthExitsTotal)}</b></span></div>
         </div>
         <div class="leave-pills">
           <div class="leave-pill">✅ حضور<b>${cyclePresent}</b></div>
