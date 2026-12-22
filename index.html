@@ -45,6 +45,33 @@
       width: 31px; height: 31px; border-radius: 10px; font-size: 0.85rem; cursor: pointer;
       display: grid; place-items: center;
     }
+    .icon-btn.due { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,0.22); }
+
+    .backup-reminder {
+      background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(99,102,241,0.16));
+      border: 1px solid rgba(245,158,11,0.45);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .backup-reminder-text { font-size: 0.8rem; font-weight: 700; color: var(--text); }
+    .backup-reminder-text small { display: block; color: var(--muted); font-size: 0.7rem; }
+    .backup-actions { display: flex; gap: 6px; }
+    .backup-now-btn {
+      background: var(--ok); color: #fff; border: none;
+      padding: 7px 12px; border-radius: 10px; font-family: 'Cairo', sans-serif;
+      font-size: 0.76rem; font-weight: 800; cursor: pointer;
+    }
+    .backup-snooze-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 10px; border-radius: 10px; font-family: 'Cairo', sans-serif;
+      font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
 
     /* كبسولة الشهور الموحدة والمكبرة */
     .month-pill {
@@ -278,7 +305,7 @@
       <button class="icon-btn" onclick="managePin()" id="pinBtn">🔒</button>
       <button class="icon-btn" onclick="enableNotifs()" id="notifBtn">🔔</button>
       <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">☀️</button>
-      <button class="icon-btn" onclick="exportBackup()">💾</button>
+      <button class="icon-btn" id="dailyBackupBtn" title="نسخ احتياطي يومي" onclick="dailyBackupNow()">💾</button>
       <label class="icon-btn" style="margin:0">📂<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this)"></label>
       <div class="month-pill" dir="ltr">
         <button type="button" title="الشهر السابق" onclick="changeMonth(-1)">‹</button>
@@ -358,7 +385,7 @@
 </script>
 
 <script>
-  const KEY = 'my_fin_simple_v1', THEME_KEY = 'my_fin_theme', PIN_KEY = 'my_fin_pin';
+  const KEY = 'my_fin_simple_v1', THEME_KEY = 'my_fin_theme', PIN_KEY = 'my_fin_pin', BACKUP_META_KEY = 'my_fin_backup_meta';
   window.DEFAULT_CATS = { exp: ['أكل وشرب', 'مواصلات', 'فواتير وشحن', 'شخصي ومشتريات', 'صحة وعلاج', 'أخرى'], inc: ['مرتب / شغل', 'قبض جمعية', 'شغل إضافي', 'أخرى'] };
   const DEFAULT_ACCOUNTS = [
     { id: 'cash', name: 'كاش', icon: '💵', balance: 0, locked: true },
@@ -407,6 +434,73 @@
 
   let toastTimer = null;
   function toast(msg) { const el = document.getElementById('toastBar'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600); }
+
+  function todayIsoKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function getBackupMeta() {
+    try { return JSON.parse(localStorage.getItem(BACKUP_META_KEY) || '{}'); }
+    catch (e) { return {}; }
+  }
+  function setBackupMeta(meta) {
+    try { localStorage.setItem(BACKUP_META_KEY, JSON.stringify(meta)); } catch (e) {}
+  }
+  function isDailyBackupDue() {
+    const meta = getBackupMeta();
+    const today = todayIsoKey();
+    return meta.lastBackupDate !== today && meta.snoozedDate !== today;
+  }
+  function dailyBackupNow() {
+    const today = todayIsoKey();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `backup-${today}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    setBackupMeta({ lastBackupDate: today, lastBackupAt: Date.now() });
+    toast('تم حفظ النسخة الاحتياطية اليومية ✓');
+    render();
+  }
+  function snoozeBackupToday() {
+    const meta = getBackupMeta();
+    meta.snoozedDate = todayIsoKey();
+    setBackupMeta(meta);
+    render();
+  }
+  function renderBackupReminder() {
+    const meta = getBackupMeta();
+    const today = todayIsoKey();
+    const doneToday = meta.lastBackupDate === today;
+    const btn = document.getElementById('dailyBackupBtn');
+    if (btn) btn.classList.toggle('due', !doneToday);
+
+    const box = document.getElementById('alertBox');
+    if (!box) return;
+    if (!isDailyBackupDue()) {
+      box.innerHTML = '';
+      return;
+    }
+    const lastTxt = meta.lastBackupDate ? `آخر نسخة: ${meta.lastBackupDate}` : 'لم يتم أخذ نسخة احتياطية بعد';
+    box.innerHTML = `
+      <div class="backup-reminder">
+        <div class="backup-reminder-text">
+          💾 تذكير النسخ الاحتياطي اليومي
+          <small>${lastTxt}</small>
+        </div>
+        <div class="backup-actions">
+          <button class="backup-now-btn" onclick="dailyBackupNow()">نسخ الآن</button>
+          <button class="backup-snooze-btn" onclick="snoozeBackupToday()">لاحقاً</button>
+        </div>
+      </div>`;
+
+    if ('Notification' in window && Notification.permission === 'granted' && meta.notifiedDate !== today) {
+      meta.notifiedDate = today;
+      setBackupMeta(meta);
+      new Notification('جمعياتي وأقساطي', { body: 'متنساش تاخد نسخة احتياطية لبيانات النهاردة.' });
+    }
+  }
 
   let workViewMode = 'active';
   let selectedWorkCycle = null;
@@ -536,9 +630,9 @@
   function matchSearch(x) { if (!searchQuery) return true; const ct = getContact(x.contactId); return [x.name, x.seller, x.item, x.note, ct ? ct.name : ''].join(' ').toLowerCase().includes(searchQuery); }
   function copyText(t, msg) { if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast(msg || 'تم النسخ ✓')); }
   function quickPay(list, id) { const it = data[list].find(x => x.id === id); if (!it) return; const mk = mKey(); it.paid = it.paid || {}; it.history = it.history || {}; if (it.paid[mk]) { pushUndo('تم إلغاء الدفع'); delete it.paid[mk]; delete it.history[mk]; } else { it.paid[mk] = true; it.history[mk] = { date: nowStr(), method: 'سريع', amount: Number(it.amt || 0) }; } save(); }
-  function enableNotifs() { if ('Notification' in window) Notification.requestPermission().then(r => { if (r==='granted') toast('تم التفعيل ✓'); }); }
+  function enableNotifs() { if ('Notification' in window) Notification.requestPermission().then(r => { if (r==='granted') toast('تم تفعيل التذكيرات ✓'); }); }
   function toggleTheme() { document.body.classList.toggle('light'); const l = document.body.classList.contains('light'); localStorage.setItem(THEME_KEY, l?'light':'dark'); document.getElementById('themeBtn').textContent = l?'🌙':'☀️'; }
-  function exportBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})); a.download = 'backup-'+mKey()+'.json'; a.click(); }
+  function exportBackup() { dailyBackupNow(); }
   function importBackup(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { const p = JSON.parse(e.target.result); Object.assign(data, p); data.accounts = normalizeAccounts(p); syncWalletsMirror(); save(); }; r.readAsText(f); }
   function drawReportPNG(title) { const cv = document.createElement('canvas'); cv.width = 720; cv.height = 380; const ctx = cv.getContext('2d'); ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,cv.width,cv.height); ctx.fillStyle='#fff'; ctx.textAlign='right'; ctx.font='bold 24px sans-serif'; ctx.fillText(title,664,80); const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'report-'+mKey()+'.png'; a.click(); }
   function exportMonthPNG() { drawReportPNG('كشف '+mLabel(mKey())); }
@@ -566,13 +660,13 @@
   function openPersonSummary(cid){ const ct=getContact(cid); if(!ct) return; activeModal={type:'person',id:cid}; document.getElementById('detailModal').classList.add('show'); document.getElementById('mTitle').textContent=ct.name; document.getElementById('mBody').innerHTML=`<div class="empty">${ct.phone||'بدون رقم'}</div>`; }
 
   function render() {
+    renderBackupReminder();
     document.getElementById('monthLabel').textContent = monthsAr[curDate.getMonth()] + ' ' + curDate.getFullYear();
     const mk = mKey(), today = new Date(), isThisMonth = today.getFullYear()===curDate.getFullYear() && today.getMonth()===curDate.getMonth(), todayDay = today.getDate();
     let due = 0, paid = 0;
     ['gam', 'inst'].forEach(list => data[list].forEach(x => { if (!isActiveInMonth(x, mk)) return; due += Number(x.amt||0); if (x.paid && x.paid[mk]) paid += Number(x.amt||0); }));
     const rem = Math.max(0, due - paid), pct = due > 0 ? Math.round((paid / due) * 100) : 0;
     const hideSummary = (curTab === 'contacts' || curTab === 'wallet' || curTab === 'stats' || curTab === 'work');
-    document.getElementById('alertBox').innerHTML = '';
     let owe = 0, owed = 0; data.debt.filter(x => !x.done).forEach(x => { const r = Math.max(0, Number(x.amt||0)-Number(x.paidAmt||0)); if (x.type==='owe') owe+=r; else owed+=r; });
     document.getElementById('mySummary').innerHTML = hideSummary ? '' : `<div class="hero"><div class="hero-top"><div><div class="hero-label">المتبقي سداده هذا الشهر</div><div class="hero-val">${fmt(rem)}</div></div><div class="hero-badge">${pct}%</div></div><div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div><div class="hero-stats"><span>إجمالي: <b>${fmt(due)}</b></span><span>مدفوع: <b>${fmt(paid)}</b></span></div><div class="hero-actions"><button class="hero-btn" onclick="exportMonthPNG()">🖼️ PNG</button><button class="hero-btn" onclick="copyMonthText()">📋 نسخ</button></div></div><div class="stats-row"><div class="stat-card"><div class="stat-icon bad">↓</div><div class="stat-info"><small>ديون عليّ</small><b style="color:#f43f5e">${fmt(owe)}</b></div></div><div class="stat-card"><div class="stat-icon ok">↑</div><div class="stat-info"><small>ديون لي</small><b style="color:#10b981">${fmt(owed)}</b></div></div></div>`;
 
