@@ -45,13 +45,14 @@
       width: 31px; height: 31px; border-radius: 10px; font-size: 0.85rem; cursor: pointer;
       display: grid; place-items: center;
     }
-    .icon-btn.due { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,0.22); }
+    .icon-btn.due { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,0.28); animation: pulseDue 1.8s infinite; }
+    @keyframes pulseDue { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 
     .backup-reminder {
-      background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(99,102,241,0.16));
-      border: 1px solid rgba(245,158,11,0.45);
+      background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(244,63,94,0.12));
+      border: 1px solid rgba(245,158,11,0.52);
       border-radius: 16px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       margin-bottom: 10px;
       display: flex;
       align-items: center;
@@ -59,8 +60,8 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .backup-reminder-text { font-size: 0.8rem; font-weight: 700; color: var(--text); }
-    .backup-reminder-text small { display: block; color: var(--muted); font-size: 0.7rem; }
+    .backup-reminder-text { font-size: 0.82rem; font-weight: 700; color: var(--text); }
+    .backup-reminder-text small { display: block; color: var(--muted); font-family: 'Cairo', sans-serif; font-size: 0.68rem; }
     .backup-actions { display: flex; gap: 6px; }
     .backup-now-btn {
       background: var(--ok); color: #fff; border: none;
@@ -73,7 +74,6 @@
       font-size: 0.74rem; font-weight: 700; cursor: pointer;
     }
 
-    /* كبسولة الشهور الموحدة والمكبرة */
     .month-pill {
       display: inline-flex; align-items: center; justify-content: space-between; gap: 6px;
       background: var(--surface); border: 1px solid var(--border);
@@ -93,7 +93,6 @@
     .month-pill.compact button { width: 27px; height: 27px; font-size: 1.08rem; }
     .month-pill.compact span { min-width: 96px; font-size: 0.8rem; }
 
-    /* إصلاح وضوح كبسولة الشهر داخل الصندوق في الوضعين الليلي والنهاري */
     .today-spend-card .month-pill,
     body.light .today-spend-card .month-pill {
       background: rgba(255, 255, 255, 0.16);
@@ -305,7 +304,7 @@
       <button class="icon-btn" onclick="managePin()" id="pinBtn">🔒</button>
       <button class="icon-btn" onclick="enableNotifs()" id="notifBtn">🔔</button>
       <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">☀️</button>
-      <button class="icon-btn" id="dailyBackupBtn" title="نسخ احتياطي يومي" onclick="dailyBackupNow()">💾</button>
+      <button class="icon-btn" id="dailyBackupBtn" title="نسخ احتياطي بتاريخ ووقت" onclick="dailyBackupNow()">💾</button>
       <label class="icon-btn" style="margin:0">📂<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this)"></label>
       <div class="month-pill" dir="ltr">
         <button type="button" title="الشهر السابق" onclick="changeMonth(-1)">‹</button>
@@ -435,9 +434,16 @@
   let toastTimer = null;
   function toast(msg) { const el = document.getElementById('toastBar'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600); }
 
+  function pad2(n) { return String(n).padStart(2, '0'); }
   function todayIsoKey() {
     const d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  }
+  function backupStamp() {
+    const d = new Date();
+    const datePart = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    const timePart = `${pad2(d.getHours())}-${pad2(d.getMinutes())}-${pad2(d.getSeconds())}`;
+    return { datePart, timePart, display: `${datePart} ${pad2(d.getHours())}:${pad2(d.getMinutes())}` };
   }
   function getBackupMeta() {
     try { return JSON.parse(localStorage.getItem(BACKUP_META_KEY) || '{}'); }
@@ -452,15 +458,20 @@
     return meta.lastBackupDate !== today && meta.snoozedDate !== today;
   }
   function dailyBackupNow() {
-    const today = todayIsoKey();
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const st = backupStamp();
+    const payload = {
+      ...data,
+      exportedAt: Date.now(),
+      exportedAtDisplay: st.display
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `backup-${today}.json`;
+    a.download = `backup-${st.datePart}_${st.timePart}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    setBackupMeta({ lastBackupDate: today, lastBackupAt: Date.now() });
-    toast('تم حفظ النسخة الاحتياطية اليومية ✓');
+    setBackupMeta({ lastBackupDate: st.datePart, lastBackupDisplay: st.display, lastBackupAt: Date.now() });
+    toast(`تم حفظ النسخة (${st.display}) ✓`);
     render();
   }
   function snoozeBackupToday() {
@@ -482,11 +493,11 @@
       box.innerHTML = '';
       return;
     }
-    const lastTxt = meta.lastBackupDate ? `آخر نسخة: ${meta.lastBackupDate}` : 'لم يتم أخذ نسخة احتياطية بعد';
+    const lastTxt = meta.lastBackupDisplay ? `آخر نسخة: ${meta.lastBackupDisplay}` : 'لم يتم أخذ نسخة احتياطية بعد';
     box.innerHTML = `
       <div class="backup-reminder">
         <div class="backup-reminder-text">
-          💾 تذكير النسخ الاحتياطي اليومي
+          💾 لازم تعمل نسخة احتياطية النهاردة عشان البيانات متروحش
           <small>${lastTxt}</small>
         </div>
         <div class="backup-actions">
@@ -498,7 +509,7 @@
     if ('Notification' in window && Notification.permission === 'granted' && meta.notifiedDate !== today) {
       meta.notifiedDate = today;
       setBackupMeta(meta);
-      new Notification('جمعياتي وأقساطي', { body: 'متنساش تاخد نسخة احتياطية لبيانات النهاردة.' });
+      new Notification('جمعياتي وأقساطي', { body: 'تذكير يومي: اعمل نسخة احتياطية النهاردة عشان بياناتك متروحش.' });
     }
   }
 
