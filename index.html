@@ -304,7 +304,7 @@
       <button class="icon-btn" onclick="managePin()" id="pinBtn">🔒</button>
       <button class="icon-btn" onclick="enableNotifs()" id="notifBtn">🔔</button>
       <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">☀️</button>
-      <button class="icon-btn" id="dailyBackupBtn" title="نسخ احتياطي بتاريخ ووقت" onclick="dailyBackupNow()">💾</button>
+      <button class="icon-btn" id="dailyBackupBtn" title="نسخ احتياطي أقساطي بتاريخ ووقت" onclick="dailyBackupNow()">💾</button>
       <label class="icon-btn" style="margin:0">📂<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this)"></label>
       <div class="month-pill" dir="ltr">
         <button type="button" title="الشهر السابق" onclick="changeMonth(-1)">‹</button>
@@ -460,6 +460,7 @@
   function dailyBackupNow() {
     const st = backupStamp();
     const payload = {
+      appName: 'اقساطي',
       ...data,
       exportedAt: Date.now(),
       exportedAtDisplay: st.display
@@ -467,11 +468,11 @@
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `backup-${st.datePart}_${st.timePart}.json`;
+    a.download = `اقساطي-${st.datePart}_${st.timePart}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     setBackupMeta({ lastBackupDate: st.datePart, lastBackupDisplay: st.display, lastBackupAt: Date.now() });
-    toast(`تم حفظ النسخة (${st.display}) ✓`);
+    toast(`تم حفظ نسخة أقساطي (${st.display}) ✓`);
     render();
   }
   function snoozeBackupToday() {
@@ -509,7 +510,7 @@
     if ('Notification' in window && Notification.permission === 'granted' && meta.notifiedDate !== today) {
       meta.notifiedDate = today;
       setBackupMeta(meta);
-      new Notification('جمعياتي وأقساطي', { body: 'تذكير يومي: اعمل نسخة احتياطية النهاردة عشان بياناتك متروحش.' });
+      new Notification('أقساطي', { body: 'تذكير يومي: اعمل نسخة احتياطية النهاردة عشان بياناتك متروحش.' });
     }
   }
 
@@ -645,7 +646,7 @@
   function toggleTheme() { document.body.classList.toggle('light'); const l = document.body.classList.contains('light'); localStorage.setItem(THEME_KEY, l?'light':'dark'); document.getElementById('themeBtn').textContent = l?'🌙':'☀️'; }
   function exportBackup() { dailyBackupNow(); }
   function importBackup(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { const p = JSON.parse(e.target.result); Object.assign(data, p); data.accounts = normalizeAccounts(p); syncWalletsMirror(); save(); }; r.readAsText(f); }
-  function drawReportPNG(title) { const cv = document.createElement('canvas'); cv.width = 720; cv.height = 380; const ctx = cv.getContext('2d'); ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,cv.width,cv.height); ctx.fillStyle='#fff'; ctx.textAlign='right'; ctx.font='bold 24px sans-serif'; ctx.fillText(title,664,80); const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'report-'+mKey()+'.png'; a.click(); }
+  function drawReportPNG(title) { const cv = document.createElement('canvas'); cv.width = 720; cv.height = 380; const ctx = cv.getContext('2d'); ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,cv.width,cv.height); ctx.fillStyle='#fff'; ctx.textAlign='right'; ctx.font='bold 24px sans-serif'; ctx.fillText(title,664,80); const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'اقساطي-تقرير-'+mKey()+'.png'; a.click(); }
   function exportMonthPNG() { drawReportPNG('كشف '+mLabel(mKey())); }
   function copyMonthText() { copyText('كشف '+mLabel(mKey())); }
   function save() { syncWalletsMirror(); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){} if (typeof window.cloudSave === 'function') window.cloudSave(data); render(); if (activeModal && activeModal.type === 'item') renderModal(); }
